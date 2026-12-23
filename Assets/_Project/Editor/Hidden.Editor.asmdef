@@ -1,0 +1,22 @@
+{
+    "name": "Hidden.Editor",
+    "rootNamespace": "Hidden.Editor",
+    "references": [
+        "Hidden.Core",
+        "Hidden.Game",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
