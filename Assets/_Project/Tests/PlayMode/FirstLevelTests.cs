@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Hidden.Tests.PlayMode
 {
@@ -15,6 +16,7 @@ namespace Hidden.Tests.PlayMode
     {
         const string GameScene = "Game";
         const int TouchId = 1;
+        const int ButtonTouchId = 2;
         // A fixed frame time makes a run reproducible whatever the CI machine's speed.
         const int CaptureFramerate = 60;
         const float FrameSeconds = 1f / CaptureFramerate;
@@ -55,6 +57,20 @@ namespace Hidden.Tests.PlayMode
         float RadiusPixels => Screen.width * stealth.stick.radiusScreenWidth;
 
         float WalkPush => (stealth.move.walkFrom + stealth.move.runFrom) / 2f;
+
+        // A real touch on the button's centre, so the event system and the raycaster are in the path.
+        IEnumerator Tap(Button button)
+        {
+            Canvas.ForceUpdateCanvases();
+            yield return null;
+            Vector2 centre = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)button.transform).position);
+            BeginTouch(ButtonTouchId, centre);
+            yield return null;
+            Assert.IsFalse(game.Stick.Stick.Active, "a tap on the panel must not start the stick");
+            EndTouch(ButtonTouchId, centre);
+            yield return null;
+            yield return null;
+        }
 
         [UnityTest]
         public IEnumerator TouchInThumbZone_MovesPlayer()
@@ -151,8 +167,7 @@ namespace Hidden.Tests.PlayMode
             ulong before = game.Level.Seed;
             EndTouch(TouchId, origin);
 
-            game.Hud.CaughtButton.onClick.Invoke();
-            yield return null;
+            yield return Tap(game.Hud.CaughtButton);
 
             Assert.AreNotEqual(before, game.Level.Seed, "a restart must roll a new seed");
             Assert.AreEqual(Outcome.Playing, game.Sim.Outcome);

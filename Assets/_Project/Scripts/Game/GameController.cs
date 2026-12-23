@@ -126,7 +126,7 @@ namespace Hidden.Game
         {
             if (Sim == null) return;
             ReadScreen();
-            Advance(stickInput.Poll(screenWidth, screenHeight), Time.deltaTime);
+            Advance(stickInput.Poll(screenWidth, screenHeight, Sim.Outcome == Outcome.Playing), Time.deltaTime);
         }
 
         // One frame of the game: Update calls it with the real stick and time, the editor capture with scripted ones.
