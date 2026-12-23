@@ -47,7 +47,6 @@ assert_no_other_unity() {
 run_unity() {
   local log_name="$1"; shift
   local log_file="$LOG_DIR/$log_name.log"
-  : > "$log_file"
 
   assert_no_other_unity || return 1
 
@@ -57,6 +56,9 @@ run_unity() {
     fail "only ${avail} MB available, need ${MIN_AVAIL_MB}; not starting"
     return 1
   fi
+
+  # Truncated only now: an earlier refusal must not wipe the log of a run still going.
+  : > "$log_file"
 
   # A killed editor leaves its lock behind; safe to clear because nothing is running.
   if [ -f "$PROJECT_ROOT/Temp/UnityLockfile" ]; then
@@ -121,7 +123,7 @@ watch_run() {
     # Swap climbing while memory is nearly gone is thrashing; below the hard floor stop regardless.
     if [ "$avail" -lt "$MIN_AVAIL_MB" ] || { [ "$rising" -ge 3 ] && [ "$avail" -lt 2048 ]; } || [ "$disk" -lt 5 ]; then
       fail "resource rule hit (avail ${avail}M, swap ${swap}M, disk ${disk}G); aborting"
-      kill "$pid" 2>/dev/null || true
+      kill "$pid" 2>/dev/null; sleep 5; kill -9 "$pid" 2>/dev/null || true
       return 1
     fi
 
