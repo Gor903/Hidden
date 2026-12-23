@@ -4,7 +4,10 @@ using Hidden.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Hidden.Editor
 {
@@ -12,32 +15,257 @@ namespace Hidden.Editor
     public static class SceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Game.unity";
+        public const string SpriteMaterialPath = "Assets/_Project/Art/Generated/sprite_unlit.mat";
+        public const string ConeMaterialPath = "Assets/_Project/Art/Generated/cone.mat";
+
+        const string SpriteShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+        // Culls back faces, which is why ConeMesh winds clockwise.
+        const string ConeShader = "Universal Render Pipeline/2D/Mesh2D-Unlit-Default";
+        const string FontName = "LegacyRuntime.ttf";
 
         const float CameraSize = 8f;
         const float CameraDepth = -10f;
-        static readonly Color Background = new Color32(0x14, 0x16, 0x1F, 255);
+        static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
+        const float LabelInset = 48f;
+        const int PanelTitleSize = 88;
+        const int ButtonLabelSize = 60;
+        static readonly Vector2 PanelSize = new Vector2(780f, 540f);
+        static readonly Vector2 ButtonSize = new Vector2(540f, 150f);
+        const float PanelTitleHeight = 260f;
+        const float PanelButtonInset = 70f;
 
         [MenuItem("Hidden/Build Game Scene")]
         public static void Create()
         {
+            // First, because opening a scene unloads assets nothing references yet and their references save as null.
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            HiddenConfig config = ConfigBuilder.LoadOrCreate();
+            TextAsset level = LevelBuilder.Write();
+            Sprite square = LoadSprite(PlaceholderArt.SquarePath);
+            Sprite disc = LoadSprite(PlaceholderArt.DiscPath);
+            Material spriteMaterial = LoadOrCreateMaterial(SpriteMaterialPath, SpriteShader);
+            Material coneMaterial = LoadOrCreateMaterial(ConeMaterialPath, ConeShader);
+
+            ViewConfig view = config.view;
 
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
             camera.orthographicSize = CameraSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Background;
+            camera.backgroundColor = view.background;
             // A 2D unlit scene needs no HDR, and LDR targets are cheaper on phones.
             camera.allowHDR = false;
             cameraObject.transform.position = new Vector3(0f, 0f, CameraDepth);
 
             var game = new GameObject("Game");
-            game.AddComponent<GameController>();
+            var controller = game.AddComponent<GameController>();
+            var stickInput = game.AddComponent<StickInput>();
+            Set(stickInput, "config", config);
+
+            var levelView = Child(game, "Level").AddComponent<LevelView>();
+            Set(levelView, "config", config);
+            Set(levelView, "square", square);
+            Set(levelView, "spriteMaterial", spriteMaterial);
+
+            var actors = Child(game, "Actors").AddComponent<ActorLayer>();
+            Set(actors, "config", config);
+            Set(actors, "disc", disc);
+            Set(actors, "square", square);
+            Set(actors, "spriteMaterial", spriteMaterial);
+            Set(actors, "coneMaterial", coneMaterial);
+
+            Hud hud;
+            StickView stickView;
+            BuildUi(config, square, disc, out hud, out stickView);
+            BuildEventSystem();
+
+            Set(controller, "config", config);
+            Set(controller, "levelJson", level);
+            Set(controller, "levelView", levelView);
+            Set(controller, "actors", actors);
+            Set(controller, "stickInput", stickInput);
+            Set(controller, "stickView", stickView);
+            Set(controller, "hud", hud);
+            Set(controller, "boardCamera", camera);
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException("Could not save " + ScenePath);
+        }
+
+        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, out Hud hud, out StickView stickView)
+        {
+            ViewConfig view = config.view;
+            Font font = Resources.GetBuiltinResource<Font>(FontName);
+            if (font == null) throw new InvalidOperationException("Built-in font not found: " + FontName);
+
+            var canvasObject = new GameObject("UI", typeof(RectTransform));
+            var canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceResolution;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasObject.AddComponent<GraphicRaycaster>();
+
+            // The bar is full width so the colour reaches the cutout; its text sits inside the safe area.
+            Image bar = NewImage(canvasObject, "TopBar", square, view.topBar);
+            bar.raycastTarget = false;
+            Anchor(bar.rectTransform, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
+
+            var safe = new GameObject("SafeArea", typeof(RectTransform));
+            safe.transform.SetParent(canvasObject.transform, false);
+            Anchor((RectTransform)safe.transform, Vector2.zero, Vector2.one);
+            safe.AddComponent<SafeAreaFitter>();
+
+            int labelSize = Mathf.RoundToInt(ReferenceResolution.y * view.topBarFraction * view.labelFontFraction);
+            Text label = Label(safe, "LevelLabel", font, labelSize, view.text, TextAnchor.MiddleLeft);
+            Anchor(label.rectTransform, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
+            label.rectTransform.offsetMin = new Vector2(LabelInset, label.rectTransform.offsetMin.y);
+
+            Panel(safe, "CaughtPanel", config, square, font, out GameObject caught, out Text caughtTitle, out Button caughtButton, out Text caughtLabel);
+            Panel(safe, "EscapedPanel", config, square, font, out GameObject escaped, out Text escapedTitle, out Button escapedButton, out Text escapedLabel);
+
+            hud = canvasObject.AddComponent<Hud>();
+            Set(hud, "levelLabel", label);
+            Set(hud, "caughtPanel", caught);
+            Set(hud, "caughtTitle", caughtTitle);
+            Set(hud, "caughtButton", caughtButton);
+            Set(hud, "caughtButtonLabel", caughtLabel);
+            Set(hud, "escapedPanel", escaped);
+            Set(hud, "escapedTitle", escapedTitle);
+            Set(hud, "escapedButton", escapedButton);
+            Set(hud, "escapedButtonLabel", escapedLabel);
+
+            var stickObject = new GameObject("Stick", typeof(RectTransform));
+            stickObject.transform.SetParent(canvasObject.transform, false);
+            Anchor((RectTransform)stickObject.transform, Vector2.zero, Vector2.one);
+            Image ring = NewImage(stickObject, "StickRing", disc, view.stickRing);
+            Image knob = NewImage(stickObject, "StickKnob", disc, view.stickKnob);
+            foreach (Image image in new[] { ring, knob })
+            {
+                image.raycastTarget = false;
+                image.rectTransform.anchorMin = Vector2.zero;
+                image.rectTransform.anchorMax = Vector2.zero;
+            }
+
+            stickView = stickObject.AddComponent<StickView>();
+            Set(stickView, "canvas", canvas);
+            Set(stickView, "config", config);
+            Set(stickView, "ring", ring.rectTransform);
+            Set(stickView, "knob", knob.rectTransform);
+            ring.gameObject.SetActive(false);
+            knob.gameObject.SetActive(false);
+        }
+
+        static void Panel(GameObject parent, string name, HiddenConfig config, Sprite square, Font font,
+            out GameObject panel, out Text title, out Button button, out Text buttonLabel)
+        {
+            ViewConfig view = config.view;
+            Image background = NewImage(parent, name, square, view.panel);
+            panel = background.gameObject;
+            RectTransform rect = background.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = PanelSize;
+
+            title = Label(panel, "Title", font, PanelTitleSize, view.text, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f);
+            title.rectTransform.anchorMax = Vector2.one;
+            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            title.rectTransform.sizeDelta = new Vector2(0f, PanelTitleHeight);
+            title.rectTransform.anchoredPosition = Vector2.zero;
+
+            Image face = NewImage(panel, "Button", square, view.button);
+            button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            RectTransform buttonRect = face.rectTransform;
+            buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
+            buttonRect.pivot = new Vector2(0.5f, 0f);
+            buttonRect.sizeDelta = ButtonSize;
+            buttonRect.anchoredPosition = new Vector2(0f, PanelButtonInset);
+
+            buttonLabel = Label(face.gameObject, "Label", font, ButtonLabelSize, view.buttonText, TextAnchor.MiddleCenter);
+            Anchor(buttonLabel.rectTransform, Vector2.zero, Vector2.one);
+            panel.SetActive(false);
+        }
+
+        static Image NewImage(GameObject parent, string name, Sprite sprite, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent.transform, false);
+            var image = go.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            return image;
+        }
+
+        static Text Label(GameObject parent, string name, Font font, int size, Color color, TextAnchor anchor)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent.transform, false);
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = anchor;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        static void Anchor(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        static void BuildEventSystem()
+        {
+            var go = new GameObject("EventSystem");
+            go.AddComponent<EventSystem>();
+            // With no actions assigned the module picks the default UI actions itself when it enables.
+            go.AddComponent<InputSystemUIInputModule>();
+        }
+
+        static GameObject Child(GameObject parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent.transform, false);
+            return go;
+        }
+
+        static Sprite LoadSprite(string path)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) throw new InvalidOperationException("Sprite missing at " + path + "; run PlaceholderArt first.");
+            return sprite;
+        }
+
+        static Material LoadOrCreateMaterial(string path, string shaderName)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new InvalidOperationException("Shader not found: " + shaderName);
+            material = new Material(shader) { name = Path.GetFileNameWithoutExtension(path) };
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        static void Set(UnityEngine.Object target, string property, UnityEngine.Object value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty found = serialized.FindProperty(property);
+            if (found == null) throw new InvalidOperationException(target.GetType().Name + " has no field '" + property + "'.");
+            found.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

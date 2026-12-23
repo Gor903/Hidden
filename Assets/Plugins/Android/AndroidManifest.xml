@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
-    <!-- Keeps native libraries compressed in place rather than unpacked at install. -->
+    <!-- false stores native libraries uncompressed in the bundle, loaded in place instead of copied out at install. -->
     <application android:extractNativeLibs="false">
 
         <!-- Class and lib name follow the GameActivity application entry; screenOrientation must agree with ReleaseSettings.Orientation. -->

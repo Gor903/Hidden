@@ -5,6 +5,8 @@
         "Hidden.Core",
         "Hidden.Game",
         "Hidden.Editor",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",

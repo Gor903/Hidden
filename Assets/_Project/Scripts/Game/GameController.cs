@@ -1,16 +1,175 @@
+using System;
+using System.Diagnostics;
+using Hidden.Core;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 namespace Hidden.Game
 {
+    // Glue only: it passes input and time into the Core sim and hands the state to the views; no rule lives here.
     public sealed class GameController : MonoBehaviour
     {
         const int TargetFrameRate = 60;
+        const int FirstLevelNumber = 1;
+        const float CameraDepth = -10f;
+
+        // Tests pin the next seed here; null means a fresh one on every attempt.
+        public static ulong? SeedOverride;
+
+        [SerializeField] HiddenConfig config;
+        [SerializeField] TextAsset levelJson;
+        [SerializeField] LevelView levelView;
+        [SerializeField] ActorLayer actors;
+        [SerializeField] StickInput stickInput;
+        [SerializeField] StickView stickView;
+        [SerializeField] Hud hud;
+        [SerializeField] Camera boardCamera;
+
+        LevelDef def;
+        LevelGenerator generator;
+        Rng seedSource;
+        ulong lastSeed;
+        bool booted;
+        float panelTimer;
+        bool panelShown;
+        int screenWidth;
+        int screenHeight;
+        bool fixedScreen;
+        float fittedAspect;
+
+        public GeneratedLevel Level { get; private set; }
+        public StealthSim Sim { get; private set; }
+        public StickInput Stick => stickInput;
+        public Hud Hud => hud;
+        public float GenerationMilliseconds { get; private set; }
+        public bool UsedFallbackSeed { get; private set; }
 
         void Awake()
         {
             // VSync off so the explicit target governs pacing instead of the display's refresh rate.
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TargetFrameRate;
+            Boot();
+        }
+
+        void Start()
+        {
+            if (Sim == null) StartAttempt(NextSeed());
+        }
+
+        // Public so the editor frame capture, which has no play mode, can build the same state.
+        public void Boot()
+        {
+            if (booted) return;
+            booted = true;
+            def = JsonUtility.FromJson<LevelDef>(levelJson.text);
+            generator = new LevelGenerator(def, config.stealth);
+            seedSource = new Rng((ulong)DateTime.UtcNow.Ticks);
+            hud.Bind(FirstLevelNumber);
+            hud.RestartRequested += Restart;
+        }
+
+        public void UseFixedScreen(int width, int height)
+        {
+            fixedScreen = true;
+            screenWidth = width;
+            screenHeight = height;
+        }
+
+        void ReadScreen()
+        {
+            if (fixedScreen) return;
+            screenWidth = Screen.width;
+            screenHeight = Screen.height;
+        }
+
+        public void Restart() => StartAttempt(NextSeed());
+
+        ulong NextSeed()
+        {
+            if (SeedOverride.HasValue) return SeedOverride.Value;
+            ulong seed;
+            do seed = seedSource.NextULong();
+            while (seed == lastSeed);
+            return seed;
+        }
+
+        public void StartAttempt(ulong seed)
+        {
+            Boot();
+            long started = Stopwatch.GetTimestamp();
+            UsedFallbackSeed = false;
+            if (!generator.TryGenerate(seed, out GeneratedLevel level))
+            {
+                UsedFallbackSeed = true;
+                seed = def.fallbackSeed;
+                if (!generator.TryGenerate(seed, out level))
+                    throw new InvalidOperationException("The fallback seed of level '" + def.id + "' does not generate a level.");
+            }
+            GenerationMilliseconds = (float)((Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency);
+
+            lastSeed = seed;
+            Level = level;
+            Sim = new StealthSim(level, config.stealth);
+            levelView.Build(level.Map);
+            actors.Bind(Sim, level);
+            stickInput.Cancel();
+            hud.Hide();
+            panelTimer = 0f;
+            panelShown = false;
+            ReadScreen();
+            FitCamera();
+            DevLog(UsedFallbackSeed, level, GenerationMilliseconds);
+        }
+
+        void Update()
+        {
+            if (Sim == null) return;
+            ReadScreen();
+            Advance(stickInput.Poll(screenWidth, screenHeight, Sim.Outcome == Outcome.Playing), Time.deltaTime);
+        }
+
+        // One frame of the game: Update calls it with the real stick and time, the editor capture with scripted ones.
+        public void Advance(Vec2 stick, float dt)
+        {
+            dt = Math.Min(dt, config.stealth.move.maxTick);
+            if (Sim.Outcome == Outcome.Playing)
+            {
+                Sim.Tick(stick, dt);
+                if (Sim.Outcome != Outcome.Playing) stickInput.Cancel();
+            }
+            else
+            {
+                panelTimer += dt;
+                if (!panelShown && panelTimer >= config.view.panelDelaySeconds)
+                {
+                    panelShown = true;
+                    hud.Show(Sim.Outcome);
+                }
+            }
+
+            actors.Refresh(Sim);
+            stickView.Refresh(stickInput.Stick, screenWidth);
+            FitCamera();
+        }
+
+        public void FitCamera()
+        {
+            if (screenHeight <= 0 || Level == null) return;
+            float aspect = (float)screenWidth / screenHeight;
+            if (aspect == fittedAspect) return;
+            fittedAspect = aspect;
+            CameraFrame frame = CameraFit.Compute(Level.Map.Width, Level.Map.Height, aspect, config.view.topBarFraction);
+            boardCamera.orthographicSize = frame.OrthographicSize;
+            boardCamera.transform.position = new Vector3(frame.CenterX, frame.CenterY, CameraDepth);
+        }
+
+        // The seed is a debugging aid: it is written only in the editor and development builds, never in a release.
+        [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+        static void DevLog(bool fallback, GeneratedLevel level, float milliseconds)
+        {
+            Debug.Log("[Hidden] seed " + level.Seed + (fallback ? " (fallback)" : "") + ", attempts " + level.Attempts +
+                      ", generated in " + milliseconds.ToString("F2") + " ms");
         }
     }
 }

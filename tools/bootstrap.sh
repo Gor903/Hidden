@@ -25,7 +25,8 @@ run_step() {
 case "$mode" in
   setup) run_step setup "\[Hidden\] CI step OK" -nographics -quit -executeMethod Hidden.Editor.ProjectBootstrap.CISetup ;;
   verify) run_step verify "\[Hidden\] PREFLIGHT OK" -nographics -quit -executeMethod Hidden.Editor.ReleaseTool.CIVerify ;;
-  frame) fail "frame capture is not built yet"; exit 2 ;;
+  # No -nographics: the capture renders real pictures, which needs a graphics device.
+  frame) HIDDEN_ARTIFACTS="$ARTIFACTS" run_step frame "\[Hidden\] FRAMES OK" -quit -executeMethod Hidden.Editor.FrameCapture.CICapture ;;
   *) echo "usage: $0 [setup|verify|frame]" >&2; exit 2 ;;
 esac
 status=$?
