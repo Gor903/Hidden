@@ -16,8 +16,19 @@ namespace Hidden.Editor
         const string PlayerSettingsAsset = "ProjectSettings/ProjectSettings.asset";
         const string InputHandlerProperty = "activeInputHandler";
         const string CustomManifestProperty = "useCustomMainManifest";
+        // Read and written raw: the PlayerSettings setter turns an empty path into "{inproject}: ".
+        const string KeystoreNameProperty = "AndroidKeystoreName";
+        const string KeyaliasNameProperty = "AndroidKeyaliasName";
         // activeInputHandler: 0 old manager, 1 Input System package, 2 both.
         const int InputHandlerPackage = 1;
+
+        const ManagedStrippingLevel Stripping = ManagedStrippingLevel.High;
+        const Il2CppCompilerConfiguration CompilerConfiguration = Il2CppCompilerConfiguration.Release;
+        static readonly UnityEngine.Rendering.GraphicsDeviceType[] GraphicsApis =
+        {
+            UnityEngine.Rendering.GraphicsDeviceType.Vulkan,
+            UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3,
+        };
 
         // ---- apply ------------------------------------------------------------
 
@@ -41,8 +52,8 @@ namespace Hidden.Editor
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
             PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetIl2CppCompilerConfiguration(target, Il2CppCompilerConfiguration.Release);
-            PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.High);
+            PlayerSettings.SetIl2CppCompilerConfiguration(target, CompilerConfiguration);
+            PlayerSettings.SetManagedStrippingLevel(target, Stripping);
 
             PlayerSettings.colorSpace = ColorSpace.Linear;
 
@@ -56,8 +67,7 @@ namespace Hidden.Editor
             PlayerSettings.Android.optimizedFramePacing = false;
 
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
-                new[] { UnityEngine.Rendering.GraphicsDeviceType.Vulkan, UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, GraphicsApis);
 
             EditorUserBuildSettings.buildAppBundle = true;
             EditorUserBuildSettings.androidCreateSymbols = AndroidCreateSymbols.Public;
@@ -167,8 +177,26 @@ namespace Hidden.Editor
             if (PlayerSettings.GetScriptingBackend(target) != ScriptingImplementation.IL2CPP)
                 problems.Add("Scripting backend is not IL2CPP.");
 
+            ManagedStrippingLevel stripping = PlayerSettings.GetManagedStrippingLevel(target);
+            if (stripping != Stripping)
+                problems.Add($"Managed stripping is {stripping}, expected {Stripping}.");
+
+            Il2CppCompilerConfiguration compiler = PlayerSettings.GetIl2CppCompilerConfiguration(target);
+            if (compiler != CompilerConfiguration)
+                problems.Add($"IL2CPP compiler configuration is {compiler}, expected {CompilerConfiguration}.");
+
+            problems.AddRange(VerifyGraphicsApis());
+
             if (PlayerSettings.colorSpace != ColorSpace.Linear)
                 problems.Add($"Color space is {PlayerSettings.colorSpace}, expected Linear.");
+
+            if (!PlayerSettings.Android.renderOutsideSafeArea)
+                problems.Add("renderOutsideSafeArea is off; the picture would stop at the cutout instead of filling the screen.");
+
+            if (PlayerSettings.Android.forceSDCardPermission)
+                problems.Add("forceSDCardPermission is on; the game reads and writes nothing outside its own folder.");
+
+            problems.AddRange(VerifyNoSigning());
 
             problems.AddRange(VerifyOrientation());
 
@@ -207,6 +235,39 @@ namespace Hidden.Editor
                 problems.Add($"Version name is '{PlayerSettings.bundleVersion}', expected '{ReleaseSettings.VersionName}'.");
 
             return problems;
+        }
+
+        static IEnumerable<string> VerifyGraphicsApis()
+        {
+            if (PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android))
+            {
+                yield return "Graphics APIs are Unity's defaults, expected " + string.Join(", ", GraphicsApis) + ".";
+                yield break;
+            }
+
+            UnityEngine.Rendering.GraphicsDeviceType[] actual = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            if (!actual.SequenceEqual(GraphicsApis))
+                yield return $"Graphics APIs are [{string.Join(", ", actual)}], expected [{string.Join(", ", GraphicsApis)}].";
+        }
+
+        // Signing comes only from the environment at build time and is wiped after, so nothing may be stored in the project.
+        static IEnumerable<string> VerifyNoSigning()
+        {
+            if (PlayerSettings.Android.useCustomKeystore)
+                yield return "useCustomKeystore is on in the project settings; signing belongs to the build run only.";
+            string keystore = ReadProjectString(KeystoreNameProperty);
+            if (keystore == null)
+                yield return $"Could not read {KeystoreNameProperty} from the project settings.";
+            else if (keystore.Length > 0)
+                yield return "A keystore path is stored in the project settings; it must be empty outside a build.";
+
+            string alias = ReadProjectString(KeyaliasNameProperty);
+            if (alias == null)
+                yield return $"Could not read {KeyaliasNameProperty} from the project settings.";
+            else if (alias.Length > 0)
+                yield return "A key alias is stored in the project settings; it must be empty outside a build.";
+            if (!string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || !string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+                yield return "A signing password is stored in the project settings; it must be empty outside a build.";
         }
 
         // Machine-local editor settings; a fresh checkout has not run Apply, so only a local run can check these.
@@ -253,6 +314,12 @@ namespace Hidden.Editor
 
             if (landscape && PlayerSettings.allowedAutorotateToPortrait)
                 yield return "Orientation is Landscape but portrait autorotation is still allowed.";
+
+            if (!landscape && !PlayerSettings.allowedAutorotateToPortrait)
+                yield return "Portrait is not an allowed orientation.";
+
+            if (PlayerSettings.allowedAutorotateToPortraitUpsideDown)
+                yield return "Upside-down portrait autorotation is on; it puts the earpiece at the bottom.";
         }
 
         static IEnumerable<string> VerifyScenes()
@@ -274,6 +341,11 @@ namespace Hidden.Editor
             }
         }
 
+        public static bool HasEmptyIconLayer(IEnumerable<Texture2D[]> icons)
+        {
+            return icons.Any(layers => layers.Length == 0 || layers.Any(t => t == null));
+        }
+
         static IEnumerable<string> VerifyIcons(NamedBuildTarget target)
         {
             PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
@@ -281,7 +353,7 @@ namespace Hidden.Editor
 
             if (adaptive == null || adaptive.Length == 0)
                 yield return "No adaptive icon slots were returned; the Android module may be missing.";
-            else if (adaptive.Any(i => i.GetTextures().All(t => t == null)))
+            else if (HasEmptyIconLayer(adaptive.Select(i => i.GetTextures())))
                 yield return "An adaptive icon layer is empty; the build would ship Unity's default icon.";
 
             foreach (string path in new[]
@@ -328,6 +400,13 @@ namespace Hidden.Editor
             if (assets == null || assets.Length == 0 || assets[0] == null) return -1;
             SerializedProperty found = new SerializedObject(assets[0]).FindProperty(property);
             return found == null ? -1 : found.intValue;
+        }
+
+        // Null when the property does not exist.
+        static string ReadProjectString(string property)
+        {
+            SerializedProperty found = new SerializedObject(LoadProjectSettings()).FindProperty(property);
+            return found?.stringValue;
         }
 
         static bool ReadProjectFlag(string property)
@@ -387,8 +466,8 @@ namespace Hidden.Editor
             }
             finally
             {
-                // Passwords never linger in the project settings file.
-                WipeSigningFromProjectSettings();
+                // Signing never lingers in the project settings file.
+                WipeSigning();
             }
 
             bool ok = report.summary.result == BuildResult.Succeeded;
@@ -436,10 +515,17 @@ namespace Hidden.Editor
             return true;
         }
 
-        static void WipeSigningFromProjectSettings()
+        // Passwords, path, alias and the switch all go, so a later verify can tell a leaked signing setup from a clean one.
+        public static void WipeSigning()
         {
+            PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.Android.keystorePass = "";
             PlayerSettings.Android.keyaliasPass = "";
+            EditProjectSetting(so =>
+            {
+                so.FindProperty(KeystoreNameProperty).stringValue = "";
+                so.FindProperty(KeyaliasNameProperty).stringValue = "";
+            });
             AssetDatabase.SaveAssets();
         }
 
