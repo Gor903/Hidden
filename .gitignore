@@ -1,0 +1,48 @@
+# Unity-generated, rebuilt on import
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+.vscode/
+
+# Builds and other outputs go to ~/Desktop/games/game-artifacts/Hidden; these catch strays
+/[Bb]uild/
+/[Bb]uilds/
+/Screenshots/
+*.apk
+*.aab
+*.symbols.zip
+
+# Signing keys never enter the repo
+*.keystore
+*.jks
+
+# Store pages, listing texts and art: documents, not app code (_shared/README.md)
+/Publishing/
+
+# symlinks into _shared, not this project's own content
+/.claude/
+
+# IL2CPP native-build temp dir, leaks outside Library/ on some runs
+.utmp/
+
+# Unity's PlayMode test-runner temp scene, leaks in if a run is killed mid-test
+Assets/InitTestScene*.unity*
+
+# CI writes builds and test results here inside the container
+/.artifacts/
+/.logs/
