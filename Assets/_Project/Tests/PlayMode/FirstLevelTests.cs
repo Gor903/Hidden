@@ -1,0 +1,162 @@
+using System.Collections;
+using System.Collections.Generic;
+using Hidden.Core;
+using Hidden.Game;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Hidden.Tests.PlayMode
+{
+    // Boots the real Game scene and drives it through injected touches, never through the controller's own methods.
+    public class FirstLevelTests : InputTestFixture
+    {
+        const string GameScene = "Game";
+        const int TouchId = 1;
+        // A fixed frame time makes a run reproducible whatever the CI machine's speed.
+        const int CaptureFramerate = 60;
+        const float FrameSeconds = 1f / CaptureFramerate;
+        const float ThumbRowFraction = 0.25f;
+        const float UpperRowFraction = 0.75f;
+        const float RunPush = 0.9f;
+        const float ArrivedDistance = 0.02f;
+        const int SettleFrames = 40;
+        const int MaxSeconds = 90;
+        const ulong KnownSeed = 7;
+
+        Touchscreen screen;
+        GameController game;
+        readonly StealthConfig stealth = new StealthConfig();
+
+        public override void TearDown()
+        {
+            GameController.SeedOverride = null;
+            Time.captureFramerate = 0;
+            base.TearDown();
+        }
+
+        IEnumerator Boot(ulong? seed)
+        {
+            GameController.SeedOverride = seed;
+            screen = InputSystem.AddDevice<Touchscreen>();
+            Time.captureFramerate = CaptureFramerate;
+            SceneManager.LoadScene(GameScene);
+            yield return null;
+            yield return null;
+            game = Object.FindAnyObjectByType<GameController>();
+            Assert.IsNotNull(game, "Game scene has no GameController.");
+            Assert.IsNotNull(game.Sim, "The attempt did not start.");
+        }
+
+        Vector2 ScreenPoint(float fractionY) => new Vector2(Screen.width * 0.5f, Screen.height * fractionY);
+
+        float RadiusPixels => Screen.width * stealth.stick.radiusScreenWidth;
+
+        float WalkPush => (stealth.move.walkFrom + stealth.move.runFrom) / 2f;
+
+        [UnityTest]
+        public IEnumerator TouchInThumbZone_MovesPlayer()
+        {
+            yield return Boot(KnownSeed);
+            Vec2 start = game.Sim.PlayerPosition;
+            Vector2 origin = ScreenPoint(ThumbRowFraction);
+
+            BeginTouch(TouchId, origin);
+            yield return null;
+            MoveTouch(TouchId, origin + Vector2.up * RadiusPixels * WalkPush);
+            for (int i = 0; i < 30; i++) yield return null;
+
+            Assert.AreEqual(Stance.Walk, game.Sim.Stance);
+            Assert.Greater(game.Sim.PlayerPosition.Y, start.Y + 0.5f, "pushing up should walk the player up");
+            EndTouch(TouchId, origin);
+        }
+
+        [UnityTest]
+        public IEnumerator TouchInUpperHalf_DoesNothing()
+        {
+            yield return Boot(KnownSeed);
+            Vec2 start = game.Sim.PlayerPosition;
+            Vector2 origin = ScreenPoint(UpperRowFraction);
+
+            BeginTouch(TouchId, origin);
+            yield return null;
+            MoveTouch(TouchId, origin + Vector2.up * RadiusPixels);
+            for (int i = 0; i < 20; i++) yield return null;
+
+            Assert.IsFalse(game.Stick.Stick.Active, "a touch above the thumb zone must not start the stick");
+            Assert.AreEqual(start.X, game.Sim.PlayerPosition.X, 1e-4f);
+            Assert.AreEqual(start.Y, game.Sim.PlayerPosition.Y, 1e-4f);
+            EndTouch(TouchId, origin);
+        }
+
+        // Aims at the point the solver expects the player to be at the current time, so the walk keeps the solver's timing.
+        [UnityTest]
+        public IEnumerator FollowingSolvedRoute_ShowsEscaped()
+        {
+            yield return Boot(KnownSeed);
+            IReadOnlyList<Cell> route = game.Level.Solution.Route;
+            float step = 1f / stealth.move.walkSpeed;
+            Vector2 origin = ScreenPoint(ThumbRowFraction);
+            BeginTouch(TouchId, origin);
+            yield return null;
+
+            for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim.Outcome == Outcome.Playing; frame++)
+            {
+                float index = (game.Sim.Elapsed + FrameSeconds) / step;
+                int i0 = Mathf.Min((int)index, route.Count - 1);
+                int i1 = Mathf.Min(i0 + 1, route.Count - 1);
+                Vec2 target = Vec2.Lerp(route[i0].Center, route[i1].Center, index - (int)index);
+                Vec2 toward = target - game.Sim.PlayerPosition;
+                float distance = toward.Length;
+                Vector2 finger = distance < ArrivedDistance
+                    ? origin
+                    : origin + new Vector2(toward.X, toward.Y) / distance * RadiusPixels * WalkPush;
+                MoveTouch(TouchId, finger);
+                yield return null;
+            }
+            for (int i = 0; i < SettleFrames; i++) yield return null;
+
+            Assert.AreEqual(Outcome.Won, game.Sim.Outcome);
+            Assert.IsTrue(game.Hud.EscapedPanel.activeSelf, "the escaped panel should be showing");
+            Assert.IsFalse(game.Hud.CaughtPanel.activeSelf);
+            EndTouch(TouchId, origin);
+        }
+
+        [UnityTest]
+        public IEnumerator StandingInCone_EndsCaught_AndRestartGivesNewSeed()
+        {
+            yield return Boot(null);
+            Vector2 origin = ScreenPoint(ThumbRowFraction);
+            BeginTouch(TouchId, origin);
+            yield return null;
+
+            // Runs at the first officer along the shortest path, which puts the player in its cone.
+            var path = new List<Cell>();
+            for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim.Outcome == Outcome.Playing; frame++)
+            {
+                Vec2 officer = game.Sim.Officers[0].Pose.Position;
+                GridPath.Find(game.Level.Map, Cell.Of(game.Sim.PlayerPosition), Cell.Of(officer), path);
+                Vec2 target = path.Count >= 2 ? path[1].Center : officer;
+                Vec2 toward = target - game.Sim.PlayerPosition;
+                float distance = Mathf.Max(toward.Length, ArrivedDistance);
+                MoveTouch(TouchId, origin + new Vector2(toward.X, toward.Y) / distance * RadiusPixels * RunPush);
+                yield return null;
+            }
+            for (int i = 0; i < SettleFrames; i++) yield return null;
+
+            Assert.AreEqual(Outcome.Caught, game.Sim.Outcome);
+            Assert.IsTrue(game.Hud.CaughtPanel.activeSelf, "the caught panel should be showing");
+            ulong before = game.Level.Seed;
+            EndTouch(TouchId, origin);
+
+            game.Hud.CaughtButton.onClick.Invoke();
+            yield return null;
+
+            Assert.AreNotEqual(before, game.Level.Seed, "a restart must roll a new seed");
+            Assert.AreEqual(Outcome.Playing, game.Sim.Outcome);
+            Assert.IsFalse(game.Hud.CaughtPanel.activeSelf);
+        }
+    }
+}

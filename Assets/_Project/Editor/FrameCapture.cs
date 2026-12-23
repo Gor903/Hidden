@@ -1,0 +1,212 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using Hidden.Core;
+using Hidden.Game;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using Debug = UnityEngine.Debug;
+using Object = UnityEngine.Object;
+using Pose = Hidden.Core.Pose;
+
+namespace Hidden.Editor
+{
+    // Renders the Game scene to PNGs without play mode, for a visual check; the log marker is what tools/bootstrap.sh trusts.
+    public static class FrameCapture
+    {
+        public const string OkMarker = "[Hidden] FRAMES OK";
+        public const string EnvArtifacts = "HIDDEN_ARTIFACTS";
+
+        const int Width = 1080;
+        const int Height = 1920;
+        const int TallHeight = 2400;
+        const int DepthBits = 24;
+        const ulong Seed = 7;
+        const float Tick = 1f / 60f;
+        const int WarmUpTicks = 30;
+        const int MaxForceTicks = 400;
+        const int UiSortingOrder = 100;
+        const int GenerationSamples = 200;
+        const float ThumbRowFraction = 0.25f;
+        const float ThumbColumnFraction = 0.3f;
+        const float DragPush = 0.6f;
+        static readonly float[] StandInDistances = { 1.5f, 1f, 2f, 2.5f, 0.8f };
+        static readonly Vec2 DragDirection = new Vec2(0.6f, 0.8f);
+
+        [MenuItem("Hidden/Capture Frames")]
+        public static void CICapture()
+        {
+            try
+            {
+                Capture();
+                Debug.Log(OkMarker);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        static string OutputDirectory()
+        {
+            string root = Environment.GetEnvironmentVariable(EnvArtifacts);
+            if (string.IsNullOrEmpty(root))
+                root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop/games/game-artifacts/Hidden");
+            return Path.Combine(root, "screenshots");
+        }
+
+        static void Capture()
+        {
+            string directory = OutputDirectory();
+            Directory.CreateDirectory(directory);
+
+            EditorSceneManager.OpenScene(SceneBuilder.ScenePath, OpenSceneMode.Single);
+            var controller = Object.FindAnyObjectByType<GameController>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            Camera camera = Camera.main;
+
+            // An overlay canvas is not part of a camera's picture, so the capture draws it through the camera instead.
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = camera.nearClipPlane + 1f;
+            canvas.sortingOrder = UiSortingOrder;
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+
+            Measure();
+
+            controller.UseFixedScreen(Width, Height);
+            controller.Boot();
+
+            controller.StartAttempt(Seed);
+            Walk(controller, Width, Height);
+            Save(directory, "01-calm", Width, Height, canvas, camera);
+
+            controller.StartAttempt(Seed);
+            Provoke(controller, OfficerState.Suspicious);
+            Save(directory, "02-suspicious", Width, Height, canvas, camera);
+
+            Provoke(controller, OfficerState.Alert);
+            Save(directory, "03-alert", Width, Height, canvas, camera);
+
+            controller.StartAttempt(Seed);
+            controller.Hud.Show(Outcome.Caught);
+            Save(directory, "04-caught", Width, Height, canvas, camera);
+
+            controller.Hud.Show(Outcome.Won);
+            Save(directory, "05-escaped", Width, Height, canvas, camera);
+
+            controller.Hud.Hide();
+            controller.UseFixedScreen(Width, TallHeight);
+            controller.StartAttempt(Seed);
+            Walk(controller, Width, TallHeight);
+            Save(directory, "06-calm-9x20", Width, TallHeight, canvas, camera);
+        }
+
+        // A few ticks with the thumb down so the stick shows and the player has left the start cell.
+        static void Walk(GameController controller, int width, int height)
+        {
+            FloatingStick stick = controller.Stick.Stick;
+            var screen = new Vec2(width, height);
+            var origin = new Vec2(width * ThumbColumnFraction, height * ThumbRowFraction);
+            if (stick.Active) stick.Release();
+            if (!stick.Press(origin, screen)) throw new InvalidOperationException("The capture thumb is outside the thumb zone.");
+            float radius = width * new StealthConfig().stick.radiusScreenWidth;
+            stick.Drag(origin + DragDirection * (radius * DragPush));
+            for (int i = 0; i < WarmUpTicks; i++) controller.Advance(stick.Value, Tick);
+        }
+
+        // Ticks the officer against a stand-in player kept in its moving cone until the officer's own rules reach the wanted state.
+        static void Provoke(GameController controller, OfficerState wanted)
+        {
+            StealthSim sim = controller.Sim;
+            Officer officer = sim.Officers[0];
+            ViewCone cone = FirstPatrolCone(controller.Level);
+
+            for (int i = 0; i < MaxForceTicks && officer.State != wanted; i++)
+                officer.Tick(FindStandIn(controller.Level.Map, officer.Pose, cone, sim.PlayerPosition), 1f, Tick);
+            if (officer.State != wanted) throw new InvalidOperationException("The officer never reached " + wanted + ".");
+            controller.Advance(controller.Stick.Stick.Value, 0f);
+        }
+
+        static ViewCone FirstPatrolCone(GeneratedLevel level)
+        {
+            foreach (EnemySpec enemy in level.Enemies)
+                if (enemy.Kind == EnemyKind.Patrol) return enemy.Cone;
+            throw new InvalidOperationException("The level has no officer.");
+        }
+
+        static Vec2 FindStandIn(GridMap map, Pose pose, ViewCone cone, Vec2 fallback)
+        {
+            foreach (float distance in StandInDistances)
+            {
+                Vec2 point = pose.Position + Vec2.FromDegrees(pose.Facing) * distance;
+                if (Vision.Sees(map, pose, cone, point, 1f)) return point;
+            }
+            return fallback;
+        }
+
+        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera)
+        {
+            // Mirrors the scaler's match-both-axes rule at the reference size, since the scaler cannot run here.
+            canvas.scaleFactor = Mathf.Pow(2f, 0.5f * (Mathf.Log(width / 1080f, 2f) + Mathf.Log(height / 1920f, 2f)));
+
+            var target = new RenderTexture(width, height, DepthBits, RenderTextureFormat.ARGB32);
+            var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
+            RenderTexture previous = RenderTexture.active;
+            try
+            {
+                camera.targetTexture = target;
+                // The first pass lets the canvas size itself to the target; the second is the one kept.
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+
+                RenderTexture.active = target;
+                picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                picture.Apply();
+                string path = Path.Combine(directory, name + ".png");
+                File.WriteAllBytes(path, picture.EncodeToPNG());
+                Debug.Log("[Hidden] frame " + name + " " + width + "x" + height + " -> " + path);
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                RenderTexture.active = previous;
+                target.Release();
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(picture);
+            }
+        }
+
+        // Generation time on this machine's editor runtime, which is not the phone's; the phone figure needs a device run.
+        static void Measure()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<HiddenConfig>(ConfigBuilder.ConfigPath);
+            var generator = new LevelGenerator(LevelBuilder.Level01(), config.stealth);
+            var seeds = new Rng(1);
+            double total = 0;
+            double worst = 0;
+            int failures = 0;
+            int attempts = 0;
+            generator.TryGenerate(Seed, out _);
+            for (int i = 0; i < GenerationSamples; i++)
+            {
+                long started = Stopwatch.GetTimestamp();
+                bool ok = generator.TryGenerate(seeds.NextULong(), out GeneratedLevel level);
+                double ms = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
+                total += ms;
+                worst = Math.Max(worst, ms);
+                if (ok) attempts += level.Attempts;
+                else failures++;
+            }
+            Debug.Log("[Hidden] generation over " + GenerationSamples + " random seeds: mean " + (total / GenerationSamples).ToString("F2") +
+                      " ms, worst " + worst.ToString("F2") + " ms, mean attempts " + ((double)attempts / (GenerationSamples - failures)).ToString("F2") +
+                      ", failures " + failures);
+        }
+    }
+}
