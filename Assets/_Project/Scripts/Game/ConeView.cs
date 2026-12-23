@@ -1,0 +1,49 @@
+using Hidden.Core;
+using UnityEngine;
+using Pose = Hidden.Core.Pose;
+
+namespace Hidden.Game
+{
+    // Draws a view cone with the same raycast the detection rule uses, so the picture cannot disagree with it.
+    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
+    public sealed class ConeView : MonoBehaviour
+    {
+        // The 2D mesh shader ignores vertex colours; this tint is the only colour it reads.
+        public const string TintProperty = "_White";
+        static readonly int Tint = Shader.PropertyToID(TintProperty);
+
+        GridMap map;
+        ViewCone cone;
+        Vec2[] outline;
+        Mesh mesh;
+        MeshRenderer meshRenderer;
+        MaterialPropertyBlock block;
+
+        public void Setup(GridMap map, ViewCone cone, int rays, Material material)
+        {
+            this.map = map;
+            this.cone = cone;
+            outline = new Vec2[rays + 1];
+            mesh = new Mesh { name = "Cone" };
+            mesh.MarkDynamic();
+            GetComponent<MeshFilter>().sharedMesh = mesh;
+            block = new MaterialPropertyBlock();
+            meshRenderer = GetComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = material;
+            meshRenderer.sortingOrder = SortOrder.Cone;
+        }
+
+        public void Draw(Pose pose, Color color)
+        {
+            Vision.Outline(map, pose, cone, outline);
+            ConeMesh.Fill(mesh, outline);
+            block.SetColor(Tint, color);
+            meshRenderer.SetPropertyBlock(block);
+        }
+
+        void OnDestroy()
+        {
+            if (mesh != null) ViewUtil.Discard(mesh);
+        }
+    }
+}
