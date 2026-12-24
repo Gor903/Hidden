@@ -395,6 +395,13 @@ namespace Hidden.Tests.Game
             Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Barrel").enabled);
             Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Grip").enabled);
             Assert.IsNull(actors.transform.Find("Player/Figure/FarArm/Barrel"), "the prisoner carries no gun");
+
+            // One tick with the player out of sight breaks the aim.
+            controller.Sim.Officers[0].Tick(controller.Sim.PlayerPosition, 0f, Tick);
+            actors.Refresh(controller.Sim, Tick);
+
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Barrel").enabled, "the gun is put away once he loses the player");
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Grip").enabled);
         }
 
         [Test]
