@@ -2,7 +2,7 @@ using System;
 
 namespace Hidden.Game
 {
-    public enum FigureClip { Idle, Turn, Sneak, Walk, Run, Startle, Hide, Look, Aim, Catch, Caught, Down, Escaped }
+    public enum FigureClip { Idle, Turn, Sneak, Walk, Run, Startle, Hide, Look, Aim, Catch, Caught, Down, Escaped, Shocked }
 
     // The poses of every clip; angles follow the concept strip, and a gait is a cycle where the rest are timed.
     public static class ClipLibrary
@@ -62,6 +62,7 @@ namespace Hidden.Game
                 case FigureClip.Catch: return new FigurePose(25, -25, 85, 75, lean: 15, upperLift: Breath(seconds, c));
                 case FigureClip.Caught: return new FigurePose(4, -4, 165, 150, lean: -6, upperLift: Breath(seconds, c), armSpread: 20f);
                 case FigureClip.Escaped: return Escaped(seconds, c);
+                case FigureClip.Shocked: return Shocked(seconds, c);
                 case FigureClip.Startle: return Startle(phase, seconds, c);
                 default: throw new ArgumentOutOfRangeException(nameof(clip));
             }
@@ -84,6 +85,14 @@ namespace Hidden.Game
         {
             float s = Math.Abs((float)Math.Sin(Math.PI * seconds / c.cheerSeconds));
             return new FigurePose(4, -4, 160, 160, lift: c.cheerHopUnits * s, armSpread: 20f + c.cheerArmDegrees * s);
+        }
+
+        // Stiff arms jerk in turn and the feet hop, but he stays upright.
+        static FigurePose Shocked(float seconds, AnimConfig c)
+        {
+            float s = (float)Math.Sin(TwoPi * c.shakeHertz * seconds);
+            return new FigurePose(6, -6, 35 + c.shakeDegrees * s, 35 - c.shakeDegrees * s, lift: c.shakeUnits * Math.Abs(s),
+                upperLift: c.shakeUnits * s, armSpread: 35 + c.shakeDegrees * s);
         }
 
         // Falls faster and faster, then lies still.

@@ -22,6 +22,7 @@ namespace Hidden.Tests.Core
             Assert.NotNull(Config.generation);
             Assert.NotNull(Config.solver);
             Assert.NotNull(Config.stick);
+            Assert.NotNull(Config.lives);
         }
 
         [Test]
@@ -126,6 +127,16 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void Lives_MatchesThePlan()
+        {
+            var c = Config.lives;
+            Assert.AreEqual(3, c.count);
+            Assert.AreEqual(1.2f, c.shockStunSeconds);
+            Assert.AreEqual(0.8f, c.caughtPauseSeconds);
+            Assert.IsTrue(c.touchCostsLife);
+        }
+
+        [Test]
         public void EveryNumber_IsPositive_ExceptHiddenInShadow()
         {
             var seen = 0;
@@ -208,7 +219,7 @@ namespace Hidden.Tests.Core
             var types = new List<Type>
             {
                 typeof(MoveConfig), typeof(VisibilityConfig), typeof(SuspicionConfig), typeof(OfficerConfig), typeof(DogConfig),
-                typeof(CameraConfig), typeof(GenerationConfig), typeof(SolverConfig), typeof(StickConfig), typeof(StealthConfig),
+                typeof(CameraConfig), typeof(GenerationConfig), typeof(SolverConfig), typeof(StickConfig), typeof(LivesConfig), typeof(StealthConfig),
             };
             foreach (var t in types)
             {

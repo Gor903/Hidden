@@ -81,6 +81,11 @@ MonoBehaviour:
     stick:
       radiusScreenWidth: 0.18
       thumbZoneFraction: 0.5
+    lives:
+      count: 3
+      shockStunSeconds: 1.2
+      caughtPauseSeconds: 0.8
+      touchCostsLife: 1
   view:
     topBarFraction: 0.08
     raysPerCone: 48
@@ -88,6 +93,7 @@ MonoBehaviour:
     peripheryAlpha: 0.22
     ringAlpha: 0.4
     panelDelaySeconds: 0.5
+    shotPanelDelaySeconds: 1.4
     anim:
       figureHeight: 1.2
       depthSwing: 0.5
@@ -114,6 +120,27 @@ MonoBehaviour:
       flashDiameter: 0.35
       tracerSeconds: 0.15
       tracerWidth: 0.06
+      shakeHertz: 9
+      shakeDegrees: 10
+      shakeUnits: 1.2
+      boltSeconds: 0.35
+      boltStepSeconds: 0.05
+      boltSegments: 9
+      boltJag: 0.2
+      boltWidth: 0.045
+      arcCount: 6
+      arcSegments: 4
+      arcStepSeconds: 0.08
+      arcWidth: 0.022
+      arcStepUnits: 14
+      arcMiddleUnits: 39
+      arcReachX: 20
+      arcReachY: 34
+      glowWidthScale: 2.4
+      stainSeconds: 0.3
+      stainUnits: 5
+      poolSeconds: 0.8
+      poolWidth: 1
       hideFadeSeconds: 0.25
       hiddenBrightness: 0.45
       hideOutlineAlpha: 0.9
@@ -140,6 +167,8 @@ MonoBehaviour:
     cameraSize: 0.55
     stickKnobFraction: 0.45
     labelFontFraction: 0.4
+    heartSizeFraction: 0.46
+    heartSpacingFraction: 0.65
     background: {r: 0.105882354, g: 0.13333334, b: 0.1882353, a: 1}
     floor: {r: 0.13333334, g: 0.16862746, b: 0.23137255, a: 1}
     wall: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
@@ -153,12 +182,19 @@ MonoBehaviour:
     hideOutline: {r: 0.9607843, g: 0.76862746, b: 0.7019608, a: 1}
     dust: {r: 0.5294118, g: 0.5294118, b: 0.5294118, a: 1}
     gun: {r: 0.8509804, g: 0.87058824, b: 0.9098039, a: 1}
+    taser: {r: 1, g: 0.8235294, b: 0.12156863, a: 1}
+    shock: {r: 0.84705883, g: 0.9607843, b: 1, a: 1}
+    bloodStain: {r: 0.47843137, g: 0.078431375, b: 0.09411765, a: 1}
+    bloodPool: {r: 0.6392157, g: 0.14901961, b: 0.16470589, a: 1}
+    shockGlow: {r: 0.31, g: 0.67, b: 1, a: 0.35}
     gunFlash: {r: 1, g: 0.9137255, b: 0.65882355, a: 1}
     calm: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
     suspicious: {r: 0.9372549, g: 0.62352943, b: 0.15294118, a: 1}
     alert: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
-    focusZone: {r: 0.29803922, g: 0.78823529, b: 0.41960784, a: 1}
-    peripheryZone: {r: 0.94117647, g: 0.54117647, b: 0.14117647, a: 1}
+    focusZone: {r: 0.29803923, g: 0.7882353, b: 0.41960785, a: 1}
+    peripheryZone: {r: 0.9411765, g: 0.5411765, b: 0.14117648, a: 1}
+    lifeLeft: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
+    lifeLost: {r: 0.27450982, g: 0.3137255, b: 0.3882353, a: 1}
     stickRing: {r: 1, g: 1, b: 1, a: 0.1}
     stickKnob: {r: 1, g: 1, b: 1, a: 0.3}
     topBar: {r: 0.1764706, g: 0.21176471, b: 0.27450982, a: 1}

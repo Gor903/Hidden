@@ -5,11 +5,11 @@ namespace Hidden.Game
     // Chooses the clip a figure plays from what the sim says it is doing; the first matching rule wins.
     public static class ClipPicker
     {
-        public static FigureClip Player(Outcome outcome, Stance stance, bool hidden, float speed, AnimConfig c)
+        public static FigureClip Player(Outcome outcome, Weapon weapon, Stance stance, bool hidden, float speed, AnimConfig c)
         {
             if (outcome == Outcome.Won) return FigureClip.Escaped;
             if (outcome == Outcome.Caught) return FigureClip.Caught;
-            if (outcome == Outcome.Shot) return FigureClip.Down;
+            if (outcome == Outcome.Shot) return weapon == Weapon.Taser ? FigureClip.Shocked : FigureClip.Down;
             if (hidden) return FigureClip.Hide;
             // A push into a wall keeps the stance but covers no ground, and feet must not run on the spot.
             if (speed < c.movingSpeed) return FigureClip.Idle;

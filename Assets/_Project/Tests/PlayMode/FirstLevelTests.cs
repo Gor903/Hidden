@@ -140,15 +140,9 @@ namespace Hidden.Tests.PlayMode
             EndTouch(TouchId, origin);
         }
 
-        [UnityTest]
-        public IEnumerator RunningIntoTheOfficer_EndsCaught_AndRestartGivesNewSeed()
+        // Steers at the officer until the life ends; a hand on the stick only works while the sim is playing.
+        IEnumerator RunAtTheOfficer(Vector2 origin)
         {
-            yield return Boot(KnownSeed);
-            Vector2 origin = ScreenPoint(ThumbRowFraction);
-            BeginTouch(TouchId, origin);
-            yield return null;
-
-            // On this seed the shortest path meets the officer from behind, so it ends in a touch and not a shot.
             var path = new List<Cell>();
             for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim.Outcome == Outcome.Playing; frame++)
             {
@@ -160,17 +154,51 @@ namespace Hidden.Tests.PlayMode
                 MoveTouch(TouchId, origin + new Vector2(toward.X, toward.Y) / distance * RadiusPixels * RunPush);
                 yield return null;
             }
-            for (int i = 0; i < SettleFrames; i++) yield return null;
+        }
 
-            Assert.AreEqual(Outcome.Caught, game.Sim.Outcome);
+        [UnityTest]
+        public IEnumerator RunningIntoTheOfficer_CostsLives_ThenEndsCaught_AndRestartGivesNewSeedAndFullLives()
+        {
+            yield return Boot(KnownSeed);
+            Vector2 origin = ScreenPoint(ThumbRowFraction);
+            int lives = stealth.lives.count;
+            ulong seed = game.Level.Seed;
+            Vec2 start = game.Sim.PlayerPosition;
+            Assert.AreEqual(lives, game.Run.Lives);
+
+            for (int life = 1; life <= lives; life++)
+            {
+                BeginTouch(TouchId, origin);
+                yield return null;
+                yield return RunAtTheOfficer(origin);
+                EndTouch(TouchId, origin);
+                StealthSim ended = game.Sim;
+                Assert.AreNotEqual(Outcome.Playing, ended.Outcome, "life " + life + " never ended");
+                Assert.AreEqual(lives - life, game.Run.Lives);
+                // On this seed the shortest path meets the officer from behind, so the first life ends in a touch and not a shot.
+                if (life == 1) Assert.AreEqual(Outcome.Caught, ended.Outcome);
+                if (life == lives) break;
+
+                Assert.IsFalse(game.Hud.CaughtPanel.activeSelf, "a lost life shows no panel");
+                for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim == ended; frame++) yield return null;
+                Assert.AreNotSame(ended, game.Sim, "the stun never ended");
+                Assert.AreEqual(seed, game.Level.Seed, "the same layout comes back");
+                Assert.AreEqual(start.X, game.Sim.PlayerPosition.X, 1e-4f);
+                Assert.AreEqual(start.Y, game.Sim.PlayerPosition.Y, 1e-4f);
+                Assert.AreEqual(Outcome.Playing, game.Sim.Outcome);
+            }
+            for (int frame = 0; frame < MaxSeconds * CaptureFramerate && !game.Hud.CaughtPanel.activeSelf; frame++) yield return null;
+
+            Assert.IsTrue(game.Run.Over);
+            Assert.AreEqual(0, game.Run.Lives);
+            Assert.IsTrue(game.Sim.Outcome == Outcome.Caught || game.Sim.Outcome == Outcome.Shot, "the last life ends in a touch or a shot");
             Assert.IsTrue(game.Hud.CaughtPanel.activeSelf, "the caught panel should be showing");
-            ulong before = game.Level.Seed;
-            EndTouch(TouchId, origin);
             GameController.SeedOverride = null;
 
             yield return Tap(game.Hud.CaughtButton);
 
-            Assert.AreNotEqual(before, game.Level.Seed, "a restart must roll a new seed");
+            Assert.AreNotEqual(seed, game.Level.Seed, "a restart must roll a new seed");
+            Assert.AreEqual(lives, game.Run.Lives);
             Assert.AreEqual(Outcome.Playing, game.Sim.Outcome);
             Assert.IsFalse(game.Hud.CaughtPanel.activeSelf);
         }

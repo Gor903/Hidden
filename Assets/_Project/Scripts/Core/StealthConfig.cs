@@ -15,5 +15,6 @@ namespace Hidden.Core
         public GenerationConfig generation = new GenerationConfig();
         public SolverConfig solver = new SolverConfig();
         public StickConfig stick = new StickConfig();
+        public LivesConfig lives = new LivesConfig();
     }
 }

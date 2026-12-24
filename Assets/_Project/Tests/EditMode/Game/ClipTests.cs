@@ -185,6 +185,25 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Shocked_ShakesStiffArms_AndStaysOnItsFeet()
+        {
+            float quarter = 1f / (4f * Config.shakeHertz);
+            FigurePose a = ClipLibrary.Evaluate(FigureClip.Shocked, 0f, quarter, false, Config);
+            FigurePose b = ClipLibrary.Evaluate(FigureClip.Shocked, 0f, 3f * quarter, false, Config);
+            Assert.AreEqual(35f + Config.shakeDegrees, a.NearArm, Eps);
+            Assert.AreEqual(35f - Config.shakeDegrees, a.FarArm, Eps);
+            Assert.AreEqual(b.FarArm, a.NearArm, Eps);
+            Assert.AreEqual(b.NearArm, a.FarArm, Eps);
+            for (int i = 0; i < 20; i++)
+            {
+                FigurePose p = ClipLibrary.Evaluate(FigureClip.Shocked, 0f, i * 0.013f, false, Config);
+                Assert.AreEqual(0f, p.Lean, Eps);
+                Assert.GreaterOrEqual(p.Lift, 0f);
+                Assert.LessOrEqual(p.Lift, Config.shakeUnits + Eps);
+            }
+        }
+
+        [Test]
         public void Startle_HopsOverRunningLegs()
         {
             FigurePose runLegs = ClipLibrary.Evaluate(FigureClip.Run, 0.3f, 0f, false, Config);

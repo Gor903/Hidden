@@ -46,6 +46,9 @@ namespace Hidden.Game
         CameraView[] cameraViews;
         SightView[] cameraSights;
         ShotView shot;
+        ShockView shock;
+        Weapon weapon;
+        float shotSeconds;
         float mapHeight;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
@@ -53,11 +56,13 @@ namespace Hidden.Game
 
         public FigureClip OfficerClip(int index) => officers[index].Animator.Clip;
 
-        public void Bind(StealthSim sim, GeneratedLevel level)
+        public void Bind(StealthSim sim, GeneratedLevel level, Weapon weapon)
         {
             ViewUtil.DiscardChildren(transform);
             ViewConfig view = config.view;
             mapHeight = level.Map.Height;
+            this.weapon = weapon;
+            shotSeconds = 0f;
 
             officers = new Person[sim.Officers.Count];
             officerSights = new SightView[officers.Length];
@@ -74,6 +79,7 @@ namespace Hidden.Game
                     officerSights[o] = NewSight("Officer", o, level.Map, enemy.View);
                     Vec2 start = sim.Officers[o].Pose.Position;
                     officers[o] = NewPerson("Officer" + o, art.officer, true, view.ringDiameter, start, sim.Officers[o].Pose.Facing);
+                    officers[o].View.Carry(weapon);
                     o++;
                 }
                 else
@@ -85,6 +91,7 @@ namespace Hidden.Game
             }
 
             shot = new ShotView(transform, disc, spriteMaterial, view);
+            shock = new ShockView(transform, art.lens, spriteMaterial, view);
             player = NewPerson("Player", art.prisoner, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
             Refresh(sim, 0f);
         }
@@ -141,6 +148,7 @@ namespace Hidden.Game
             AnimConfig anim = view.anim;
 
             shot.Tick(dt);
+            shock.Tick(dt);
             RefreshPlayer(sim, anim, view, dt);
 
             for (int i = 0; i < officers.Length; i++)
@@ -169,19 +177,23 @@ namespace Hidden.Game
             if (distance > MovedEpsilon) facing = (at - p.Last).AngleDegrees;
             // Once the attempt ends the figure turns to the viewer, whom the panel is about to address.
             if (sim.Outcome != Outcome.Playing) facing = FaceDown;
-            // A fall only reads from the side, so it goes to whichever side the player was heading.
-            if (sim.Outcome == Outcome.Shot) facing = Math.Abs(p.LastFacing) <= FaceUp ? FaceRight : FaceLeft;
+            // A fall only reads from the side, so it goes to whichever side the player was heading; a shock keeps him on his feet.
+            if (sim.Outcome == Outcome.Shot && weapon == Weapon.Gun) facing = Math.Abs(p.LastFacing) <= FaceUp ? FaceRight : FaceLeft;
             float speed = dt > 0f ? distance / dt : 0f;
 
-            FigureClip clip = ClipPicker.Player(sim.Outcome, sim.Stance, sim.Hidden, speed, anim);
+            FigureClip clip = ClipPicker.Player(sim.Outcome, weapon, sim.Stance, sim.Hidden, speed, anim);
             p.Animator.Tick(clip, facing, distance, 0f, dt);
             p.Badge.Tick(BadgeKind.None, dt);
             p.Last = at;
             p.LastFacing = facing;
 
+            bool bleeding = sim.Outcome == Outcome.Shot && weapon == Weapon.Gun;
+            if (bleeding) shotSeconds += dt;
+
             Color ring = Color.Lerp(view.player, view.hideOutline, p.Animator.HideAmount);
             p.View.Place(at, mapHeight);
             p.View.Apply(p.Animator, p.Badge, facing, WithAlpha(ring, anim.playerRingAlpha), Color.white);
+            p.View.Bleed(bleeding ? shotSeconds : -1f);
         }
 
         void RefreshOfficer(Person p, Officer officer, StealthSim sim, Color state, AnimConfig anim, ViewConfig view, float dt)
@@ -207,7 +219,15 @@ namespace Hidden.Game
 
             p.View.Place(at, mapHeight);
             p.View.Apply(p.Animator, p.Badge, facing, WithAlpha(state, view.ringAlpha), state);
-            if (fired && !shot.Fired) shot.Fire(p.View.Muzzle, player.View.Chest);
+            if (!fired) return;
+            if (weapon == Weapon.Taser)
+            {
+                if (!shock.Fired) shock.Fire(p.View.Muzzle, player.View.Chest);
+            }
+            else if (!shot.Fired)
+            {
+                shot.Fire(p.View.Muzzle, player.View.Chest);
+            }
         }
 
         static BadgeKind BadgeOf(OfficerState state)

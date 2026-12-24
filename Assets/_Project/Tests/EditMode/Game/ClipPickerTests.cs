@@ -54,34 +54,42 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void AShockedPlayer_Convulses_AndAShotOneFalls()
+        {
+            Assert.AreEqual(FigureClip.Shocked, ClipPicker.Player(Outcome.Shot, Weapon.Taser, Stance.Run, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Down, ClipPicker.Player(Outcome.Shot, Weapon.Gun, Stance.Run, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Caught, ClipPicker.Player(Outcome.Caught, Weapon.Taser, Stance.Run, true, Moving, Config));
+        }
+
+        [Test]
         public void Player_PicksTheStanceClip()
         {
-            Assert.AreEqual(FigureClip.Sneak, ClipPicker.Player(Outcome.Playing, Stance.Sneak, false, Moving, Config));
-            Assert.AreEqual(FigureClip.Walk, ClipPicker.Player(Outcome.Playing, Stance.Walk, false, Moving, Config));
-            Assert.AreEqual(FigureClip.Run, ClipPicker.Player(Outcome.Playing, Stance.Run, false, Moving, Config));
-            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Stance.Still, false, Moving, Config));
+            Assert.AreEqual(FigureClip.Sneak, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Sneak, false, Moving, Config));
+            Assert.AreEqual(FigureClip.Walk, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Walk, false, Moving, Config));
+            Assert.AreEqual(FigureClip.Run, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Run, false, Moving, Config));
+            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Still, false, Moving, Config));
         }
 
         [Test]
         public void Player_PushingAWall_Idles()
         {
-            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Stance.Run, false, 0f, Config));
-            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Stance.Walk, false, Config.movingSpeed * 0.5f, Config));
+            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Run, false, 0f, Config));
+            Assert.AreEqual(FigureClip.Idle, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Walk, false, Config.movingSpeed * 0.5f, Config));
         }
 
         [Test]
         public void Hidden_BeatsStance()
         {
-            Assert.AreEqual(FigureClip.Hide, ClipPicker.Player(Outcome.Playing, Stance.Still, true, 0f, Config));
-            Assert.AreEqual(FigureClip.Hide, ClipPicker.Player(Outcome.Playing, Stance.Sneak, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Hide, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Still, true, 0f, Config));
+            Assert.AreEqual(FigureClip.Hide, ClipPicker.Player(Outcome.Playing, Weapon.Gun, Stance.Sneak, true, Moving, Config));
         }
 
         [Test]
         public void Outcome_BeatsHidden()
         {
-            Assert.AreEqual(FigureClip.Escaped, ClipPicker.Player(Outcome.Won, Stance.Walk, true, Moving, Config));
-            Assert.AreEqual(FigureClip.Caught, ClipPicker.Player(Outcome.Caught, Stance.Run, true, Moving, Config));
-            Assert.AreEqual(FigureClip.Down, ClipPicker.Player(Outcome.Shot, Stance.Run, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Escaped, ClipPicker.Player(Outcome.Won, Weapon.Gun, Stance.Walk, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Caught, ClipPicker.Player(Outcome.Caught, Weapon.Gun, Stance.Run, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Down, ClipPicker.Player(Outcome.Shot, Weapon.Gun, Stance.Run, true, Moving, Config));
         }
     }
 }

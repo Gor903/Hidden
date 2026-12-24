@@ -75,6 +75,21 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void GameScene_LivesSitInTheTopBarInsideTheSafeArea()
+        {
+            var hud = AssertWired<Hud>();
+            var fitter = Object.FindAnyObjectByType<SafeAreaFitter>();
+            RectTransform row = hud.HeartRow;
+
+            Assert.IsNotNull(row, "no heart row");
+            Assert.IsTrue(row.IsChildOf(fitter.transform), "the hearts are outside the safe area");
+            Assert.AreEqual(1f - new ViewConfig().topBarFraction, row.anchorMin.y, 1e-4f, "the hearts leave the top bar");
+            Assert.AreEqual(1f, row.anchorMax.y, 1e-4f);
+            Assert.AreEqual(1f, row.anchorMax.x, 1e-4f, "the hearts sit at the right end");
+            Assert.Less(row.offsetMax.x, 0f, "the hearts need the same inset as the level label");
+        }
+
+        [Test]
         public void GameScene_StickDrawingNeverBlocksTouches()
         {
             var stick = AssertWired<StickView>();
