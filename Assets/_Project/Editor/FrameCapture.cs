@@ -6,6 +6,7 @@ using Hidden.Game;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
@@ -26,8 +27,11 @@ namespace Hidden.Editor
         const ulong Seed = 7;
         const float Tick = 1f / 60f;
         const int WarmUpTicks = 30;
+        const int SettleTicks = 20;
+        const int HideSettleTicks = 40;
+        const int WalkToShadowTicks = 2000;
         const int MaxForceTicks = 400;
-        const int UiSortingOrder = 100;
+        const int UiSortingOrder = 10000;
         const int GenerationSamples = 200;
         const float ThumbRowFraction = 0.25f;
         const float ThumbColumnFraction = 0.3f;
@@ -104,6 +108,13 @@ namespace Hidden.Editor
             controller.StartAttempt(Seed);
             Walk(controller, Width, TallHeight);
             Save(directory, "06-calm-9x20", Width, TallHeight, canvas, camera);
+
+            controller.UseFixedScreen(Width, Height);
+            controller.StartAttempt(Seed);
+            Hide(controller);
+            Save(directory, "07-hidden", Width, Height, canvas, camera);
+
+            CaptureSheets(directory, controller, canvas, camera);
         }
 
         // A few ticks with the thumb down so the stick shows and the player has left the start cell.
@@ -129,7 +140,47 @@ namespace Hidden.Editor
             for (int i = 0; i < MaxForceTicks && officer.State != wanted; i++)
                 officer.Tick(FindStandIn(controller.Level.Map, officer.Pose, cone, sim.PlayerPosition), 1f, Tick);
             if (officer.State != wanted) throw new InvalidOperationException("The officer never reached " + wanted + ".");
-            controller.Advance(controller.Stick.Stick.Value, 0f);
+            // Normal ticks, so badges and poses have had time to grow to the size a player sees.
+            for (int i = 0; i < SettleTicks; i++) controller.Advance(controller.Stick.Stick.Value, Tick);
+        }
+
+        // Walks into the nearest shadow and stands still there, which is the only way to be hidden.
+        static void Hide(GameController controller)
+        {
+            GridMap map = controller.Level.Map;
+            if (!ScriptedWalk.TryNearestShadow(map, Cell.Of(controller.Sim.PlayerPosition), out Cell shadow))
+                throw new InvalidOperationException("The level has no reachable shadow.");
+            if (!ScriptedWalk.WalkTo(controller, shadow, WalkToShadowTicks, Tick))
+                throw new InvalidOperationException("The scripted walk did not reach the shadow at " + shadow + ".");
+            for (int i = 0; i < HideSettleTicks; i++) controller.Advance(Vec2.Zero, Tick);
+            if (!controller.Sim.Hidden) throw new InvalidOperationException("The player stands in shadow but is not hidden.");
+        }
+
+        // The sheets are drawn on their own, with the game and its canvas switched off.
+        static void CaptureSheets(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            var config = AssetDatabase.LoadAssetAtPath<HiddenConfig>(ConfigBuilder.ConfigPath);
+            var art = AssetDatabase.LoadAssetAtPath<FigureArtSet>(FigureArtBuilder.SetPath);
+            var disc = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.DiscPath);
+            var square = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.SquarePath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(SceneBuilder.SpriteMaterialPath);
+            controller.gameObject.SetActive(false);
+            canvas.gameObject.SetActive(false);
+
+            string[] names = { "10-sheet-prisoner", "11-sheet-officer", "12-sheet-camera" };
+            AnimationSheet.Who[] who = { AnimationSheet.Who.Prisoner, AnimationSheet.Who.Officer, AnimationSheet.Who.Camera };
+            for (int i = 0; i < names.Length; i++)
+            {
+                GameObject sheet = AnimationSheet.Build(who[i], art, config.view, disc, square, material, camera);
+                try
+                {
+                    Save(directory, names[i], AnimationSheet.WidthPixels, AnimationSheet.HeightPixels(who[i]), canvas, camera);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(sheet);
+                }
+            }
         }
 
         static ViewCone FirstPatrolCone(GeneratedLevel level)
@@ -160,6 +211,8 @@ namespace Hidden.Editor
             try
             {
                 camera.targetTexture = target;
+                // Edit mode has no player loop, which is what normally applies each sorting group's order.
+                SortingGroup.UpdateAllSortingGroups();
                 // The first pass lets the canvas size itself to the target; the second is the one kept.
                 Canvas.ForceUpdateCanvases();
                 camera.Render();

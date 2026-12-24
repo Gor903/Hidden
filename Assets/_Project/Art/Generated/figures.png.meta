@@ -1,0 +1,999 @@
+fileFormatVersion: 2
+guid: ca228debb5bbb4fcab803c3239a638c4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -535473267343018830
+    second: figures_0
+  - first:
+      213: 417458965390576970
+    second: figures_1
+  - first:
+      213: -4906696744660455707
+    second: figures_2
+  - first:
+      213: 7824246518324773442
+    second: figures_3
+  - first:
+      213: -6922364690759562986
+    second: figures_4
+  - first:
+      213: -1319571916735133209
+    second: figures_5
+  - first:
+      213: -827088912547455575
+    second: figures_6
+  - first:
+      213: -1927509113262987447
+    second: figures_7
+  - first:
+      213: 4480617462506165215
+    second: figures_8
+  - first:
+      213: -1241063186763439274
+    second: figures_9
+  - first:
+      213: -2544572868770576757
+    second: figures_10
+  - first:
+      213: -1873027564934254938
+    second: figures_11
+  - first:
+      213: 6517673466738756694
+    second: figures_12
+  - first:
+      213: 4624002824258791843
+    second: figures_13
+  - first:
+      213: -363308279922536417
+    second: figures_14
+  - first:
+      213: -4430786905372859244
+    second: figures_15
+  - first:
+      213: 2689036665564000652
+    second: figures_16
+  - first:
+      213: -6854349330838810180
+    second: figures_17
+  - first:
+      213: 6698841580536056886
+    second: figures_18
+  - first:
+      213: -3020521121233480726
+    second: figures_19
+  - first:
+      213: 756201169874160241
+    second: figures_20
+  - first:
+      213: -6363872712052000617
+    second: figures_21
+  - first:
+      213: -3425258192996361445
+    second: figures_22
+  - first:
+      213: 2741230587146027792
+    second: figures_23
+  - first:
+      213: -6252775382483149883
+    second: figures_24
+  - first:
+      213: -6615485301062502718
+    second: figures_25
+  - first:
+      213: 498118727902054450
+    second: figures_26
+  - first:
+      213: 3055843954589078129
+    second: figures_27
+  - first:
+      213: 4689912511979301557
+    second: figures_28
+  - first:
+      213: 2033027244758079636
+    second: figures_29
+  - first:
+      213: -7267795768544154415
+    second: figures_30
+  - first:
+      213: -4001785228242052669
+    second: figures_31
+  - first:
+      213: -2001640795393317910
+    second: figures_32
+  - first:
+      213: -6054905846996009213
+    second: figures_33
+  - first:
+      213: -8784018252997622705
+    second: figures_34
+  - first:
+      213: 8286512969479418463
+    second: figures_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 2
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: prisoner_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 450
+        width: 16
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fe833a71210dc222c7f00d55ea89756
+      internalID: -1002288994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_farLeg
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 450
+        width: 16
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4813c041409b952e40eda8405cc94e96
+      internalID: 960076961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_nearArm
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 458
+        width: 16
+        height: 52
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7c24610acc345a422b11e513386ba20
+      internalID: 2111052353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_farArm
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 458
+        width: 16
+        height: 52
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51a0ca32f36b3122e2cbf3e371006d1b
+      internalID: 1147062671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 378
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a8cf312350fc6497e59750bcab91509
+      internalID: -159272410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_farShoe
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 378
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a800914e49c40b218338accd5314a128
+      internalID: 65087323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 378
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa003fc3a798acf150887650de9d317c
+      internalID: -1725432396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 328
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fa95a3f559d122d4da8b3956981bce0
+      internalID: 1603567354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 442
+        width: 32
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: accc442b7f0b2f7742fc2f0adde65e02
+      internalID: -1950921780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 442
+        width: 44
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75c3359f56c6ab560e0562b567950a78
+      internalID: -1311642456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 442
+        width: 44
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e98ff9dcae65adc49d70764443fd4ee0
+      internalID: -47605931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_headSide
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 346
+        width: 44
+        height: 42
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 155a4286e2e01f9a19dcb26526fef240
+      internalID: 829898284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_headFront
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 346
+        width: 52
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23a1541514eac98d108f4b93614961c4
+      internalID: 487773792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: prisoner_headBack
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 346
+        width: 52
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 767cb6362ff33da55213c7aebd24d61f
+      internalID: -800391925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 450
+        width: 16
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8d34974be50457c4388ce8ecc3fd35d
+      internalID: 597887103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farLeg
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 450
+        width: 16
+        height: 60
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d47206ec60a0b0581890054d9ddbb31e
+      internalID: 1660934627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearArm
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 454
+        width: 16
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acf52d0bf18623d577c5b5b05e39b134
+      internalID: -1233124589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farArm
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 458
+        width: 16
+        height: 52
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9171b86cb7a9c5d72732c58d41654a11
+      internalID: 458617040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 328
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64cbdf8dadb76c6277de9ae9cb0ec9b3
+      internalID: 1148265387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farShoe
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 328
+        width: 22
+        height: 10
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6ebe9642e6edeb13601513464296ec8
+      internalID: -1603502630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 328
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55d7dd1df8782f0a2c4b1b7110ca4993
+      internalID: -915401163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 328
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6cba93837d0177eaa10e7049aa21531
+      internalID: -1391200549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 442
+        width: 32
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 619f2eedcec51a88dc14afe6b3c61f70
+      internalID: 1205538912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 442
+        width: 44
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a034328724132e32dfa21bc92b46cae5
+      internalID: 993857579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 442
+        width: 44
+        height: 68
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a309a17d24f4fd7e04d194ddc9721115
+      internalID: 60223596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headSide
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 342
+        width: 58
+        height: 46
+      alignment: 9
+      pivot: {x: 0.5862069, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ced3d61d2af8f98e9e42c44e31e48f3
+      internalID: -744018600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headFront
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 340
+        width: 52
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c96f4e50ac4d802039703bf6215e01e7
+      internalID: 854262475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headBack
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 340
+        width: 52
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33d9eb65ab06905c96a672a85dee6d22
+      internalID: 1988295029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lens
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 334
+        width: 8
+        height: 4
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a12f7052edb6aae592a37b63d4b8392
+      internalID: -2050206259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: badgeQuestion
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 356
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ad3b3a1a613c8c0ea27e76c572c8a84
+      internalID: -1096773042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: badgeAlert
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 356
+        width: 32
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 886cf92b8a6e25ba696d47125536d002
+      internalID: -791976565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hideOutline
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 390
+        width: 88
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2d16250b28903270aa045fca4f3ba12
+      internalID: -1641129138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cameraBody
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 342
+        width: 44
+        height: 46
+      alignment: 9
+      pivot: {x: 0.5, y: 0.73913044}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13740929fe37b3bf58ca9a5d4d73ed3b
+      internalID: -319382537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a57d2b56599a98ca8b51762f133415cf
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      badgeAlert: -791976565
+      badgeQuestion: -1096773042
+      cameraBody: -319382537
+      hideOutline: -1641129138
+      lens: -2050206259
+      officer_farArm: 458617040
+      officer_farLeg: 1660934627
+      officer_farShoe: -1603502630
+      officer_farShoeFront: -1391200549
+      officer_headBack: 1988295029
+      officer_headFront: 854262475
+      officer_headSide: -744018600
+      officer_nearArm: -1233124589
+      officer_nearLeg: 597887103
+      officer_nearShoe: 1148265387
+      officer_nearShoeFront: -915401163
+      officer_torsoBack: 60223596
+      officer_torsoFront: 993857579
+      officer_torsoSide: 1205538912
+      prisoner_farArm: 1147062671
+      prisoner_farLeg: 960076961
+      prisoner_farShoe: 65087323
+      prisoner_farShoeFront: 1603567354
+      prisoner_headBack: -800391925
+      prisoner_headFront: 487773792
+      prisoner_headSide: 829898284
+      prisoner_nearArm: 2111052353
+      prisoner_nearLeg: -1002288994
+      prisoner_nearShoe: -159272410
+      prisoner_nearShoeFront: -1725432396
+      prisoner_torsoBack: -47605931
+      prisoner_torsoFront: -1311642456
+      prisoner_torsoSide: -1950921780
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

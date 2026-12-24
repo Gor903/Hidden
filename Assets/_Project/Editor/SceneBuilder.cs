@@ -44,6 +44,8 @@ namespace Hidden.Editor
             TextAsset level = LevelBuilder.Write();
             Sprite square = LoadSprite(PlaceholderArt.SquarePath);
             Sprite disc = LoadSprite(PlaceholderArt.DiscPath);
+            var figureArt = AssetDatabase.LoadAssetAtPath<FigureArtSet>(FigureArtBuilder.SetPath);
+            if (figureArt == null) throw new InvalidOperationException("Figure art missing at " + FigureArtBuilder.SetPath + "; run FigureArtBuilder first.");
             Material spriteMaterial = LoadOrCreateMaterial(SpriteMaterialPath, SpriteShader);
             Material coneMaterial = LoadOrCreateMaterial(ConeMaterialPath, ConeShader);
 
@@ -71,8 +73,8 @@ namespace Hidden.Editor
 
             var actors = Child(game, "Actors").AddComponent<ActorLayer>();
             Set(actors, "config", config);
+            Set(actors, "art", figureArt);
             Set(actors, "disc", disc);
-            Set(actors, "square", square);
             Set(actors, "spriteMaterial", spriteMaterial);
             Set(actors, "coneMaterial", coneMaterial);
 

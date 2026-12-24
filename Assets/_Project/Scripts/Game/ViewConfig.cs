@@ -10,17 +10,14 @@ namespace Hidden.Game
         public float topBarFraction = 0.08f;
         public int raysPerCone = 48;
         public float coneAlpha = 0.3f;
-        public float ringAlpha = 0.6f;
+        public float ringAlpha = 0.4f;
         public float panelDelaySeconds = 0.5f;
 
+        public AnimConfig anim = new AnimConfig();
+
         public float frontFaceFraction = 0.22f;
-        public float playerDiameter = 0.6f;
-        public float officerDiameter = 0.7f;
         public float ringDiameter = 1.15f;
         public float cameraSize = 0.55f;
-        public float noseDiameter = 0.22f;
-        public float noseOffset = 0.2f;
-        public float hiddenAlpha = 0.35f;
 
         public float stickKnobFraction = 0.45f;
         public float labelFontFraction = 0.4f;
@@ -35,11 +32,9 @@ namespace Hidden.Game
         public Color exit = new Color32(0x97, 0xC4, 0x59, 255);
 
         public Color player = new Color32(0xE8, 0x70, 0x1F, 255);
-        public Color playerNose = new Color32(0xF4, 0xB0, 0x78, 255);
-        public Color officer = new Color32(0x26, 0x38, 0x5E, 255);
-        public Color officerNose = new Color32(0xFF, 0xD9, 0x8A, 255);
-        public Color cameraBody = new Color32(0xC9, 0xCD, 0xD6, 255);
         public Color cameraLed = new Color32(0xE2, 0x4B, 0x4A, 255);
+        public Color hideOutline = new Color32(0xF5, 0xC4, 0xB3, 255);
+        public Color dust = new Color32(0x87, 0x87, 0x87, 255);
 
         // Officer cone and ring colours by state; the camera has its own calm colour.
         public Color calm = new Color32(0xFF, 0xD9, 0x8A, 255);

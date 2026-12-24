@@ -148,7 +148,7 @@ namespace Hidden.Game
                 }
             }
 
-            actors.Refresh(Sim);
+            actors.Refresh(Sim, dt);
             stickView.Refresh(stickInput.Stick, screenWidth);
             FitCamera();
         }
