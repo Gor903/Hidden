@@ -162,6 +162,48 @@ namespace Hidden.Tests.Game
                 AssertSameHue(view.alert, TintOf(zone));
         }
 
+        [Test]
+        public void OfficerZones_KeepTheirColoursWhileSuspicious()
+        {
+            var view = new ViewConfig();
+            MakeTheOfficerSuspicious();
+            controller.Advance(Vec2.Zero, 0f);
+
+            Assert.AreEqual(OfficerState.Suspicious, controller.Sim.Officers[0].State);
+            AssertSameHue(view.focusZone, TintOf("OfficerCone0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerLeftWing0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerRightWing0"));
+        }
+
+        [Test]
+        public void ACameraCone_TurnsRedOnceAlarmed()
+        {
+            SetCameraMeter(0, new StealthConfig().suspicion.alertAt);
+            controller.Advance(Vec2.Zero, 0f);
+
+            AssertSameHue(new ViewConfig().alert, TintOf("CameraCone0"));
+        }
+
+        // A stand-in just outside the focus lets only the periphery see, which is how the officer gets his "?".
+        void MakeTheOfficerSuspicious()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            ViewField field = new StealthConfig().officer.View();
+            float beside = (field.Focus.HalfAngle + field.Peripheral.HalfAngle) / 2f;
+            for (int i = 0; i < ChaseTicks && officer.State != OfficerState.Suspicious; i++)
+            {
+                var pose = officer.Pose;
+                Vec2 standIn = controller.Sim.PlayerPosition;
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    Vec2 point = pose.Position + Vec2.FromDegrees(pose.Facing + side * beside) * 1.5f;
+                    if (Vision.Exposure(controller.Level.Map, pose, field, point, 1f) > 0f) standIn = point;
+                }
+                officer.Tick(standIn, 1f, Tick);
+            }
+            Assert.AreEqual(OfficerState.Suspicious, officer.State, "the officer should be made to wonder");
+        }
+
         // Each shape is a fan of ray ends, so its first and last ray are its two edges.
         [Test]
         public void Wings_FillThePeripheryEitherSideOfTheFocus()
@@ -172,6 +214,20 @@ namespace Hidden.Tests.Game
             AssertSpans("OfficerCone0", facing - field.Focus.HalfAngle, facing + field.Focus.HalfAngle);
             AssertSpans("OfficerLeftWing0", facing + field.Focus.HalfAngle, facing + field.Peripheral.HalfAngle);
             AssertSpans("OfficerRightWing0", facing - field.Peripheral.HalfAngle, facing - field.Focus.HalfAngle);
+
+            SpriteRenderer[] level = Object.FindAnyObjectByType<LevelView>().GetComponentsInChildren<SpriteRenderer>();
+            int[] shadows = level.Where(r => r.name == "Shadow").Select(r => r.sortingOrder).ToArray();
+            int[] tops = level.Where(r => r.name == "Top").Select(r => r.sortingOrder).ToArray();
+            Assert.Greater(shadows.Length, 0, "the seed has no shadow tiles to compare with");
+            Assert.Greater(tops.Length, 0, "the seed has no wall tops to compare with");
+
+            foreach (string wing in new[] { "OfficerLeftWing0", "OfficerRightWing0" })
+            {
+                int order = actors.transform.Find(wing).GetComponent<MeshRenderer>().sortingOrder;
+                Assert.Greater(order, shadows.Max(), wing + " must draw over the shadow tiles");
+                Assert.Less(order, tops.Min(), wing + " must draw under the wall tops");
+                Assert.Less(TintOf(wing).a, TintOf("OfficerCone0").a, wing + " is fainter than the focus");
+            }
         }
 
         [Test]
@@ -296,6 +352,8 @@ namespace Hidden.Tests.Game
         [Test]
         public void OfficerCatching_PlaysTheCatchClip()
         {
+            // A hidden player cannot be shot, so the officer walks right into it.
+            HideInShadow();
             Officer officer = controller.Sim.Officers[0];
             officer.RaiseAlert(controller.Sim.PlayerPosition);
             int guard = 0;
@@ -305,6 +363,89 @@ namespace Hidden.Tests.Game
 
             Assert.IsTrue(officer.Catches(controller.Sim.PlayerPosition));
             Assert.AreEqual(FigureClip.Catch, actors.OfficerClip(0));
+        }
+
+        // The player stands still at the start, so the alarm brings the officer to a clear shot.
+        void LetHimAim()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(controller.Sim.PlayerPosition);
+            int guard = 0;
+            while (!officer.Aiming && guard++ < ChaseTicks) Ticks(1);
+            Assert.IsTrue(officer.Aiming, "the alerted officer should get the player in his focus");
+        }
+
+        void LetHimShoot()
+        {
+            LetHimAim();
+            int guard = 0;
+            while (controller.Sim.Outcome == Outcome.Playing && guard++ < ChaseTicks) Ticks(1);
+            Assert.AreEqual(Outcome.Shot, controller.Sim.Outcome);
+        }
+
+        SpriteRenderer Drawn(string path) => actors.transform.Find(path).GetComponent<SpriteRenderer>();
+
+        [Test]
+        public void OfficerAiming_ShowsTheGun_AndOnlyThen()
+        {
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Barrel").enabled);
+            LetHimAim();
+
+            Assert.AreEqual(FigureClip.Aim, actors.OfficerClip(0));
+            Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Barrel").enabled);
+            Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Grip").enabled);
+            Assert.IsNull(actors.transform.Find("Player/Figure/FarArm/Barrel"), "the prisoner carries no gun");
+        }
+
+        [Test]
+        public void AShot_FlashesAndStreaksToThePlayer_ThenFades()
+        {
+            Assert.IsFalse(Drawn("Tracer").enabled);
+            LetHimShoot();
+
+            Assert.IsTrue(Drawn("Flash").enabled);
+            Assert.IsTrue(Drawn("Tracer").enabled);
+            Bounds streak = Drawn("Tracer").bounds;
+            Vector3 player = actors.transform.Find("Player").position;
+            Vector3 officer = actors.transform.Find("Officer0").position;
+            Assert.AreEqual((player.x + officer.x) / 2f, streak.center.x, 0.6f);
+            Assert.Greater(streak.center.y, Mathf.Min(player.y, officer.y));
+
+            Ticks(FadeTicks);
+            Assert.IsFalse(Drawn("Flash").enabled);
+            Assert.IsFalse(Drawn("Tracer").enabled);
+            Assert.AreEqual(FigureClip.Aim, actors.OfficerClip(0));
+        }
+
+        [Test]
+        public void AShotPlayer_FallsAndThePanelSaysShot()
+        {
+            LetHimShoot();
+            Transform head = actors.transform.Find("Player/Figure/Head");
+            Assert.AreEqual(FigureClip.Down, actors.PlayerClip);
+            float standing = head.localPosition.y;
+            Ticks(FadeTicks + FadeTicks);
+
+            Assert.Less(head.localPosition.y, standing * 0.25f, "the player lies down");
+            Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf);
+            Assert.AreEqual(Strings.Get(Strings.Key.Shot), Title());
+
+            controller.StartAttempt(Seed);
+            controller.Hud.Show(Outcome.Caught);
+            Assert.AreEqual(Strings.Get(Strings.Key.Caught), Title());
+        }
+
+        string Title() => controller.Hud.CaughtPanel.transform.Find("Title").GetComponent<UnityEngine.UI.Text>().text;
+
+        [Test]
+        public void AShot_AllocatesNothing()
+        {
+            LetHimShoot();
+            StealthSim sim = controller.Sim;
+            Assert.AreEqual(0L, Allocations.During(() =>
+            {
+                for (int i = 0; i < Measured; i++) actors.Refresh(sim, Tick);
+            }));
         }
 
         void SetCameraMeter(int index, float value)

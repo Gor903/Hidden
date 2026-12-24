@@ -10,8 +10,8 @@ namespace Hidden.Tests.Game
         const float Moving = 2f;
 
         static FigureClip Officer(OfficerState state, float speed = 0f, float turn = 0f, float alertSeconds = 5f,
-            Outcome outcome = Outcome.Playing, bool catching = false) =>
-            ClipPicker.Officer(outcome, state, catching, speed, turn, alertSeconds, Config);
+            Outcome outcome = Outcome.Playing, bool catching = false, bool aiming = false) =>
+            ClipPicker.Officer(outcome, state, catching, aiming, speed, turn, alertSeconds, Config);
 
         [Test]
         public void Officer_StartsChase_StartlesThenRuns()
@@ -44,6 +44,16 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Officer_Aiming_BeatsTheStartle_AndHoldsThroughTheShot()
+        {
+            Assert.AreEqual(FigureClip.Aim, Officer(OfficerState.Alert, alertSeconds: 0f, aiming: true));
+            Assert.AreEqual(FigureClip.Aim, Officer(OfficerState.Alert, outcome: Outcome.Shot, aiming: true));
+            Assert.AreEqual(FigureClip.Idle, Officer(OfficerState.Alert, outcome: Outcome.Shot));
+            Assert.AreEqual(FigureClip.Idle, Officer(OfficerState.Alert, outcome: Outcome.Won, aiming: true));
+            Assert.AreEqual(FigureClip.Catch, Officer(OfficerState.Alert, outcome: Outcome.Caught, catching: true, aiming: true));
+        }
+
+        [Test]
         public void Player_PicksTheStanceClip()
         {
             Assert.AreEqual(FigureClip.Sneak, ClipPicker.Player(Outcome.Playing, Stance.Sneak, false, Moving, Config));
@@ -71,6 +81,7 @@ namespace Hidden.Tests.Game
         {
             Assert.AreEqual(FigureClip.Escaped, ClipPicker.Player(Outcome.Won, Stance.Walk, true, Moving, Config));
             Assert.AreEqual(FigureClip.Caught, ClipPicker.Player(Outcome.Caught, Stance.Run, true, Moving, Config));
+            Assert.AreEqual(FigureClip.Down, ClipPicker.Player(Outcome.Shot, Stance.Run, true, Moving, Config));
         }
     }
 }

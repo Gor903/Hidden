@@ -76,6 +76,8 @@ namespace Hidden.Game
             FigurePose pose = ClipLibrary.Evaluate(Clip, Phase, clipSeconds, !torch, config);
             if (torch && HoldsTorch(Clip))
                 pose = pose.With(nearArm: config.torchArmDegrees + config.torchFollow * FacingPicker.Raise(Facing, facingDegrees));
+            // The gun points along the exact facing, which the four drawn views only approximate.
+            if (Clip == FigureClip.Aim) pose = pose.With(farArm: pose.FarArm + FacingPicker.Raise(Facing, facingDegrees));
             return pose;
         }
 
@@ -91,7 +93,7 @@ namespace Hidden.Game
             || clip == FigureClip.Turn || clip == FigureClip.Startle;
 
         static bool HoldsTorch(FigureClip clip) => clip == FigureClip.Idle || clip == FigureClip.Turn || clip == FigureClip.Walk
-            || clip == FigureClip.Look;
+            || clip == FigureClip.Look || clip == FigureClip.Aim;
 
         static float Wrap(float phase) => phase - (float)Math.Floor(phase);
     }

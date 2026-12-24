@@ -40,6 +40,23 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void Fills_NoFurtherThanTheCeiling()
+        {
+            var meter = Meter();
+            for (int i = 0; i < 100; i++) meter.Tick(1f, 0.1f, Config.suspiciousAt);
+            Assert.AreEqual(Config.suspiciousAt, meter.Value);
+        }
+
+        [Test]
+        public void AValueAboveTheCeiling_IsHeld_NotLowered()
+        {
+            var meter = Meter();
+            meter.Set(0.9f);
+            meter.Tick(1f, 0.1f, Config.suspiciousAt);
+            Assert.AreEqual(0.9f, meter.Value);
+        }
+
+        [Test]
         public void Drains_InDrainSeconds()
         {
             var meter = Meter();

@@ -10,6 +10,8 @@ namespace Hidden.Game
     {
         const float FaceUp = 90f;
         const float FaceDown = -90f;
+        const float FaceRight = 0f;
+        const float FaceLeft = 180f;
         const float MovedEpsilon = 1e-4f;
 
         [SerializeField] HiddenConfig config;
@@ -43,6 +45,7 @@ namespace Hidden.Game
         SightView[] officerSights;
         CameraView[] cameraViews;
         SightView[] cameraSights;
+        ShotView shot;
         float mapHeight;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
@@ -81,6 +84,7 @@ namespace Hidden.Game
                 }
             }
 
+            shot = new ShotView(transform, disc, spriteMaterial, view);
             player = NewPerson("Player", art.prisoner, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
             Refresh(sim, 0f);
         }
@@ -136,6 +140,7 @@ namespace Hidden.Game
             ViewConfig view = config.view;
             AnimConfig anim = view.anim;
 
+            shot.Tick(dt);
             RefreshPlayer(sim, anim, view, dt);
 
             for (int i = 0; i < officers.Length; i++)
@@ -164,6 +169,8 @@ namespace Hidden.Game
             if (distance > MovedEpsilon) facing = (at - p.Last).AngleDegrees;
             // Once the attempt ends the figure turns to the viewer, whom the panel is about to address.
             if (sim.Outcome != Outcome.Playing) facing = FaceDown;
+            // A fall only reads from the side, so it goes to whichever side the player was heading.
+            if (sim.Outcome == Outcome.Shot) facing = Math.Abs(p.LastFacing) <= FaceUp ? FaceRight : FaceLeft;
             float speed = dt > 0f ? distance / dt : 0f;
 
             FigureClip clip = ClipPicker.Player(sim.Outcome, sim.Stance, sim.Hidden, speed, anim);
@@ -181,7 +188,8 @@ namespace Hidden.Game
         {
             Vec2 at = officer.Pose.Position;
             bool catching = sim.Outcome == Outcome.Caught && officer.Catches(sim.PlayerPosition);
-            float facing = catching ? (sim.PlayerPosition - at).AngleDegrees : officer.Pose.Facing;
+            bool fired = sim.Outcome == Outcome.Shot && officer.Fired;
+            float facing = catching || fired ? (sim.PlayerPosition - at).AngleDegrees : officer.Pose.Facing;
             float distance = Vec2.Distance(at, p.Last);
             float speed = dt > 0f ? distance / dt : 0f;
             float turnSpeed = dt > 0f ? Math.Abs(Angles.Delta(p.LastFacing, facing)) / dt : 0f;
@@ -191,7 +199,7 @@ namespace Hidden.Game
             else p.AlertSeconds += dt;
             p.LastState = officer.State;
 
-            FigureClip clip = ClipPicker.Officer(sim.Outcome, officer.State, catching, speed, turnSpeed, p.AlertSeconds, anim);
+            FigureClip clip = ClipPicker.Officer(sim.Outcome, officer.State, catching, officer.Aiming, speed, turnSpeed, p.AlertSeconds, anim);
             p.Animator.Tick(clip, facing, distance, Angles.Delta(p.LastFacing, facing), dt);
             p.Badge.Tick(BadgeOf(officer.State), dt);
             p.Last = at;
@@ -199,6 +207,7 @@ namespace Hidden.Game
 
             p.View.Place(at, mapHeight);
             p.View.Apply(p.Animator, p.Badge, facing, WithAlpha(state, view.ringAlpha), state);
+            if (fired && !shot.Fired) shot.Fire(p.View.Muzzle, player.View.Chest);
         }
 
         static BadgeKind BadgeOf(OfficerState state)

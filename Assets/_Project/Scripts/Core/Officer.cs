@@ -2,7 +2,7 @@ using System;
 
 namespace Hidden.Core
 {
-    // Follows its schedule while calm; any disturbance pauses that schedule until the officer is back on it.
+    // Follows its schedule while calm; a side glimpse makes it look, a look makes it draw, and any disturbance pauses the schedule until the officer is back on it.
     public sealed class Officer
     {
         readonly GridMap map;
@@ -18,10 +18,14 @@ namespace Hidden.Core
         float unseenSeconds;
         float lookSeconds;
         float lookFrom;
+        bool facingSighting;
+        float aimedSeconds;
 
         public Pose Pose { get; private set; }
         public OfficerState State { get; private set; }
         public float Suspicion => meter.Value;
+        public bool Aiming => aimedSeconds > 0f;
+        public bool Fired => aimedSeconds >= config.aimSeconds;
 
         public Officer(GridMap map, ICalmMotion calm, ViewField view, StealthConfig config)
         {
@@ -40,10 +44,12 @@ namespace Hidden.Core
             Act(dt);
 
             bool contact = IsNear(player, config.contactDistance);
-            float exposure = contact ? 1f : Vision.Exposure(map, Pose, view, player, rangeMultiplier);
-            bool seen = exposure > 0f;
+            bool focused = Vision.Sees(map, Pose, view.Focus, player, rangeMultiplier);
+            float exposure = focused ? 1f : Vision.Exposure(map, Pose, view, player, rangeMultiplier);
+            bool seen = contact || exposure > 0f;
             if (contact) meter.Fill();
-            else meter.Tick(exposure, dt);
+            else if (focused) meter.Set(meter.Value + dt / config.reactionSeconds);
+            else meter.Tick(exposure, dt, thresholds.suspiciousAt);
             if (seen)
             {
                 lastSeen = player;
@@ -51,7 +57,9 @@ namespace Hidden.Core
             }
             else unseenSeconds += dt;
 
-            React(seen);
+            React(seen, focused);
+            // Losing the player for one tick puts the gun down, so the next aim starts over.
+            aimedSeconds = focused && State == OfficerState.Alert ? aimedSeconds + dt : 0f;
         }
 
         public void RaiseAlert(Vec2 at)
@@ -77,7 +85,8 @@ namespace Hidden.Core
                     Search(dt);
                     break;
                 case OfficerState.Alert:
-                    Pose = walker.Step(Pose, config.chaseSpeed, dt);
+                    if (Aiming) Face(config.aimTurnSpeed * dt);
+                    else Pose = walker.Step(Pose, config.chaseSpeed, dt);
                     break;
                 case OfficerState.Returning:
                     Return(dt);
@@ -85,8 +94,25 @@ namespace Hidden.Core
             }
         }
 
+        // Turns on the spot toward the last seen point; true once it is dead ahead.
+        bool Face(float maxStep)
+        {
+            Vec2 toSeen = lastSeen - Pose.Position;
+            if (toSeen.Length <= config.contactDistance) return true;
+            float heading = toSeen.AngleDegrees;
+            Pose = new Pose(Pose.Position, Angles.MoveTowards(Pose.Facing, heading, maxStep));
+            return Angles.Delta(Pose.Facing, heading) == 0f;
+        }
+
         void Search(float dt)
         {
+            // The path's first step can lead away from the sighting, so he looks at it before he walks.
+            if (!facingSighting)
+            {
+                facingSighting = Face(config.turnSpeed * dt);
+                lookFrom = Pose.Facing;
+                return;
+            }
             if (!walker.Arrived)
             {
                 Pose = walker.Step(Pose, config.investigateSpeed, dt);
@@ -114,7 +140,7 @@ namespace Hidden.Core
             State = OfficerState.Calm;
         }
 
-        void React(bool seen)
+        void React(bool seen, bool focused)
         {
             if (State == OfficerState.Alert)
             {
@@ -138,13 +164,15 @@ namespace Hidden.Core
                 else if (walker.Arrived && lookSeconds >= config.searchSeconds) BecomeReturning();
                 return;
             }
-            if (meter.Value >= thresholds.suspiciousAt) BecomeSuspicious();
+            // In the focus there is no "?" on the way to the alert, only after a look too short for it.
+            if (!focused && meter.Value >= thresholds.suspiciousAt) BecomeSuspicious();
         }
 
         // Also restarts a search already under way.
         void BecomeSuspicious()
         {
             State = OfficerState.Suspicious;
+            facingSighting = false;
             walker.GoTo(Pose.Position, lastSeen);
             lookSeconds = 0f;
             lookFrom = Pose.Facing;

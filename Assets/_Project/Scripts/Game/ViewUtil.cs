@@ -51,6 +51,7 @@ namespace Hidden.Game
         public const int Camera = 9;
         public const int CameraLed = 10;
         public const int Figure = 11;
+        public const int Shot = 4000;
         public const int Badge = 5000;
 
         // A hundredth of a cell is finer than any figure moves between two frames, and it keeps every figure below the badges.

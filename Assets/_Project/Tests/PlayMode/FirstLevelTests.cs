@@ -141,14 +141,14 @@ namespace Hidden.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator StandingInCone_EndsCaught_AndRestartGivesNewSeed()
+        public IEnumerator RunningIntoTheOfficer_EndsCaught_AndRestartGivesNewSeed()
         {
-            yield return Boot(null);
+            yield return Boot(KnownSeed);
             Vector2 origin = ScreenPoint(ThumbRowFraction);
             BeginTouch(TouchId, origin);
             yield return null;
 
-            // Runs at the first officer along the shortest path, which puts the player in its cone.
+            // On this seed the shortest path meets the officer from behind, so it ends in a touch and not a shot.
             var path = new List<Cell>();
             for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim.Outcome == Outcome.Playing; frame++)
             {
@@ -166,6 +166,7 @@ namespace Hidden.Tests.PlayMode
             Assert.IsTrue(game.Hud.CaughtPanel.activeSelf, "the caught panel should be showing");
             ulong before = game.Level.Seed;
             EndTouch(TouchId, origin);
+            GameController.SeedOverride = null;
 
             yield return Tap(game.Hud.CaughtButton);
 

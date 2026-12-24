@@ -36,6 +36,8 @@ namespace Hidden.Game
         public Color cameraLed = new Color32(0xE2, 0x4B, 0x4A, 255);
         public Color hideOutline = new Color32(0xF5, 0xC4, 0xB3, 255);
         public Color dust = new Color32(0x87, 0x87, 0x87, 255);
+        public Color gun = new Color32(0xD9, 0xDE, 0xE8, 255);
+        public Color gunFlash = new Color32(0xFF, 0xE9, 0xA8, 255);
 
         // The officer's ring and torch by state; an alert also takes over the zones.
         public Color calm = new Color32(0xFF, 0xD9, 0x8A, 255);

@@ -55,7 +55,10 @@ namespace Hidden.Core
             }
 
             for (int i = 0; i < officers.Length; i++)
+            {
                 if (officers[i].Catches(PlayerPosition)) Outcome = Outcome.Caught;
+                else if (officers[i].Fired && Outcome == Outcome.Playing) Outcome = Outcome.Shot;
+            }
         }
 
         // Returns how far enemies can see the player now, as a fraction of their range.

@@ -10,6 +10,7 @@ namespace Hidden.Core
         {
             public const string LevelNumber = "level_number";
             public const string Caught = "caught";
+            public const string Shot = "shot";
             public const string TryAgain = "try_again";
             public const string Escaped = "escaped";
             public const string PlayAgain = "play_again";
@@ -19,6 +20,7 @@ namespace Hidden.Core
         {
             [Key.LevelNumber] = "Level {0}",
             [Key.Caught] = "Caught!",
+            [Key.Shot] = "Shot!",
             [Key.TryAgain] = "Try again",
             [Key.Escaped] = "Escaped!",
             [Key.PlayAgain] = "Play again",

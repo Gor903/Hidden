@@ -67,6 +67,9 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(3.5f, c.range);
             Assert.AreEqual(200f, c.peripheralDegrees);
             Assert.AreEqual(0.5f, c.peripheralFill);
+            Assert.AreEqual(0.25f, c.reactionSeconds);
+            Assert.AreEqual(0.8f, c.aimSeconds);
+            Assert.AreEqual(45f, c.aimTurnSpeed);
             Assert.AreEqual(1.5f, c.patrolSpeed);
             Assert.AreEqual(1.8f, c.investigateSpeed);
             Assert.AreEqual(3f, c.chaseSpeed);
@@ -196,6 +199,7 @@ namespace Hidden.Tests.Core
             Assert.Less(Config.camera.periodMin, Config.camera.periodMax);
             Assert.Less(Config.officer.contactDistance, Config.officer.catchDistance);
             Assert.Less(Config.officer.patrolSpeed, Config.officer.chaseSpeed);
+            Assert.Less(Config.officer.aimTurnSpeed, Config.officer.turnSpeed);
         }
 
         [Test]

@@ -96,7 +96,7 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
-        public void StandingInACone_GoesSuspiciousThenAlertThenCaught()
+        public void StandingInTheFocus_GoesStraightToAlertThenShot()
         {
             var sim = Sim(Corridor, OfficerAt(4.5f, 1.5f, 180f));
             var states = new List<OfficerState>();
@@ -106,9 +106,10 @@ namespace Hidden.Tests.Core
                 OfficerState now = sim.Officers[0].State;
                 if (states.Count == 0 || states[states.Count - 1] != now) states.Add(now);
             }
-            CollectionAssert.AreEqual(new[] { OfficerState.Calm, OfficerState.Suspicious, OfficerState.Alert }, states);
-            Assert.AreEqual(Outcome.Caught, sim.Outcome);
+            CollectionAssert.AreEqual(new[] { OfficerState.Calm, OfficerState.Alert }, states);
+            Assert.AreEqual(Outcome.Shot, sim.Outcome);
             float elapsed = sim.Elapsed;
+            Assert.AreEqual(Config.officer.reactionSeconds + Config.officer.aimSeconds, elapsed, 3 * Dt);
             Run(sim, Right, 1f);
             Assert.AreEqual(1.5f, sim.PlayerPosition.X);
             Assert.AreEqual(elapsed, sim.Elapsed);
@@ -183,6 +184,55 @@ namespace Hidden.Tests.Core
         {
             var sim = Sim(Corridor, CameraAt(5f, 1.5f, 180f), OfficerAt(10.5f, 1.5f, 0f));
             Run(sim, Vec2.Zero, 6f);
+            Assert.AreEqual(Outcome.Shot, sim.Outcome);
+        }
+
+        [Test]
+        public void AHiddenPlayer_IsNeverShot_ButATouchStillCatches()
+        {
+            var sim = Sim(Shade, OfficerAt(6.5f, 1.5f, 180f));
+            Run(sim, Right, 0.46f);
+            sim.Officers[0].RaiseAlert(sim.PlayerPosition);
+            for (int i = 0; i < 300 && sim.Outcome == Outcome.Playing; i++)
+            {
+                sim.Tick(Vec2.Zero, Dt);
+                Assert.IsTrue(sim.Hidden);
+                Assert.IsFalse(sim.Officers[0].Aiming);
+            }
+            Assert.AreEqual(Outcome.Caught, sim.Outcome);
+        }
+
+        [Test]
+        public void RunningOutOfReachWhileHeAims_CancelsTheShot()
+        {
+            var sim = Sim(Corridor, OfficerAt(5.2f, 1.5f, 180f));
+            while (sim.Officers[0].State != OfficerState.Alert) sim.Tick(Right, Dt);
+            Run(sim, new Vec2(-1f, 0f), Config.officer.aimSeconds + 0.1f);
+            Assert.AreEqual(Outcome.Playing, sim.Outcome);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ATouch_BeatsAShotOnTheSameTick(bool shooterFirst)
+        {
+            var alone = Sim(Corridor, OfficerAt(3.5f, 1.5f, 180f));
+            int shotAt = 0;
+            while (alone.Outcome == Outcome.Playing)
+            {
+                alone.Tick(Vec2.Zero, Dt);
+                shotAt++;
+            }
+            Assert.AreEqual(Outcome.Shot, alone.Outcome);
+
+            // The second officer stands within reach with his back turned until that very tick.
+            EnemySpec shooter = OfficerAt(3.5f, 1.5f, 180f);
+            EnemySpec catcher = OfficerAt(2.15f, 1.5f, 0f);
+            var sim = shooterFirst ? Sim(Corridor, shooter, catcher) : Sim(Corridor, catcher, shooter);
+            for (int i = 1; i < shotAt; i++) sim.Tick(Vec2.Zero, Dt);
+            Assert.AreEqual(Outcome.Playing, sim.Outcome);
+            sim.Officers[shooterFirst ? 1 : 0].RaiseAlert(sim.PlayerPosition);
+            sim.Tick(Vec2.Zero, Dt);
+            Assert.IsTrue(sim.Officers[shooterFirst ? 0 : 1].Fired);
             Assert.AreEqual(Outcome.Caught, sim.Outcome);
         }
 
@@ -195,7 +245,7 @@ namespace Hidden.Tests.Core
                 for (int i = 0; i < 400; i++) sim.Tick(i % 20 < 10 ? Up : new Vec2(0f, -0.5f), Dt);
             });
             Assert.AreEqual(0L, bytes);
-            Assert.AreEqual(Outcome.Caught, sim.Outcome, "the run did not reach an alarm and a chase");
+            Assert.AreEqual(Outcome.Shot, sim.Outcome, "the run did not reach an alarm, a chase and a shot");
         }
     }
 }

@@ -28,7 +28,6 @@ namespace Hidden.Game
         public void Bind(int levelNumber)
         {
             levelLabel.text = Strings.Get(Strings.Key.LevelNumber, levelNumber);
-            caughtTitle.text = Strings.Get(Strings.Key.Caught);
             caughtButtonLabel.text = Strings.Get(Strings.Key.TryAgain);
             escapedTitle.text = Strings.Get(Strings.Key.Escaped);
             escapedButtonLabel.text = Strings.Get(Strings.Key.PlayAgain);
@@ -42,7 +41,8 @@ namespace Hidden.Game
 
         public void Show(Outcome outcome)
         {
-            caughtPanel.SetActive(outcome == Outcome.Caught);
+            caughtTitle.text = Strings.Get(outcome == Outcome.Shot ? Strings.Key.Shot : Strings.Key.Caught);
+            caughtPanel.SetActive(outcome == Outcome.Caught || outcome == Outcome.Shot);
             escapedPanel.SetActive(outcome == Outcome.Won);
         }
 

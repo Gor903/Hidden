@@ -39,6 +39,9 @@ MonoBehaviour:
       range: 3.5
       peripheralDegrees: 200
       peripheralFill: 0.5
+      reactionSeconds: 0.25
+      aimSeconds: 0.8
+      aimTurnSpeed: 45
       patrolSpeed: 1.5
       investigateSpeed: 1.8
       chaseSpeed: 3
@@ -106,6 +109,11 @@ MonoBehaviour:
       cheerSeconds: 0.5
       cheerHopUnits: 6
       cheerArmDegrees: 15
+      downSeconds: 0.35
+      flashSeconds: 0.1
+      flashDiameter: 0.35
+      tracerSeconds: 0.15
+      tracerWidth: 0.06
       hideFadeSeconds: 0.25
       hiddenBrightness: 0.45
       hideOutlineAlpha: 0.9
@@ -144,6 +152,8 @@ MonoBehaviour:
     cameraLed: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
     hideOutline: {r: 0.9607843, g: 0.76862746, b: 0.7019608, a: 1}
     dust: {r: 0.5294118, g: 0.5294118, b: 0.5294118, a: 1}
+    gun: {r: 0.8509804, g: 0.8705882, b: 0.9098039, a: 1}
+    gunFlash: {r: 1, g: 0.9137255, b: 0.65882355, a: 1}
     calm: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
     suspicious: {r: 0.9372549, g: 0.62352943, b: 0.15294118, a: 1}
     alert: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
