@@ -1,0 +1,60 @@
+using System;
+
+namespace Hidden.Game
+{
+    // Look-and-motion tunables of the cutout figures; lengths in cells unless noted, angles in degrees, times in seconds.
+    [Serializable]
+    public class AnimConfig
+    {
+        public float figureHeight = 1.2f;
+        public float depthSwing = 0.5f;
+        public float minLimbScale = 0.35f;
+        public float facingHysteresis = 10f;
+        public float poseBlendSeconds = 0.12f;
+
+        public float movingSpeed = 0.2f;
+        public float turningDegreesPerSecond = 30f;
+        public float turnDegreesPerCycle = 180f;
+
+        public float breathSeconds = 2.5f;
+        public float breathUnits = 0.8f;
+        public float lookSeconds = 4f;
+        public float lookHoldSeconds = 0.6f;
+
+        public float torchArmDegrees = 62f;
+        public float torchFollow = 0.6f;
+
+        public float startleSeconds = 0.3f;
+        public float startleHopUnits = 8f;
+        public float startleLeanDegrees = 12f;
+        public float cheerSeconds = 0.5f;
+        public float cheerHopUnits = 6f;
+        public float cheerArmDegrees = 15f;
+
+        public float hideFadeSeconds = 0.25f;
+        public float hiddenBrightness = 0.45f;
+        public float hideOutlineAlpha = 0.9f;
+
+        public float dustShare = 0.6f;
+        public float dustAlpha = 0.5f;
+        public float dustDriftUnits = 6f;
+
+        public float badgeDiameter = 0.36f;
+        public float badgePopSeconds = 0.2f;
+        public float badgePeakAt = 0.7f;
+        public float badgeOvershoot = 0.25f;
+        public float badgeHoldSeconds = 0.4f;
+        public float cameraBadgeOffset = 0.5f;
+
+        public float ringSquash = 0.55f;
+        public float blobWidth = 0.5f;
+        public float blobAlpha = 0.4f;
+        public float playerRingAlpha = 0.35f;
+
+        public float ledDiameter = 0.16f;
+        public float ledCalmSeconds = 1.6f;
+        public float ledSuspiciousSeconds = 0.6f;
+        public float ledAlarmSeconds = 0.2f;
+        public float ledOffBrightness = 0.4f;
+    }
+}

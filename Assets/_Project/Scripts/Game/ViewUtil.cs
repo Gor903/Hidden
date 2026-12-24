@@ -45,8 +45,17 @@ namespace Hidden.Game
         public const int WallTop = 3;
         public const int WallFront = 4;
         public const int Ring = 5;
-        public const int Body = 6;
-        public const int Nose = 7;
-        public const int Player = 8;
+        public const int Blob = 6;
+        public const int Dust = 7;
+        public const int Camera = 8;
+        public const int CameraLed = 9;
+        public const int Figure = 10;
+        public const int Badge = 5000;
+
+        // A hundredth of a cell is finer than any figure moves between two frames, and it keeps every figure below the badges.
+        const float StepsPerCell = 100f;
+
+        // Lower on the map is nearer the viewer, so it draws over what stands above it.
+        public static int FigureAt(float y, float mapHeight) => Figure + Mathf.RoundToInt((mapHeight - y) * StepsPerCell);
     }
 }

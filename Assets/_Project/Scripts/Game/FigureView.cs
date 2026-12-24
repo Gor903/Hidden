@@ -1,0 +1,196 @@
+using System;
+using Hidden.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Hidden.Game
+{
+    // One person drawn as jointed sprite parts: it only sets transforms, sprites and colours each frame, so a frame allocates nothing.
+    public sealed class FigureView
+    {
+        const float BadgeX = 16f;
+        const float BadgeY = 89f;
+        const float BadgeSpriteUnits = 16f;
+        const float DustNearUnits = 18f;
+        const float DustFarUnits = 25f;
+        const float DustNearRadius = 3f;
+        const float DustFarRadius = 2f;
+        const float DustHeightUnits = 3f;
+        const float OutlineShiftUnits = 8f;
+        const int OutlineOrder = -1;
+        const float BrightnessEpsilon = 1e-3f;
+
+        readonly Transform root;
+        readonly SpriteRenderer[] parts = new SpriteRenderer[FigureRig.PartCount];
+        readonly PartPlacement[] placements = new PartPlacement[FigureRig.PartCount];
+        readonly SpriteRenderer outline;
+        readonly SpriteRenderer blob;
+        readonly SpriteRenderer ring;
+        readonly SpriteRenderer badge;
+        readonly SpriteRenderer[] dust = new SpriteRenderer[2];
+        readonly Transform outlineTransform;
+        readonly Transform badgeTransform;
+        readonly Transform[] dustTransforms = new Transform[2];
+        readonly SortingGroup group;
+        readonly FigureArtSet set;
+        readonly CharacterArt art;
+        readonly ViewConfig view;
+        readonly AnimConfig anim;
+        readonly bool torch;
+        readonly float unit;
+        Facing4 shownFacing = (Facing4)(-1);
+        int shownHeadTurn = int.MinValue;
+        BadgeKind shownBadge = (BadgeKind)(-1);
+        float shownBrightness = -1f;
+
+        FigureView(Transform parent, string name, FigureArtSet set, CharacterArt art, bool torch, Sprite disc, Material material,
+            ViewConfig view, float ringDiameter)
+        {
+            this.set = set;
+            this.art = art;
+            this.torch = torch;
+            this.view = view;
+            anim = view.anim;
+            unit = anim.figureHeight / FigureRig.StandingHeight;
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            root = go.transform;
+
+            blob = ViewUtil.Quad(root, "Blob", disc, material, new Color(0f, 0f, 0f, anim.blobAlpha), Vector2.zero,
+                new Vector2(anim.blobWidth, anim.blobWidth * anim.ringSquash), SortOrder.Blob);
+            ring = ViewUtil.Quad(root, "Ring", disc, material, Color.clear, Vector2.zero,
+                new Vector2(ringDiameter, ringDiameter * anim.ringSquash), SortOrder.Ring);
+            for (int i = 0; i < dust.Length; i++)
+            {
+                dust[i] = ViewUtil.Quad(root, "Dust" + i, disc, material, Color.clear, Vector2.zero, Vector2.one, SortOrder.Dust);
+                dustTransforms[i] = dust[i].transform;
+            }
+            badge = ViewUtil.Quad(root, "Badge", set.badgeQuestion, material, Color.white, Vector2.zero, Vector2.zero, SortOrder.Badge);
+            badgeTransform = badge.transform;
+            badge.enabled = false;
+
+            var figure = new GameObject("Figure");
+            figure.transform.SetParent(root, false);
+            figure.transform.localScale = new Vector3(unit, unit, 1f);
+            group = figure.AddComponent<SortingGroup>();
+            outline = ViewUtil.Quad(figure.transform, "Outline", set.hideOutline, material, Color.clear, Vector2.zero, Vector2.one, OutlineOrder);
+            outlineTransform = outline.transform;
+            outline.enabled = false;
+            for (int i = 0; i < parts.Length; i++)
+                parts[i] = ViewUtil.Quad(figure.transform, ((FigurePart)i).ToString(), null, material, Color.white, Vector2.zero, Vector2.one, 0);
+            parts[(int)FigurePart.Lens].enabled = torch;
+        }
+
+        public static FigureView Create(Transform parent, string name, FigureArtSet set, CharacterArt art, bool torch, Sprite disc,
+            Material material, ViewConfig view, float ringDiameter) =>
+            new FigureView(parent, name, set, art, torch, disc, material, view, ringDiameter);
+
+        public void Place(Vec2 position, float mapHeight)
+        {
+            root.localPosition = new Vector3(position.X, position.Y, 0f);
+            group.sortingOrder = SortOrder.FigureAt(position.Y, mapHeight);
+        }
+
+        // Pose, tint, dust and badge for this frame; the dust trails the sim's exact facing, not the quantised drawn view.
+        public void Apply(FigureAnimator animator, BadgeState badgeState, float facingDegrees, Color ringColor, Color lensColor)
+        {
+            FigurePose pose = animator.Pose;
+            Facing4 facing = animator.Facing;
+            FigureRig.Solve(pose, facing, anim, placements);
+            Rebuild(facing, pose.HeadTurn);
+
+            for (int i = 0; i < parts.Length; i++)
+            {
+                PartPlacement p = placements[i];
+                Transform t = parts[i].transform;
+                t.localPosition = new Vector3(p.X, p.Y, 0f);
+                t.localRotation = Quaternion.Euler(0f, 0f, p.Rotation);
+                t.localScale = new Vector3(p.ScaleX, p.ScaleY, 1f);
+            }
+
+            Tint(animator.HideAmount, lensColor);
+            ring.color = ringColor;
+            ShowDust(animator, facingDegrees);
+            ShowBadge(badgeState);
+        }
+
+        void Rebuild(Facing4 facing, int headTurn)
+        {
+            if (facing == shownFacing && headTurn == shownHeadTurn) return;
+            shownFacing = facing;
+            shownHeadTurn = headTurn;
+
+            HeadKind head = FigureRig.HeadSprite(facing, headTurn, out _);
+            bool side = facing == Facing4.Left || facing == Facing4.Right;
+            parts[(int)FigurePart.FarLeg].sprite = art.farLeg;
+            parts[(int)FigurePart.NearLeg].sprite = art.nearLeg;
+            parts[(int)FigurePart.FarArm].sprite = art.farArm;
+            parts[(int)FigurePart.NearArm].sprite = art.nearArm;
+            parts[(int)FigurePart.FarShoe].sprite = side ? art.farShoe : art.farShoeFront;
+            parts[(int)FigurePart.NearShoe].sprite = side ? art.nearShoe : art.nearShoeFront;
+            parts[(int)FigurePart.Torso].sprite = facing == Facing4.Front ? art.torsoFront : facing == Facing4.Back ? art.torsoBack : art.torsoSide;
+            parts[(int)FigurePart.Head].sprite = head == HeadKind.Front ? art.headFront : head == HeadKind.Back ? art.headBack : art.headSide;
+            parts[(int)FigurePart.Lens].sprite = set.lens;
+
+            FigurePart[] order = FigureRig.DrawOrder(facing);
+            for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank;
+
+            float shift = facing == Facing4.Left ? -OutlineShiftUnits : facing == Facing4.Right ? OutlineShiftUnits : 0f;
+            outlineTransform.localPosition = new Vector3(shift, 0f, 0f);
+        }
+
+        // Hidden darkens the whole figure rather than fading it, since overlapping see-through parts would show seams.
+        void Tint(float hide, Color lensColor)
+        {
+            float brightness = Mathf.Lerp(1f, anim.hiddenBrightness, hide);
+            if (Math.Abs(brightness - shownBrightness) > BrightnessEpsilon)
+            {
+                shownBrightness = brightness;
+                var tint = new Color(brightness, brightness, brightness, 1f);
+                for (int i = 0; i < parts.Length; i++) parts[i].color = tint;
+            }
+            if (torch) parts[(int)FigurePart.Lens].color = lensColor;
+
+            Color o = view.hideOutline;
+            outline.color = new Color(o.r, o.g, o.b, anim.hideOutlineAlpha * hide);
+            outline.enabled = hide > 0f;
+        }
+
+        void ShowDust(FigureAnimator animator, float facingDegrees)
+        {
+            float u = animator.Clip == FigureClip.Run ? (animator.Phase * 2f % 1f) / anim.dustShare : 1f;
+            bool visible = u < 1f;
+            float radians = facingDegrees * Mathf.Deg2Rad;
+            var behind = new Vector2(-Mathf.Cos(radians), -Mathf.Sin(radians));
+            float drift = anim.dustDriftUnits * u;
+            Color c = view.dust;
+            c.a = visible ? anim.dustAlpha * (1f - u) : 0f;
+            PlaceDust(0, behind, DustNearUnits + drift, DustNearRadius, c, visible);
+            PlaceDust(1, behind, DustFarUnits + drift, DustFarRadius, c, visible);
+        }
+
+        void PlaceDust(int i, Vector2 behind, float units, float radius, Color color, bool visible)
+        {
+            dust[i].enabled = visible;
+            if (!visible) return;
+            dust[i].color = color;
+            dustTransforms[i].localPosition = new Vector3(behind.x * units * unit, behind.y * units * unit + DustHeightUnits * unit, 0f);
+            float diameter = 2f * radius * unit;
+            dustTransforms[i].localScale = new Vector3(diameter, diameter, 1f);
+        }
+
+        void ShowBadge(BadgeState state)
+        {
+            if (state.Kind != shownBadge)
+            {
+                shownBadge = state.Kind;
+                if (state.Kind != BadgeKind.None) badge.sprite = state.Kind == BadgeKind.Alert ? set.badgeAlert : set.badgeQuestion;
+            }
+            float size = anim.badgeDiameter * state.Scale / BadgeSpriteUnits;
+            badge.enabled = state.Kind != BadgeKind.None && size > 0f;
+            badgeTransform.localPosition = new Vector3(BadgeX * unit, BadgeY * unit, 0f);
+            badgeTransform.localScale = new Vector3(size, size, 1f);
+        }
+    }
+}

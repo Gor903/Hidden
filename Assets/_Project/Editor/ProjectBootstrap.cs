@@ -14,6 +14,7 @@ namespace Hidden.Editor
             try
             {
                 PlaceholderArt.Create();
+                FigureArtBuilder.Create();
                 ConfigBuilder.LoadOrCreate();
                 LevelBuilder.Write();
                 SceneBuilder.Create();

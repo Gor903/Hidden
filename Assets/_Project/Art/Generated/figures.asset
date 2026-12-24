@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edbe445e7cbe48bcaabd3455d430542f, type: 3}
+  m_Name: figures
+  m_EditorClassIdentifier: Hidden.Game::Hidden.Game.FigureArtSet
+  prisoner:
+    nearLeg: {fileID: -1002288994, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farLeg: {fileID: 960076961, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearArm: {fileID: 2111052353, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farArm: {fileID: 1147062671, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearShoe: {fileID: -159272410, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farShoe: {fileID: 65087323, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearShoeFront: {fileID: -1725432396, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farShoeFront: {fileID: 1603567354, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoSide: {fileID: -1950921780, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoFront: {fileID: -1311642456, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoBack: {fileID: -47605931, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headSide: {fileID: 829898284, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headFront: {fileID: 487773792, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headBack: {fileID: -800391925, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  officer:
+    nearLeg: {fileID: 597887103, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farLeg: {fileID: 1660934627, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearArm: {fileID: -1233124589, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farArm: {fileID: 458617040, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearShoe: {fileID: 1148265387, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farShoe: {fileID: -1603502630, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    nearShoeFront: {fileID: -915401163, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    farShoeFront: {fileID: -1391200549, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoSide: {fileID: 1205538912, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoFront: {fileID: 993857579, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    torsoBack: {fileID: 60223596, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headSide: {fileID: -744018600, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headFront: {fileID: 854262475, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+    headBack: {fileID: 1988295029, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  lens: {fileID: -2050206259, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  badgeQuestion: {fileID: -1096773042, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  badgeAlert: {fileID: -791976565, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  hideOutline: {fileID: -1641129138, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}
+  cameraBody: {fileID: -319382537, guid: ca228debb5bbb4fcab803c3239a638c4, type: 3}

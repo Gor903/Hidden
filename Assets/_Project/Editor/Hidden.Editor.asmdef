@@ -5,6 +5,7 @@
         "Hidden.Core",
         "Hidden.Game",
         "Unity.InputSystem",
+        "Unity.2D.Sprite.Editor",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime"
     ],

@@ -75,16 +75,53 @@ MonoBehaviour:
     topBarFraction: 0.08
     raysPerCone: 48
     coneAlpha: 0.3
-    ringAlpha: 0.6
+    ringAlpha: 0.4
     panelDelaySeconds: 0.5
+    anim:
+      figureHeight: 1.2
+      depthSwing: 0.5
+      minLimbScale: 0.35
+      facingHysteresis: 10
+      poseBlendSeconds: 0.12
+      movingSpeed: 0.2
+      turningDegreesPerSecond: 30
+      turnDegreesPerCycle: 180
+      breathSeconds: 2.5
+      breathUnits: 0.8
+      lookSeconds: 4
+      lookHoldSeconds: 0.6
+      torchArmDegrees: 62
+      torchFollow: 0.6
+      startleSeconds: 0.3
+      startleHopUnits: 8
+      startleLeanDegrees: 12
+      cheerSeconds: 0.5
+      cheerHopUnits: 6
+      cheerArmDegrees: 15
+      hideFadeSeconds: 0.25
+      hiddenBrightness: 0.45
+      hideOutlineAlpha: 0.9
+      dustShare: 0.6
+      dustAlpha: 0.5
+      dustDriftUnits: 6
+      badgeDiameter: 0.36
+      badgePopSeconds: 0.2
+      badgePeakAt: 0.7
+      badgeOvershoot: 0.25
+      badgeHoldSeconds: 0.4
+      cameraBadgeOffset: 0.5
+      ringSquash: 0.55
+      blobWidth: 0.5
+      blobAlpha: 0.4
+      playerRingAlpha: 0.35
+      ledDiameter: 0.16
+      ledCalmSeconds: 1.6
+      ledSuspiciousSeconds: 0.6
+      ledAlarmSeconds: 0.2
+      ledOffBrightness: 0.4
     frontFaceFraction: 0.22
-    playerDiameter: 0.6
-    officerDiameter: 0.7
     ringDiameter: 1.15
     cameraSize: 0.55
-    noseDiameter: 0.22
-    noseOffset: 0.2
-    hiddenAlpha: 0.35
     stickKnobFraction: 0.45
     labelFontFraction: 0.4
     background: {r: 0.105882354, g: 0.13333334, b: 0.1882353, a: 1}
@@ -96,11 +133,9 @@ MonoBehaviour:
     shadow: {r: 0.03137255, g: 0.043137256, b: 0.06666667, a: 1}
     exit: {r: 0.5921569, g: 0.76862746, b: 0.34901962, a: 1}
     player: {r: 0.9098039, g: 0.4392157, b: 0.12156863, a: 1}
-    playerNose: {r: 0.95686275, g: 0.6901961, b: 0.47058824, a: 1}
-    officer: {r: 0.14901961, g: 0.21960784, b: 0.36862746, a: 1}
-    officerNose: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
-    cameraBody: {r: 0.7882353, g: 0.8039216, b: 0.8392157, a: 1}
     cameraLed: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
+    hideOutline: {r: 0.9607843, g: 0.76862746, b: 0.7019608, a: 1}
+    dust: {r: 0.5294118, g: 0.5294118, b: 0.5294118, a: 1}
     calm: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
     suspicious: {r: 0.9372549, g: 0.62352943, b: 0.15294118, a: 1}
     alert: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
