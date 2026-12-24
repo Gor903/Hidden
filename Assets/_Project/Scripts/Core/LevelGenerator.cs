@@ -75,7 +75,7 @@ namespace Hidden.Core
             }
             float period = new PatrolSchedule(loop, speed, wait, officer.turnSpeed, 0f).Period;
             var motion = new PatrolSchedule(loop, speed, wait, officer.turnSpeed, phase01 * period);
-            return new EnemySpec(EnemyKind.Patrol, motion, new ViewCone(officer.coneDegrees / 2f, officer.range));
+            return new EnemySpec(EnemyKind.Patrol, motion, officer.View());
         }
 
         EnemySpec RollCamera(EnemySlotDef slot, Rng rng)
@@ -85,7 +85,7 @@ namespace Hidden.Core
             float period = rng.Range(camera.periodMin, camera.periodMax);
             float phase01 = rng.Range(0f, 1f);
             var motion = new CameraSweep(new Vec2(mount.x, mount.y), mount.facing, camera.sweepDegrees, period, phase01);
-            return new EnemySpec(EnemyKind.Camera, motion, new ViewCone(camera.coneDegrees / 2f, camera.range));
+            return new EnemySpec(EnemyKind.Camera, motion, camera.View());
         }
 
         bool IsSpacedOut(EnemySpec[] enemies)

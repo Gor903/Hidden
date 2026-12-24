@@ -19,7 +19,7 @@ namespace Hidden.Tests.Core
         public void Fills_InFillSeconds()
         {
             var meter = Meter();
-            for (int i = 0; i < 80; i++) meter.Tick(true, 0.01f);
+            for (int i = 0; i < 80; i++) meter.Tick(1f, 0.01f);
             Assert.AreEqual(1f, meter.Value, 1e-3f);
         }
 
@@ -27,8 +27,16 @@ namespace Hidden.Tests.Core
         public void Fills_ProportionallyBeforeFull()
         {
             var meter = Meter();
-            meter.Tick(true, 0.4f);
+            meter.Tick(1f, 0.4f);
             Assert.AreEqual(0.5f, meter.Value, 1e-4f);
+        }
+
+        [Test]
+        public void Fills_InProportionToTheExposure()
+        {
+            var meter = Meter();
+            meter.Tick(0.5f, 0.4f);
+            Assert.AreEqual(0.25f, meter.Value, 1e-4f);
         }
 
         [Test]
@@ -36,7 +44,7 @@ namespace Hidden.Tests.Core
         {
             var meter = Meter();
             meter.Fill();
-            for (int i = 0; i < 150; i++) meter.Tick(false, 0.01f);
+            for (int i = 0; i < 150; i++) meter.Tick(0f, 0.01f);
             Assert.AreEqual(0f, meter.Value, 1e-3f);
         }
 
@@ -45,7 +53,7 @@ namespace Hidden.Tests.Core
         {
             var meter = Meter();
             meter.Fill();
-            meter.Tick(false, 0.75f);
+            meter.Tick(0f, 0.75f);
             Assert.AreEqual(0.5f, meter.Value, 1e-4f);
         }
 
@@ -53,7 +61,7 @@ namespace Hidden.Tests.Core
         public void ClampsAtOne()
         {
             var meter = Meter();
-            meter.Tick(true, 10f);
+            meter.Tick(1f, 10f);
             Assert.AreEqual(1f, meter.Value);
         }
 
@@ -61,7 +69,7 @@ namespace Hidden.Tests.Core
         public void ClampsAtZero()
         {
             var meter = Meter();
-            meter.Tick(false, 10f);
+            meter.Tick(0f, 10f);
             Assert.AreEqual(0f, meter.Value);
         }
 

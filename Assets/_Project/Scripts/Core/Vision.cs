@@ -16,6 +16,13 @@ namespace Hidden.Core
             return GridRay.HasLine(map, pose.Position, target);
         }
 
+        // How strongly the target is seen: 1 in focus, the field's own fraction in the periphery, 0 when unseen.
+        public static float Exposure(GridMap map, Pose pose, in ViewField view, Vec2 target, float rangeMultiplier)
+        {
+            if (Sees(map, pose, view.Focus, target, rangeMultiplier)) return 1f;
+            return view.HasPeripheral && Sees(map, pose, view.Peripheral, target, rangeMultiplier) ? view.PeripheralFill : 0f;
+        }
+
         // buffer[0] is the apex; the rest are ray ends from the right edge of the cone to the left, each stopped by walls.
         public static void Outline(GridMap map, Pose pose, ViewCone cone, Vec2[] buffer)
         {

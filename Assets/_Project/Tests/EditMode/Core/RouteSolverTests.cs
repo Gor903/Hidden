@@ -25,12 +25,12 @@ namespace Hidden.Tests.Core
         }
 
         static EnemySpec Camera(ICalmMotion motion) =>
-            new EnemySpec(EnemyKind.Camera, motion, new ViewCone(Config.camera.coneDegrees / 2f, Config.camera.range));
+            new EnemySpec(EnemyKind.Camera, motion, Config.camera.View());
 
         static EnemySpec Camera(float x, float y, float facing) => Camera(new FixedPose(x, y, facing));
 
         static EnemySpec OfficerAt(float x, float y, float facing) => new EnemySpec(EnemyKind.Patrol,
-            new FixedPose(x, y, facing), new ViewCone(Config.officer.coneDegrees / 2f, Config.officer.range));
+            new FixedPose(x, y, facing), Config.officer.View());
 
         static SolveResult Solve(string[] rows, params EnemySpec[] enemies) =>
             new RouteSolver(GridMap.Parse(rows), Config).Solve(enemies);
@@ -149,8 +149,8 @@ namespace Hidden.Tests.Core
             return Solve(rows.ToArray(), Camera(3.5f, 1.5f + distance, -90f)).Solvable;
         }
 
-        [TestCase(6.2f, false)]
-        [TestCase(6.3f, true)]
+        [TestCase(4.7f, false)]
+        [TestCase(4.8f, true)]
         public void RangeIsPadded(float distance, bool solvable)
         {
             Assert.AreEqual(solvable, CrossesAt(distance));
@@ -159,13 +159,13 @@ namespace Hidden.Tests.Core
         [Test]
         public void AngleIsPadded()
         {
-            // The half cone is 20 degrees and the pad 3.
+            // The half cone is 27.5 degrees and the pad 3.
             var solver = new RouteSolver(GridMap.Parse(new[] { "######", "#....#", "#P..E#", "######" }), Config);
             var watched = new Cell(1, 2);
             var at = new Vec2(4.5f, 1.5f);
             float toWatched = (watched.Center - at).AngleDegrees;
-            Assert.IsFalse(solver.StaysUnseen(new[] { Camera(at.X, at.Y, toWatched + 22f) }, watched, 1f));
-            Assert.IsTrue(solver.StaysUnseen(new[] { Camera(at.X, at.Y, toWatched + 24f) }, watched, 1f));
+            Assert.IsFalse(solver.StaysUnseen(new[] { Camera(at.X, at.Y, toWatched + 29.5f) }, watched, 1f));
+            Assert.IsTrue(solver.StaysUnseen(new[] { Camera(at.X, at.Y, toWatched + 31.5f) }, watched, 1f));
         }
 
         [Test]
@@ -192,9 +192,9 @@ namespace Hidden.Tests.Core
             AssertUnsolvable(SolveUnderLens("#P......E#"));
         }
 
-        // Half of 6 plus the 0.25 pad: the edge a moving player in shadow is seen at.
-        [TestCase(3.2f, false)]
-        [TestCase(3.3f, true)]
+        // Half of 4.5 plus the 0.25 pad: the edge a moving player in shadow is seen at.
+        [TestCase(2.45f, false)]
+        [TestCase(2.55f, true)]
         public void TheShadedRange_IsHalvedThenPadded(float distance, bool solvable)
         {
             Assert.AreEqual(solvable, SolveUnderLens("#Psssss.E#", distance).Solvable);
@@ -223,8 +223,8 @@ namespace Hidden.Tests.Core
         public void WaitingInShadow_IsInvisible_ButWaitingInTheOpenIsNot()
         {
             var solver = new RouteSolver(GridMap.Parse(Shaded), Config);
-            var watcher = new[] { Camera(6.5f, 1.5f, 180f) };
-            Assert.IsTrue(solver.StaysUnseen(watcher, new Cell(5, 1), 10f));
+            var watcher = new[] { Camera(5.5f, 1.5f, 180f) };
+            Assert.IsTrue(solver.StaysUnseen(watcher, new Cell(4, 1), 10f));
             Assert.IsFalse(solver.StaysUnseen(watcher, new Cell(1, 1), 10f));
         }
 
@@ -246,10 +246,34 @@ namespace Hidden.Tests.Core
             Assert.IsTrue(solver.StaysUnseen(new[] { OfficerAt(4.5f + edge + 0.01f, 1.5f, 0f) }, new Cell(4, 1), 1f));
         }
 
+        // The officer faces along the corridor above; the watched cell is beside it, in the periphery only.
+        [Test]
+        public void ThePeriphery_IsSeenAndPadded()
+        {
+            var solver = new RouteSolver(GridMap.Parse(new[] { "######", "#....#", "#....#", "#....#", "#P..E#", "######" }), Config);
+            var watched = new Cell(1, 1);
+            float edge = Config.officer.peripheralRange + Config.solver.rangePad;
+            Assert.IsFalse(solver.StaysUnseen(new[] { OfficerAt(1.5f, 1.5f + edge - 0.05f, 0f) }, watched, 1f));
+            Assert.IsTrue(solver.StaysUnseen(new[] { OfficerAt(1.5f, 1.5f + edge + 0.05f, 0f) }, watched, 1f));
+            float side = Config.officer.peripheralDegrees / 2f + Config.solver.anglePadDegrees;
+            Assert.IsFalse(solver.StaysUnseen(new[] { OfficerAt(1.5f, 3f, -90f + side - 1f) }, watched, 1f));
+            Assert.IsTrue(solver.StaysUnseen(new[] { OfficerAt(1.5f, 3f, -90f + side + 1f) }, watched, 1f));
+        }
+
+        // The officer stands over the corridor facing along it, so whoever passes below is in the periphery only.
+        [TestCase("#Psssss.E#", true)]
+        [TestCase("#P......E#", false)]
+        public void ThePeriphery_ShrinksInShadow(string corridor, bool solvable)
+        {
+            float between = Config.officer.peripheralRange * 0.8f;
+            var rows = new[] { "##########", "####.#####", "####.#####", corridor, "##########" };
+            Assert.AreEqual(solvable, Solve(rows, OfficerAt(4.5f, 1.5f + between, 0f)).Solvable);
+        }
+
         [Test]
         public void StaysUnseen_LooksOnlyAsFarAsAsked()
         {
-            var late = new Motion(t => new Pose(new Vec2(6.5f, 1.5f), t < 3.2f ? 0f : 180f));
+            var late = new Motion(t => new Pose(new Vec2(5.5f, 1.5f), t < 3.2f ? 0f : 180f));
             var solver = new RouteSolver(GridMap.Parse(Corridor), Config);
             Assert.IsTrue(solver.StaysUnseen(new[] { Camera(late) }, new Cell(1, 1), 3f));
             Assert.IsFalse(solver.StaysUnseen(new[] { Camera(late) }, new Cell(1, 1), 4f));

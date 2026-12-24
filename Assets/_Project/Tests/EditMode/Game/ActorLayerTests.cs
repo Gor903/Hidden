@@ -28,6 +28,7 @@ namespace Hidden.Tests.Game
         const int LoseSightTicks = 400;
         const int ChaseTicks = 2000;
         const float AmberRatio = 0.5f;
+        const int ShadowOrder = 1;
 
         GameController controller;
         ActorLayer actors;
@@ -144,6 +145,39 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(tint.r, lens.r, Eps);
             Assert.AreEqual(tint.g, lens.g, Eps);
             Assert.AreEqual(tint.b, lens.b, Eps);
+        }
+
+        [Test]
+        public void Periphery_IsAFainterShapeUnderTheFocus()
+        {
+            Transform focus = actors.transform.Find("OfficerCone0");
+            Transform periphery = actors.transform.Find("OfficerPeriphery0");
+
+            Assert.IsNotNull(periphery, "an officer has a peripheral zone");
+            int order = periphery.GetComponent<MeshRenderer>().sortingOrder;
+            Assert.Less(order, focus.GetComponent<MeshRenderer>().sortingOrder, "the focus draws over the periphery");
+            Assert.Greater(order, ShadowOrder, "the periphery draws over the floor and shadow");
+            Color under = TintOf(periphery);
+            Color over = TintOf(focus);
+            Assert.AreEqual(over.r, under.r, Eps);
+            Assert.AreEqual(over.g, under.g, Eps);
+            Assert.AreEqual(over.b, under.b, Eps);
+            Assert.Less(under.a, over.a);
+            Assert.AreEqual(new ViewConfig().raysPerPeriphery + 1, periphery.GetComponent<MeshFilter>().sharedMesh.vertexCount);
+        }
+
+        [Test]
+        public void ACamera_DrawsNoPeriphery()
+        {
+            Assert.IsNotNull(actors.transform.Find("CameraCone0"));
+            Assert.IsNull(actors.transform.Find("CameraPeriphery0"), "a lens has a hard edge");
+        }
+
+        static Color TintOf(Transform cone)
+        {
+            var block = new MaterialPropertyBlock();
+            cone.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            return block.GetColor(ConeView.TintProperty);
         }
 
         [Test]

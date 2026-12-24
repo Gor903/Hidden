@@ -186,7 +186,7 @@ namespace Hidden.Editor
         static ViewCone FirstPatrolCone(GeneratedLevel level)
         {
             foreach (EnemySpec enemy in level.Enemies)
-                if (enemy.Kind == EnemyKind.Patrol) return enemy.Cone;
+                if (enemy.Kind == EnemyKind.Patrol) return enemy.View.Focus;
             throw new InvalidOperationException("The level has no officer.");
         }
 

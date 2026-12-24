@@ -20,7 +20,7 @@ namespace Hidden.Tests.Game
             try
             {
                 var cone = go.AddComponent<ConeView>();
-                cone.Setup(GridMap.Parse(Room), new ViewCone(25f, 4f), 8, material);
+                cone.Setup(GridMap.Parse(Room), new ViewCone(25f, 4f), 8, material, 0);
                 var color = new Color(1f, 0.5f, 0.25f, 0.3f);
 
                 cone.Draw(new Pose(new Vec2(1.5f, 1.5f), 0f), color);

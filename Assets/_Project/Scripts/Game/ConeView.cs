@@ -19,7 +19,7 @@ namespace Hidden.Game
         MeshRenderer meshRenderer;
         MaterialPropertyBlock block;
 
-        public void Setup(GridMap map, ViewCone cone, int rays, Material material)
+        public void Setup(GridMap map, ViewCone cone, int rays, Material material, int order)
         {
             this.map = map;
             this.cone = cone;
@@ -30,7 +30,7 @@ namespace Hidden.Game
             block = new MaterialPropertyBlock();
             meshRenderer = GetComponent<MeshRenderer>();
             meshRenderer.sharedMaterial = material;
-            meshRenderer.sortingOrder = SortOrder.Cone;
+            meshRenderer.sortingOrder = order;
         }
 
         public void Draw(Pose pose, Color color)

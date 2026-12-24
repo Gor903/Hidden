@@ -5,13 +5,13 @@ namespace Hidden.Core
     {
         public EnemyKind Kind { get; }
         public ICalmMotion Motion { get; }
-        public ViewCone Cone { get; }
+        public ViewField View { get; }
 
-        public EnemySpec(EnemyKind kind, ICalmMotion motion, ViewCone cone)
+        public EnemySpec(EnemyKind kind, ICalmMotion motion, ViewField view)
         {
             Kind = kind;
             Motion = motion;
-            Cone = cone;
+            View = view;
         }
     }
 }

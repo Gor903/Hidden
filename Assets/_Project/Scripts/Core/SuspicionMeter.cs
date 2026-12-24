@@ -14,9 +14,9 @@ namespace Hidden.Core
             this.config = config;
         }
 
-        public void Tick(bool visible, float dt)
+        public void Tick(float exposure, float dt)
         {
-            float rate = visible ? 1f / config.fillSeconds : -1f / config.drainSeconds;
+            float rate = exposure > 0f ? exposure / config.fillSeconds : -1f / config.drainSeconds;
             Set(Value + rate * dt);
         }
 

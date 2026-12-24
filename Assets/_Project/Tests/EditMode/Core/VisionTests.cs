@@ -105,6 +105,70 @@ namespace Hidden.Tests.Core
             Assert.IsTrue(Vision.Sees(Room(), Eye, Cone, Eye.Position, 1f));
         }
 
+        const float Side = 0.5f;
+        static readonly ViewField Field = new ViewField(Cone, new ViewCone(100f, 2f), Side);
+        static readonly Pose Middle = new Pose(new Vec2(4.5f, 3.5f), 0f);
+
+        static float Exposed(float degrees, float distance, float multiplier = 1f) =>
+            Vision.Exposure(Room(), Middle, Field, Middle.Position + Vec2.FromDegrees(degrees) * distance, multiplier);
+
+        [Test]
+        public void Exposure_IsFullInFocus_EvenWhereThePeripheryOverlaps()
+        {
+            Assert.AreEqual(1f, Exposed(0f, 1.5f));
+            Assert.AreEqual(1f, Exposed(20f, 2.3f));
+        }
+
+        [TestCase(30f)]
+        [TestCase(-95f)]
+        [TestCase(95f)]
+        public void Exposure_BesideTheFocus_IsThePeripheralFraction(float degrees)
+        {
+            Assert.AreEqual(Side, Exposed(degrees, 1.5f));
+        }
+
+        [TestCase(30f, 2.2f)]
+        [TestCase(105f, 1.5f)]
+        [TestCase(180f, 1f)]
+        public void Exposure_OutsideBothZones_IsZero(float degrees, float distance)
+        {
+            Assert.AreEqual(0f, Exposed(degrees, distance));
+        }
+
+        [Test]
+        public void Exposure_TheMultiplierShortensThePeriphery()
+        {
+            Assert.AreEqual(Side, Exposed(90f, 0.9f, 0.5f));
+            Assert.AreEqual(0f, Exposed(90f, 1.1f, 0.5f));
+            Assert.AreEqual(0f, Exposed(90f, 0.1f, 0f));
+        }
+
+        [Test]
+        public void Exposure_AWallBlocksThePeriphery()
+        {
+            var eye = new Pose(new Vec2(6.5f, 2.5f), 90f);
+            Assert.AreEqual(Side, Vision.Exposure(Room(), eye, Field, new Vec2(5f, 2.5f), 1f));
+            Assert.AreEqual(0f, Vision.Exposure(Room(), eye, Field, new Vec2(8.2f, 2.5f), 1f));
+        }
+
+        [Test]
+        public void Exposure_WithoutAPeriphery_IsTheFocusAlone()
+        {
+            var camera = new ViewField(Cone);
+            Assert.IsFalse(camera.HasPeripheral);
+            Assert.AreEqual(1f, Vision.Exposure(Room(), Eye, camera, At(0f, 3f), 1f));
+            Assert.AreEqual(0f, Vision.Exposure(Room(), Eye, camera, At(40f, 1f), 1f));
+        }
+
+        [Test]
+        public void Outline_WiderThanHalfATurn_SpansEdgeToEdge()
+        {
+            var buffer = new Vec2[25];
+            Vision.Outline(Room(), Middle, new ViewCone(120f, 1f), buffer);
+            Assert.AreEqual(-120f, (buffer[1] - Middle.Position).AngleDegrees, 1e-2f);
+            Assert.AreEqual(120f, (buffer[24] - Middle.Position).AngleDegrees, 1e-2f);
+        }
+
         [Test]
         public void Outline_StartsAtTheApexAndStaysInRange()
         {

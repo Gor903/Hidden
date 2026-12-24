@@ -9,7 +9,9 @@ namespace Hidden.Game
     {
         public float topBarFraction = 0.08f;
         public int raysPerCone = 48;
+        public int raysPerPeriphery = 96;
         public float coneAlpha = 0.3f;
+        public float peripheryAlpha = 0.12f;
         public float ringAlpha = 0.4f;
         public float panelDelaySeconds = 0.5f;
 

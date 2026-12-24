@@ -22,10 +22,10 @@ namespace Hidden.Tests.Core
         };
 
         static EnemySpec OfficerAt(float x, float y, float facing) => new EnemySpec(EnemyKind.Patrol,
-            new FixedPose(x, y, facing), new ViewCone(Config.officer.coneDegrees / 2f, Config.officer.range));
+            new FixedPose(x, y, facing), Config.officer.View());
 
         static EnemySpec CameraAt(float x, float y, float facing) => new EnemySpec(EnemyKind.Camera,
-            new FixedPose(x, y, facing), new ViewCone(Config.camera.coneDegrees / 2f, Config.camera.range));
+            new FixedPose(x, y, facing), Config.camera.View());
 
         static StealthSim Sim(string[] map, params EnemySpec[] enemies) =>
             new StealthSim(new GeneratedLevel(1, GridMap.Parse(map), enemies, null, 1), Config);
@@ -98,7 +98,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void StandingInACone_GoesSuspiciousThenAlertThenCaught()
         {
-            var sim = Sim(Corridor, OfficerAt(6f, 1.5f, 180f));
+            var sim = Sim(Corridor, OfficerAt(4.5f, 1.5f, 180f));
             var states = new List<OfficerState>();
             for (int i = 0; i < 1000 && sim.Outcome == Outcome.Playing; i++)
             {
@@ -117,8 +117,8 @@ namespace Hidden.Tests.Core
         [Test]
         public void TheEnemy_SeesWhereThePlayerIsNow_NotWhereItWas()
         {
-            // Range ends at x = 2; the first tick carries the player inside it.
-            var sim = Sim(Corridor, OfficerAt(6.55f, 1.5f, 180f));
+            // Range ends at x = 1.55; the first tick carries the player inside it.
+            var sim = Sim(Corridor, OfficerAt(5.05f, 1.5f, 180f));
             sim.Tick(new Vec2(1f, 0f), Dt);
             Assert.Greater(sim.Officers[0].Suspicion, 0f);
         }
@@ -147,8 +147,8 @@ namespace Hidden.Tests.Core
         [Test]
         public void MovingInShadow_HalvesTheRange()
         {
-            // 3 cells away: outside half of 5, inside the full 5.
-            var sim = Sim(Shade, OfficerAt(5.6f, 1.5f, 180f));
+            // 2.3 to 2.6 cells away: outside half of 3.5, inside the full 3.5.
+            var sim = Sim(Shade, OfficerAt(4.6f, 1.5f, 180f));
             Run(sim, new Vec2(1f, 0f), 0.16f);
             Assert.IsTrue(sim.InShadow);
             float before = sim.Officers[0].Suspicion;
@@ -165,12 +165,12 @@ namespace Hidden.Tests.Core
             Assert.IsFalse(sim.Hidden);
         }
 
-        // The camera watches the start from x = 6; the officers face away in the upper lane.
-        [TestCase(13.8f, true)]
-        [TestCase(14.2f, false)]
+        // The camera watches the start from x = 5; the officers face away in the upper lane.
+        [TestCase(12.8f, true)]
+        [TestCase(13.2f, false)]
         public void ACameraAlarm_ReachesOfficersWithinTheAlarmRadius(float officerX, bool alerted)
         {
-            var sim = Sim(Corridor, CameraAt(6f, 1.5f, 180f), OfficerAt(officerX, 1.5f, 0f));
+            var sim = Sim(Corridor, CameraAt(5f, 1.5f, 180f), OfficerAt(officerX, 1.5f, 0f));
             Run(sim, Vec2.Zero, 0.76f);
             Assert.AreEqual(OfficerState.Calm, sim.Officers[0].State, "alarmed before the meter was full");
             Run(sim, Vec2.Zero, 0.08f);
@@ -181,7 +181,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void AnAlertedOfficer_ComesToThePlayer()
         {
-            var sim = Sim(Corridor, CameraAt(6f, 1.5f, 180f), OfficerAt(10.5f, 1.5f, 0f));
+            var sim = Sim(Corridor, CameraAt(5f, 1.5f, 180f), OfficerAt(10.5f, 1.5f, 0f));
             Run(sim, Vec2.Zero, 6f);
             Assert.AreEqual(Outcome.Caught, sim.Outcome);
         }
@@ -189,7 +189,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void Tick_DoesNotAllocate()
         {
-            var sim = Sim(Corridor, CameraAt(6f, 1.5f, 180f), OfficerAt(13.5f, 1.5f, 0f), OfficerAt(20.5f, 2.5f, 180f));
+            var sim = Sim(Corridor, CameraAt(5f, 1.5f, 180f), OfficerAt(12.5f, 1.5f, 0f), OfficerAt(20.5f, 2.5f, 180f));
             long bytes = Allocations.During(() =>
             {
                 for (int i = 0; i < 400; i++) sim.Tick(i % 20 < 10 ? Up : new Vec2(0f, -0.5f), Dt);

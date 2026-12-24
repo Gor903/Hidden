@@ -9,7 +9,7 @@ namespace Hidden.Tests.Core
         const float Dt = 0.02f;
 
         static readonly StealthConfig Config = new StealthConfig();
-        static readonly ViewCone Cone = new ViewCone(Config.camera.coneDegrees / 2f, Config.camera.range);
+        static readonly ViewField Eyes = Config.camera.View();
         static readonly Vec2 InView = new Vec2(5.5f, 1.5f);
         static readonly Vec2 Away = new Vec2(1.5f, 3.5f);
 
@@ -22,7 +22,7 @@ namespace Hidden.Tests.Core
             "##########",
         });
 
-        static WallCamera Fixed(GridMap map = null) => new WallCamera(map ?? Room, new FixedPose(1.5f, 1.5f, 0f), Cone, Config);
+        static WallCamera Fixed(GridMap map = null) => new WallCamera(map ?? Room, new FixedPose(1.5f, 1.5f, 0f), Eyes, Config);
 
         static void Run(WallCamera camera, Vec2 player, float seconds, float multiplier = 1f)
         {
@@ -34,7 +34,7 @@ namespace Hidden.Tests.Core
         public void SweepsOnItsSchedule_EvenWhileItSeesThePlayer()
         {
             var sweep = new CameraSweep(new Vec2(1.5f, 1.5f), 10f, 50f, 6f, 0.3f);
-            var camera = new WallCamera(Room, sweep, Cone, Config);
+            var camera = new WallCamera(Room, sweep, Eyes, Config);
             Assert.AreEqual(sweep.PoseAt(0f).Facing, camera.Pose.Facing);
             float time = 0f;
             for (int i = 0; i < 400; i++)
@@ -89,7 +89,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void Tick_DoesNotAllocate()
         {
-            var camera = new WallCamera(Room, new CameraSweep(new Vec2(1.5f, 1.5f), 10f, 50f, 6f, 0.3f), Cone, Config);
+            var camera = new WallCamera(Room, new CameraSweep(new Vec2(1.5f, 1.5f), 10f, 50f, 6f, 0.3f), Eyes, Config);
             Assert.AreEqual(0L, Allocations.During(() => Run(camera, InView, 20f)));
             Assert.AreNotEqual(new CameraSweep(new Vec2(1.5f, 1.5f), 10f, 50f, 6f, 0.3f).PoseAt(0f).Facing, camera.Pose.Facing, "the camera never moved");
         }

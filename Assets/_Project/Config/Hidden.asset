@@ -35,8 +35,11 @@ MonoBehaviour:
       suspiciousAt: 0.4
       alertAt: 1
     officer:
-      coneDegrees: 50
-      range: 5
+      focusDegrees: 60
+      focusRange: 3.5
+      peripheralDegrees: 200
+      peripheralRange: 2
+      peripheralFill: 0.5
       patrolSpeed: 1.5
       investigateSpeed: 1.8
       chaseSpeed: 3
@@ -47,9 +50,15 @@ MonoBehaviour:
       contactDistance: 0.6
       catchDistance: 0.7
       lookAroundDegrees: 60
+    dog:
+      focusDegrees: 60
+      focusRange: 2.5
+      peripheralDegrees: 240
+      peripheralRange: 2
+      peripheralFill: 0.75
     camera:
-      coneDegrees: 40
-      range: 6
+      coneDegrees: 55
+      range: 4.5
       sweepDegrees: 50
       periodMin: 6
       periodMax: 9
@@ -74,7 +83,9 @@ MonoBehaviour:
   view:
     topBarFraction: 0.08
     raysPerCone: 48
+    raysPerPeriphery: 96
     coneAlpha: 0.3
+    peripheryAlpha: 0.12
     ringAlpha: 0.4
     panelDelaySeconds: 0.5
     anim:

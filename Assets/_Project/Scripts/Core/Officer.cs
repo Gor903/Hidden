@@ -7,7 +7,7 @@ namespace Hidden.Core
     {
         readonly GridMap map;
         readonly ICalmMotion calm;
-        readonly ViewCone cone;
+        readonly ViewField view;
         readonly OfficerConfig config;
         readonly SuspicionConfig thresholds;
         readonly SuspicionMeter meter;
@@ -23,11 +23,11 @@ namespace Hidden.Core
         public OfficerState State { get; private set; }
         public float Suspicion => meter.Value;
 
-        public Officer(GridMap map, ICalmMotion calm, ViewCone cone, StealthConfig config)
+        public Officer(GridMap map, ICalmMotion calm, ViewField view, StealthConfig config)
         {
             this.map = map;
             this.calm = calm;
-            this.cone = cone;
+            this.view = view;
             this.config = config.officer;
             thresholds = config.suspicion;
             meter = new SuspicionMeter(config.suspicion);
@@ -40,9 +40,10 @@ namespace Hidden.Core
             Act(dt);
 
             bool contact = IsNear(player, config.contactDistance);
-            bool seen = contact || Vision.Sees(map, Pose, cone, player, rangeMultiplier);
+            float exposure = contact ? 1f : Vision.Exposure(map, Pose, view, player, rangeMultiplier);
+            bool seen = exposure > 0f;
             if (contact) meter.Fill();
-            else meter.Tick(seen, dt);
+            else meter.Tick(exposure, dt);
             if (seen)
             {
                 lastSeen = player;

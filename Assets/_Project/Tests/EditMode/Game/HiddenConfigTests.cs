@@ -47,6 +47,7 @@ namespace Hidden.Tests.Game
         public void ConeNeedsAtLeastTwoRays()
         {
             Assert.GreaterOrEqual(Load().view.raysPerCone, 2);
+            Assert.GreaterOrEqual(Load().view.raysPerPeriphery, 2);
         }
 
         [Test]

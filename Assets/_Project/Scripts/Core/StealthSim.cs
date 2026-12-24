@@ -28,8 +28,8 @@ namespace Hidden.Core
             var cameraList = new List<WallCamera>();
             foreach (EnemySpec enemy in level.Enemies)
             {
-                if (enemy.Kind == EnemyKind.Patrol) officerList.Add(new Officer(map, enemy.Motion, enemy.Cone, config));
-                else cameraList.Add(new WallCamera(map, enemy.Motion, enemy.Cone, config));
+                if (enemy.Kind == EnemyKind.Patrol) officerList.Add(new Officer(map, enemy.Motion, enemy.View, config));
+                else cameraList.Add(new WallCamera(map, enemy.Motion, enemy.View, config));
             }
             officers = officerList.ToArray();
             cameras = cameraList.ToArray();

@@ -10,6 +10,7 @@ namespace Hidden.Core
         public VisibilityConfig visibility = new VisibilityConfig();
         public SuspicionConfig suspicion = new SuspicionConfig();
         public OfficerConfig officer = new OfficerConfig();
+        public DogConfig dog = new DogConfig();
         public CameraConfig camera = new CameraConfig();
         public GenerationConfig generation = new GenerationConfig();
         public SolverConfig solver = new SolverConfig();

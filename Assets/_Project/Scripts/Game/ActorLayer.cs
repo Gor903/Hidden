@@ -1,6 +1,7 @@
 using System;
 using Hidden.Core;
 using UnityEngine;
+using Pose = Hidden.Core.Pose;
 
 namespace Hidden.Game
 {
@@ -29,11 +30,18 @@ namespace Hidden.Game
             public OfficerState LastState;
         }
 
+        // One enemy's drawn zones; the periphery is null when the enemy has none.
+        sealed class SightView
+        {
+            public ConeView Focus;
+            public ConeView Periphery;
+        }
+
         Person player;
         Person[] officers;
-        ConeView[] officerCones;
+        SightView[] officerSights;
         CameraView[] cameraViews;
-        ConeView[] cameraCones;
+        SightView[] cameraSights;
         float mapHeight;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
@@ -48,9 +56,9 @@ namespace Hidden.Game
             mapHeight = level.Map.Height;
 
             officers = new Person[sim.Officers.Count];
-            officerCones = new ConeView[officers.Length];
+            officerSights = new SightView[officers.Length];
             cameraViews = new CameraView[sim.Cameras.Count];
-            cameraCones = new ConeView[cameraViews.Length];
+            cameraSights = new SightView[cameraViews.Length];
 
             int o = 0;
             int c = 0;
@@ -59,14 +67,14 @@ namespace Hidden.Game
                 EnemySpec enemy = level.Enemies[i];
                 if (enemy.Kind == EnemyKind.Patrol)
                 {
-                    officerCones[o] = NewCone("OfficerCone" + o, level.Map, enemy.Cone);
+                    officerSights[o] = NewSight("Officer", o, level.Map, enemy.View);
                     Vec2 start = sim.Officers[o].Pose.Position;
                     officers[o] = NewPerson("Officer" + o, art.officer, true, view.ringDiameter, start, sim.Officers[o].Pose.Facing);
                     o++;
                 }
                 else
                 {
-                    cameraCones[c] = NewCone("CameraCone" + c, level.Map, enemy.Cone);
+                    cameraSights[c] = NewSight("Camera", c, level.Map, enemy.View);
                     cameraViews[c] = CameraView.Create(transform, "Camera" + c, art, disc, spriteMaterial, view);
                     c++;
                 }
@@ -90,13 +98,27 @@ namespace Hidden.Game
             return person;
         }
 
-        ConeView NewCone(string name, GridMap map, ViewCone cone)
+        SightView NewSight(string who, int index, GridMap map, ViewField field)
+        {
+            var sight = new SightView { Focus = NewCone(who + "Cone" + index, map, field.Focus, config.view.raysPerCone, SortOrder.Cone) };
+            if (field.HasPeripheral)
+                sight.Periphery = NewCone(who + "Periphery" + index, map, field.Peripheral, config.view.raysPerPeriphery, SortOrder.Periphery);
+            return sight;
+        }
+
+        ConeView NewCone(string name, GridMap map, ViewCone cone, int rays, int order)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
             var view = go.AddComponent<ConeView>();
-            view.Setup(map, cone, config.view.raysPerCone, coneMaterial);
+            view.Setup(map, cone, rays, coneMaterial, order);
             return view;
+        }
+
+        void DrawSight(SightView sight, Pose pose, Color state, ViewConfig view)
+        {
+            sight.Focus.Draw(pose, WithAlpha(state, view.coneAlpha));
+            if (sight.Periphery != null) sight.Periphery.Draw(pose, WithAlpha(state, view.peripheryAlpha));
         }
 
         // dt is the frame's clamped time; it keeps running after the outcome so the end poses still move behind the panel.
@@ -112,7 +134,7 @@ namespace Hidden.Game
                 Officer officer = sim.Officers[i];
                 Color state = OfficerColor(officer.State, view);
                 RefreshOfficer(officers[i], officer, sim, state, anim, view, dt);
-                officerCones[i].Draw(officer.Pose, WithAlpha(state, view.coneAlpha));
+                DrawSight(officerSights[i], officer.Pose, state, view);
             }
 
             for (int i = 0; i < cameraViews.Length; i++)
@@ -120,7 +142,7 @@ namespace Hidden.Game
                 WallCamera camera = sim.Cameras[i];
                 CameraMood mood = MoodOf(camera);
                 cameraViews[i].Refresh(camera.Pose.Position, camera.Pose.Facing, mood, dt);
-                cameraCones[i].Draw(camera.Pose, WithAlpha(CameraColor(camera, view), view.coneAlpha));
+                DrawSight(cameraSights[i], camera.Pose, CameraColor(camera, view), view);
             }
         }
 

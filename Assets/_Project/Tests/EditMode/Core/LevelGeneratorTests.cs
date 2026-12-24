@@ -73,11 +73,19 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(3UL, level.Seed);
             Assert.AreEqual(2, level.Enemies.Count);
             Assert.AreEqual(EnemyKind.Patrol, level.Enemies[0].Kind);
-            Assert.AreEqual(Config.officer.coneDegrees / 2f, level.Enemies[0].Cone.HalfAngle);
-            Assert.AreEqual(Config.officer.range, level.Enemies[0].Cone.Range);
+            Assert.AreEqual(Config.officer.focusDegrees / 2f, level.Enemies[0].View.Focus.HalfAngle);
+            Assert.AreEqual(Config.officer.focusRange, level.Enemies[0].View.Focus.Range);
             Assert.AreEqual(EnemyKind.Camera, level.Enemies[1].Kind);
-            Assert.AreEqual(Config.camera.coneDegrees / 2f, level.Enemies[1].Cone.HalfAngle);
-            Assert.AreEqual(Config.camera.range, level.Enemies[1].Cone.Range);
+            Assert.AreEqual(Config.camera.coneDegrees / 2f, level.Enemies[1].View.Focus.HalfAngle);
+            Assert.AreEqual(Config.camera.range, level.Enemies[1].View.Focus.Range);
+        }
+
+        [Test]
+        public void NoEnemy_SeesHalfwayAcrossTheRoom()
+        {
+            GeneratedLevel level = Generate(Generator(), 3);
+            float halfRoom = (level.Map.Width - 2) / 2f;
+            foreach (EnemySpec enemy in level.Enemies) Assert.Less(enemy.View.Focus.Range, halfRoom, enemy.Kind.ToString());
         }
 
         [Test]
@@ -165,7 +173,7 @@ namespace Hidden.Tests.Core
                 if (level.Attempts > 1) rerolled++;
                 foreach (EnemySpec enemy in level.Enemies)
                     for (float t = 0f; t <= Config.generation.unseenStartSeconds; t += 0.02f)
-                        Assert.IsFalse(Vision.Sees(level.Map, enemy.Motion.PoseAt(t), enemy.Cone, level.Map.Start.Center, 1f), "seed " + seed + " at " + t);
+                        Assert.AreEqual(0f, Vision.Exposure(level.Map, enemy.Motion.PoseAt(t), enemy.View, level.Map.Start.Center, 1f), "seed " + seed + " at " + t);
             }
             Assert.Greater(rerolled, 0, "the rule was never needed, so this proves nothing");
         }
@@ -248,9 +256,8 @@ namespace Hidden.Tests.Core
             Console.WriteLine("Highest suspicion over " + ReplaySeeds + " replays: " + worst.ToString("F3"));
         }
 
-        // On these seeds an officer's sight line grazes a wall corner, where rounding once let the game see more than the solver.
-        [TestCase(1402UL)]
-        [TestCase(2438UL)]
+        // On this seed an officer's sight line grazes a wall corner, where rounding once let the game see more than the solver.
+        [TestCase(16555UL)]
         public void Replay_WithASightLineGrazingACorner_StaysUnseen(ulong seed)
         {
             Replay(Generate(Generator(), seed));

@@ -35,21 +35,22 @@ namespace Hidden.Game
 
 namespace Hidden.Game
 {
-    // Back to front; cones sit under walls so a cone edge never paints over a wall face.
+    // Back to front; cones sit under walls so a cone edge never paints over a wall face, and the periphery sits under the focus.
     static class SortOrder
     {
         public const int Floor = 0;
         public const int Shadow = 1;
-        public const int Cone = 2;
-        public const int Exit = 2;
-        public const int WallTop = 3;
-        public const int WallFront = 4;
-        public const int Ring = 5;
-        public const int Blob = 6;
-        public const int Dust = 7;
-        public const int Camera = 8;
-        public const int CameraLed = 9;
-        public const int Figure = 10;
+        public const int Periphery = 2;
+        public const int Cone = 3;
+        public const int Exit = 3;
+        public const int WallTop = 4;
+        public const int WallFront = 5;
+        public const int Ring = 6;
+        public const int Blob = 7;
+        public const int Dust = 8;
+        public const int Camera = 9;
+        public const int CameraLed = 10;
+        public const int Figure = 11;
         public const int Badge = 5000;
 
         // A hundredth of a cell is finer than any figure moves between two frames, and it keeps every figure below the badges.
