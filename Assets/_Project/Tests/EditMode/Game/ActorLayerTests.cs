@@ -28,7 +28,7 @@ namespace Hidden.Tests.Game
         const int LoseSightTicks = 400;
         const int ChaseTicks = 2000;
         const float AmberRatio = 0.5f;
-        const int ShadowOrder = 1;
+        const float DegreeEps = 0.1f;
 
         GameController controller;
         ActorLayer actors;
@@ -124,59 +124,90 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void LensColour_MatchesTheCone()
+        public void LensColour_FollowsTheOfficersState()
         {
-            Transform officer = actors.transform.Find("Officer0");
-            AssertLensMatchesCone(officer, actors.transform.Find("OfficerCone0"));
+            var view = new ViewConfig();
+            var lens = actors.transform.Find("Officer0/Figure/Lens").GetComponent<SpriteRenderer>();
+            AssertSameHue(view.calm, lens.color);
 
-            controller.Sim.Officers[0].RaiseAlert(controller.Sim.PlayerPosition);
-            controller.Advance(Vec2.Zero, Tick);
+            AlertTheOfficer();
 
-            AssertLensMatchesCone(officer, actors.transform.Find("OfficerCone0"));
-            Assert.AreEqual(new ViewConfig().alert.r, officer.Find("Figure/Lens").GetComponent<SpriteRenderer>().color.r, Eps);
-        }
-
-        static void AssertLensMatchesCone(Transform officer, Transform cone)
-        {
-            var block = new MaterialPropertyBlock();
-            cone.GetComponent<MeshRenderer>().GetPropertyBlock(block);
-            Color tint = block.GetColor(ConeView.TintProperty);
-            Color lens = officer.Find("Figure/Lens").GetComponent<SpriteRenderer>().color;
-            Assert.AreEqual(tint.r, lens.r, Eps);
-            Assert.AreEqual(tint.g, lens.g, Eps);
-            Assert.AreEqual(tint.b, lens.b, Eps);
+            AssertSameHue(view.alert, lens.color);
         }
 
         [Test]
-        public void Periphery_IsAFainterShapeUnderTheFocus()
+        public void Zones_AreGreenInFocusAndOrangeAtTheSides()
         {
-            Transform focus = actors.transform.Find("OfficerCone0");
-            Transform periphery = actors.transform.Find("OfficerPeriphery0");
+            var view = new ViewConfig();
 
-            Assert.IsNotNull(periphery, "an officer has a peripheral zone");
-            int order = periphery.GetComponent<MeshRenderer>().sortingOrder;
-            Assert.Less(order, focus.GetComponent<MeshRenderer>().sortingOrder, "the focus draws over the periphery");
-            Assert.Greater(order, ShadowOrder, "the periphery draws over the floor and shadow");
-            Color under = TintOf(periphery);
-            Color over = TintOf(focus);
-            Assert.AreEqual(over.r, under.r, Eps);
-            Assert.AreEqual(over.g, under.g, Eps);
-            Assert.AreEqual(over.b, under.b, Eps);
-            Assert.Less(under.a, over.a);
-            Assert.AreEqual(new ViewConfig().raysPerPeriphery + 1, periphery.GetComponent<MeshFilter>().sharedMesh.vertexCount);
+            AssertSameHue(view.focusZone, TintOf("OfficerCone0"));
+            AssertSameHue(view.focusZone, TintOf("CameraCone0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerLeftWing0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerRightWing0"));
+            Assert.Greater(view.focusZone.g, view.focusZone.r, "the focus reads as green");
+            Assert.Greater(view.peripheryZone.r, view.peripheryZone.g, "the periphery reads as orange");
         }
 
         [Test]
-        public void ACamera_DrawsNoPeriphery()
+        public void Zones_KeepTheirColoursWhileSuspicious_AndTurnRedOnAlert()
+        {
+            var view = new ViewConfig();
+            SetCameraMeter(0, new StealthConfig().suspicion.suspiciousAt);
+            controller.Advance(Vec2.Zero, 0f);
+            AssertSameHue(view.focusZone, TintOf("CameraCone0"));
+
+            AlertTheOfficer();
+
+            foreach (string zone in new[] { "OfficerCone0", "OfficerLeftWing0", "OfficerRightWing0" })
+                AssertSameHue(view.alert, TintOf(zone));
+        }
+
+        // Each shape is a fan of ray ends, so its first and last ray are its two edges.
+        [Test]
+        public void Wings_FillThePeripheryEitherSideOfTheFocus()
+        {
+            ViewField field = new StealthConfig().officer.View();
+            float facing = controller.Sim.Officers[0].Pose.Facing;
+
+            AssertSpans("OfficerCone0", facing - field.Focus.HalfAngle, facing + field.Focus.HalfAngle);
+            AssertSpans("OfficerLeftWing0", facing + field.Focus.HalfAngle, facing + field.Peripheral.HalfAngle);
+            AssertSpans("OfficerRightWing0", facing - field.Peripheral.HalfAngle, facing - field.Focus.HalfAngle);
+        }
+
+        [Test]
+        public void ACamera_DrawsNoWings()
         {
             Assert.IsNotNull(actors.transform.Find("CameraCone0"));
-            Assert.IsNull(actors.transform.Find("CameraPeriphery0"), "a lens has a hard edge");
+            Assert.IsNull(actors.transform.Find("CameraLeftWing0"), "a lens has a hard edge");
+            Assert.IsNull(actors.transform.Find("CameraRightWing0"), "a lens has a hard edge");
         }
 
-        static Color TintOf(Transform cone)
+        void AlertTheOfficer()
+        {
+            controller.Sim.Officers[0].RaiseAlert(controller.Sim.PlayerPosition);
+            controller.Advance(Vec2.Zero, Tick);
+        }
+
+        void AssertSpans(string zone, float from, float to)
+        {
+            Vector3[] points = actors.transform.Find(zone).GetComponent<MeshFilter>().sharedMesh.vertices;
+            Assert.AreEqual(0f, Angles.Delta(from, AngleTo(points[0], points[1])), DegreeEps, zone + " first edge");
+            Assert.AreEqual(0f, Angles.Delta(to, AngleTo(points[0], points[points.Length - 1])), DegreeEps, zone + " last edge");
+        }
+
+        static float AngleTo(Vector3 from, Vector3 to) => new Vec2(to.x - from.x, to.y - from.y).AngleDegrees;
+
+        static void AssertSameHue(Color expected, Color actual)
+        {
+            Assert.AreEqual(expected.r, actual.r, Eps);
+            Assert.AreEqual(expected.g, actual.g, Eps);
+            Assert.AreEqual(expected.b, actual.b, Eps);
+        }
+
+        Color TintOf(string zone)
         {
             var block = new MaterialPropertyBlock();
-            cone.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            actors.transform.Find(zone).GetComponent<MeshRenderer>().GetPropertyBlock(block);
             return block.GetColor(ConeView.TintProperty);
         }
 

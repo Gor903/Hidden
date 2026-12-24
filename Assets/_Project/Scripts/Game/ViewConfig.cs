@@ -9,9 +9,8 @@ namespace Hidden.Game
     {
         public float topBarFraction = 0.08f;
         public int raysPerCone = 48;
-        public int raysPerPeriphery = 96;
         public float coneAlpha = 0.3f;
-        public float peripheryAlpha = 0.12f;
+        public float peripheryAlpha = 0.22f;
         public float ringAlpha = 0.4f;
         public float panelDelaySeconds = 0.5f;
 
@@ -38,11 +37,12 @@ namespace Hidden.Game
         public Color hideOutline = new Color32(0xF5, 0xC4, 0xB3, 255);
         public Color dust = new Color32(0x87, 0x87, 0x87, 255);
 
-        // Officer cone and ring colours by state; the camera has its own calm colour.
+        // The officer's ring and torch by state; an alert also takes over the zones.
         public Color calm = new Color32(0xFF, 0xD9, 0x8A, 255);
         public Color suspicious = new Color32(0xEF, 0x9F, 0x27, 255);
         public Color alert = new Color32(0xE2, 0x4B, 0x4A, 255);
-        public Color cameraCone = new Color32(0xAF, 0xA9, 0xEC, 255);
+        public Color focusZone = new Color32(0x4C, 0xC9, 0x6B, 255);
+        public Color peripheryZone = new Color32(0xF0, 0x8A, 0x24, 255);
 
         public Color stickRing = new Color(1f, 1f, 1f, 0.1f);
         public Color stickKnob = new Color(1f, 1f, 1f, 0.3f);

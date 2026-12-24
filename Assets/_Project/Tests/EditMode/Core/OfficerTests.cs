@@ -433,7 +433,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void AStationaryPlayerInTheCone_IsAlwaysCaught()
         {
-            for (float distance = 1.2f; distance < Config.officer.focusRange; distance += 0.7f)
+            for (float distance = 1.2f; distance < Config.officer.range; distance += 0.7f)
             {
                 for (float angle = -28f; angle <= 28f; angle += 14f)
                 {
@@ -447,7 +447,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void AStationaryPlayerInThePeriphery_IsAlwaysCaught()
         {
-            for (float distance = 0.8f; distance < Config.officer.peripheralRange; distance += 0.3f)
+            for (float distance = 0.8f; distance < Config.officer.range; distance += 0.3f)
             {
                 foreach (float angle in new[] { -95f, -60f, 60f, 95f })
                 {
@@ -475,7 +475,7 @@ namespace Hidden.Tests.Core
         public void Peripheral_StopsAtItsRangeAndAngle()
         {
             var officer = At(6.5f, 4.5f, 0f);
-            Run(officer, new Vec2(6.5f, 4.5f + Config.officer.peripheralRange + 0.1f), 1f);
+            Run(officer, new Vec2(6.5f, 4.5f + Config.officer.range + 0.1f), 1f);
             Run(officer, new Vec2(5f, 4.5f), 1f);
             Assert.AreEqual(0f, officer.Suspicion);
         }

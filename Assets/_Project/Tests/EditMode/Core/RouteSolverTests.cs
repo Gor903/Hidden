@@ -250,9 +250,9 @@ namespace Hidden.Tests.Core
         [Test]
         public void ThePeriphery_IsSeenAndPadded()
         {
-            var solver = new RouteSolver(GridMap.Parse(new[] { "######", "#....#", "#....#", "#....#", "#P..E#", "######" }), Config);
+            var solver = new RouteSolver(GridMap.Parse(new[] { "######", "#....#", "#....#", "#....#", "#....#", "#P..E#", "######" }), Config);
             var watched = new Cell(1, 1);
-            float edge = Config.officer.peripheralRange + Config.solver.rangePad;
+            float edge = Config.officer.range + Config.solver.rangePad;
             Assert.IsFalse(solver.StaysUnseen(new[] { OfficerAt(1.5f, 1.5f + edge - 0.05f, 0f) }, watched, 1f));
             Assert.IsTrue(solver.StaysUnseen(new[] { OfficerAt(1.5f, 1.5f + edge + 0.05f, 0f) }, watched, 1f));
             float side = Config.officer.peripheralDegrees / 2f + Config.solver.anglePadDegrees;
@@ -265,8 +265,8 @@ namespace Hidden.Tests.Core
         [TestCase("#P......E#", false)]
         public void ThePeriphery_ShrinksInShadow(string corridor, bool solvable)
         {
-            float between = Config.officer.peripheralRange * 0.8f;
-            var rows = new[] { "##########", "####.#####", "####.#####", corridor, "##########" };
+            float between = Config.officer.range * 0.8f;
+            var rows = new[] { "##########", "####.#####", "####.#####", "####.#####", corridor, "##########" };
             Assert.AreEqual(solvable, Solve(rows, OfficerAt(4.5f, 1.5f + between, 0f)).Solvable);
         }
 

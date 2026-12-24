@@ -14,15 +14,17 @@ namespace Hidden.Game
 
         GridMap map;
         ViewCone cone;
+        float turn;
         Vec2[] outline;
         Mesh mesh;
         MeshRenderer meshRenderer;
         MaterialPropertyBlock block;
 
-        public void Setup(GridMap map, ViewCone cone, int rays, Material material, int order)
+        public void Setup(GridMap map, ViewCone cone, int rays, Material material, int order, float turn = 0f)
         {
             this.map = map;
             this.cone = cone;
+            this.turn = turn;
             outline = new Vec2[rays + 1];
             mesh = new Mesh { name = "Cone" };
             mesh.MarkDynamic();
@@ -35,7 +37,7 @@ namespace Hidden.Game
 
         public void Draw(Pose pose, Color color)
         {
-            Vision.Outline(map, pose, cone, outline);
+            Vision.Outline(map, new Pose(pose.Position, Angles.Wrap(pose.Facing + turn)), cone, outline);
             ConeMesh.Fill(mesh, outline);
             block.SetColor(Tint, color);
             meshRenderer.SetPropertyBlock(block);

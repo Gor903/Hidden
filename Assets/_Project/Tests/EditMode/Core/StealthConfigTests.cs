@@ -64,9 +64,8 @@ namespace Hidden.Tests.Core
         {
             var c = Config.officer;
             Assert.AreEqual(60f, c.focusDegrees);
-            Assert.AreEqual(3.5f, c.focusRange);
+            Assert.AreEqual(3.5f, c.range);
             Assert.AreEqual(200f, c.peripheralDegrees);
-            Assert.AreEqual(2f, c.peripheralRange);
             Assert.AreEqual(0.5f, c.peripheralFill);
             Assert.AreEqual(1.5f, c.patrolSpeed);
             Assert.AreEqual(1.8f, c.investigateSpeed);
@@ -147,20 +146,19 @@ namespace Hidden.Tests.Core
         {
             var c = Config.dog;
             Assert.AreEqual(60f, c.focusDegrees);
-            Assert.AreEqual(2.5f, c.focusRange);
+            Assert.AreEqual(2.5f, c.range);
             Assert.AreEqual(240f, c.peripheralDegrees);
-            Assert.AreEqual(2f, c.peripheralRange);
             Assert.AreEqual(0.75f, c.peripheralFill);
         }
 
         [Test]
-        public void Periphery_IsWiderShorterAndDullerThanTheFocus()
+        public void Periphery_IsWiderAndDullerThanTheFocus_AndReachesAsFar()
         {
             foreach (ViewField view in new[] { Config.officer.View(), Config.dog.View() })
             {
                 Assert.Greater(view.Peripheral.HalfAngle, view.Focus.HalfAngle);
                 Assert.Less(view.Peripheral.HalfAngle, 180f);
-                Assert.Less(view.Peripheral.Range, view.Focus.Range);
+                Assert.AreEqual(view.Focus.Range, view.Peripheral.Range);
                 Assert.Less(view.PeripheralFill, 1f);
             }
         }
@@ -168,7 +166,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void ADog_SeesLessFar_ButWiderAndSooner_ThanAnOfficer()
         {
-            Assert.Less(Config.dog.focusRange, Config.officer.focusRange);
+            Assert.Less(Config.dog.range, Config.officer.range);
             Assert.Greater(Config.dog.peripheralDegrees, Config.officer.peripheralDegrees);
             Assert.Greater(Config.dog.peripheralFill, Config.officer.peripheralFill);
         }
@@ -182,7 +180,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void AnOfficerAtTheStartDistance_CannotSeeTheStart()
         {
-            Assert.Greater(Config.generation.startDistance, Config.officer.focusRange + Config.solver.rangePad);
+            Assert.Greater(Config.generation.startDistance, Config.officer.range + Config.solver.rangePad);
         }
 
         [Test]

@@ -36,9 +36,8 @@ MonoBehaviour:
       alertAt: 1
     officer:
       focusDegrees: 60
-      focusRange: 3.5
+      range: 3.5
       peripheralDegrees: 200
-      peripheralRange: 2
       peripheralFill: 0.5
       patrolSpeed: 1.5
       investigateSpeed: 1.8
@@ -52,9 +51,8 @@ MonoBehaviour:
       lookAroundDegrees: 60
     dog:
       focusDegrees: 60
-      focusRange: 2.5
+      range: 2.5
       peripheralDegrees: 240
-      peripheralRange: 2
       peripheralFill: 0.75
     camera:
       coneDegrees: 55
@@ -83,9 +81,8 @@ MonoBehaviour:
   view:
     topBarFraction: 0.08
     raysPerCone: 48
-    raysPerPeriphery: 96
     coneAlpha: 0.3
-    peripheryAlpha: 0.12
+    peripheryAlpha: 0.22
     ringAlpha: 0.4
     panelDelaySeconds: 0.5
     anim:
@@ -150,7 +147,8 @@ MonoBehaviour:
     calm: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
     suspicious: {r: 0.9372549, g: 0.62352943, b: 0.15294118, a: 1}
     alert: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
-    cameraCone: {r: 0.6862745, g: 0.6627451, b: 0.9254902, a: 1}
+    focusZone: {r: 0.29803922, g: 0.78823529, b: 0.41960784, a: 1}
+    peripheryZone: {r: 0.94117647, g: 0.54117647, b: 0.14117647, a: 1}
     stickRing: {r: 1, g: 1, b: 1, a: 0.1}
     stickKnob: {r: 1, g: 1, b: 1, a: 0.3}
     topBar: {r: 0.1764706, g: 0.21176471, b: 0.27450982, a: 1}

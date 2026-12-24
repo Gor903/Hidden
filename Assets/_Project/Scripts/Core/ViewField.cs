@@ -1,6 +1,6 @@
 namespace Hidden.Core
 {
-    // What one enemy can see: a focused cone, and around it a wider, shorter and duller one that a camera lacks.
+    // What one enemy can see: a focused cone, and around it a wider and duller one that a camera lacks.
     public readonly struct ViewField
     {
         public readonly ViewCone Focus;

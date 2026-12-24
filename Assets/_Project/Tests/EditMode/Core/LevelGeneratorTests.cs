@@ -74,7 +74,7 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(2, level.Enemies.Count);
             Assert.AreEqual(EnemyKind.Patrol, level.Enemies[0].Kind);
             Assert.AreEqual(Config.officer.focusDegrees / 2f, level.Enemies[0].View.Focus.HalfAngle);
-            Assert.AreEqual(Config.officer.focusRange, level.Enemies[0].View.Focus.Range);
+            Assert.AreEqual(Config.officer.range, level.Enemies[0].View.Focus.Range);
             Assert.AreEqual(EnemyKind.Camera, level.Enemies[1].Kind);
             Assert.AreEqual(Config.camera.coneDegrees / 2f, level.Enemies[1].View.Focus.HalfAngle);
             Assert.AreEqual(Config.camera.range, level.Enemies[1].View.Focus.Range);

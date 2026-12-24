@@ -7,11 +7,10 @@ namespace Hidden.Core
     public class DogConfig
     {
         public float focusDegrees = 60f;
-        public float focusRange = 2.5f;
+        public float range = 2.5f;
         public float peripheralDegrees = 240f;
-        public float peripheralRange = 2f;
         public float peripheralFill = 0.75f;
 
-        public ViewField View() => new ViewField(new ViewCone(focusDegrees / 2f, focusRange), new ViewCone(peripheralDegrees / 2f, peripheralRange), peripheralFill);
+        public ViewField View() => new ViewField(new ViewCone(focusDegrees / 2f, range), new ViewCone(peripheralDegrees / 2f, range), peripheralFill);
     }
 }

@@ -30,11 +30,12 @@ namespace Hidden.Game
             public OfficerState LastState;
         }
 
-        // One enemy's drawn zones; the periphery is null when the enemy has none.
+        // One enemy's drawn zones; the wings are the periphery either side of the focus, null when the enemy has none.
         sealed class SightView
         {
             public ConeView Focus;
-            public ConeView Periphery;
+            public ConeView LeftWing;
+            public ConeView RightWing;
         }
 
         Person player;
@@ -98,27 +99,35 @@ namespace Hidden.Game
             return person;
         }
 
+        // The zones meet edge to edge instead of overlapping, because green over orange blends to mud.
         SightView NewSight(string who, int index, GridMap map, ViewField field)
         {
-            var sight = new SightView { Focus = NewCone(who + "Cone" + index, map, field.Focus, config.view.raysPerCone, SortOrder.Cone) };
-            if (field.HasPeripheral)
-                sight.Periphery = NewCone(who + "Periphery" + index, map, field.Peripheral, config.view.raysPerPeriphery, SortOrder.Periphery);
+            var sight = new SightView { Focus = NewCone(who + "Cone" + index, map, field.Focus, SortOrder.Cone, 0f) };
+            if (!field.HasPeripheral) return sight;
+            float halfWing = (field.Peripheral.HalfAngle - field.Focus.HalfAngle) / 2f;
+            float turn = field.Focus.HalfAngle + halfWing;
+            var wing = new ViewCone(halfWing, field.Peripheral.Range);
+            sight.LeftWing = NewCone(who + "LeftWing" + index, map, wing, SortOrder.Periphery, turn);
+            sight.RightWing = NewCone(who + "RightWing" + index, map, wing, SortOrder.Periphery, -turn);
             return sight;
         }
 
-        ConeView NewCone(string name, GridMap map, ViewCone cone, int rays, int order)
+        ConeView NewCone(string name, GridMap map, ViewCone cone, int order, float turn)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(transform, false);
             var view = go.AddComponent<ConeView>();
-            view.Setup(map, cone, rays, coneMaterial, order);
+            view.Setup(map, cone, config.view.raysPerCone, coneMaterial, order, turn);
             return view;
         }
 
-        void DrawSight(SightView sight, Pose pose, Color state, ViewConfig view)
+        static void DrawSight(SightView sight, Pose pose, bool alarmed, ViewConfig view)
         {
-            sight.Focus.Draw(pose, WithAlpha(state, view.coneAlpha));
-            if (sight.Periphery != null) sight.Periphery.Draw(pose, WithAlpha(state, view.peripheryAlpha));
+            sight.Focus.Draw(pose, WithAlpha(alarmed ? view.alert : view.focusZone, view.coneAlpha));
+            if (sight.LeftWing == null) return;
+            Color wing = WithAlpha(alarmed ? view.alert : view.peripheryZone, view.peripheryAlpha);
+            sight.LeftWing.Draw(pose, wing);
+            sight.RightWing.Draw(pose, wing);
         }
 
         // dt is the frame's clamped time; it keeps running after the outcome so the end poses still move behind the panel.
@@ -134,7 +143,7 @@ namespace Hidden.Game
                 Officer officer = sim.Officers[i];
                 Color state = OfficerColor(officer.State, view);
                 RefreshOfficer(officers[i], officer, sim, state, anim, view, dt);
-                DrawSight(officerSights[i], officer.Pose, state, view);
+                DrawSight(officerSights[i], officer.Pose, officer.State == OfficerState.Alert, view);
             }
 
             for (int i = 0; i < cameraViews.Length; i++)
@@ -142,7 +151,7 @@ namespace Hidden.Game
                 WallCamera camera = sim.Cameras[i];
                 CameraMood mood = MoodOf(camera);
                 cameraViews[i].Refresh(camera.Pose.Position, camera.Pose.Facing, mood, dt);
-                DrawSight(cameraSights[i], camera.Pose, CameraColor(camera, view), view);
+                DrawSight(cameraSights[i], camera.Pose, camera.Alarmed, view);
             }
         }
 
@@ -216,12 +225,6 @@ namespace Hidden.Game
                 case OfficerState.Alert: return view.alert;
                 default: return view.calm;
             }
-        }
-
-        Color CameraColor(WallCamera camera, ViewConfig view)
-        {
-            if (camera.Alarmed) return view.alert;
-            return camera.Suspicion >= config.stealth.suspicion.suspiciousAt ? view.suspicious : view.cameraCone;
         }
 
         static Color WithAlpha(Color c, float alpha) => new Color(c.r, c.g, c.b, alpha);
