@@ -105,6 +105,7 @@ namespace Hidden.Tests.Game
         [Test]
         public void AfterTheOutcome_TheFigureStillMoves()
         {
+            controller.StartAttempt(Seed, 1);
             Cell exit = controller.Level.Map.Exits[0];
             ScriptedWalk.WalkTo(controller, exit, WalkTicks, Tick);
             Assert.AreNotEqual(Outcome.Playing, controller.Sim.Outcome, "the scripted walk should end the attempt");
@@ -407,6 +408,7 @@ namespace Hidden.Tests.Game
         [Test]
         public void AShot_FlashesAndStreaksToThePlayer_ThenFades()
         {
+            controller.StartAttempt(Seed, 1);
             Assert.IsFalse(Drawn("Tracer").enabled);
             LetHimShoot();
 
@@ -427,6 +429,7 @@ namespace Hidden.Tests.Game
         [Test]
         public void AShotPlayer_FallsAndThePanelSaysShot()
         {
+            controller.StartAttempt(Seed, 1);
             LetHimShoot();
             Transform head = actors.transform.Find("Player/Figure/Head");
             Assert.AreEqual(FigureClip.Down, actors.PlayerClip);
@@ -434,6 +437,8 @@ namespace Hidden.Tests.Game
             Ticks(FadeTicks + FadeTicks);
 
             Assert.Less(head.localPosition.y, standing * 0.25f, "the player lies down");
+            Assert.IsFalse(controller.Hud.CaughtPanel.activeSelf, "the pool is seen before the panel");
+            Ticks(Mathf.CeilToInt(new ViewConfig().shotPanelDelaySeconds / Tick));
             Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf);
             Assert.AreEqual(Strings.Get(Strings.Key.Shot), Title());
 
@@ -442,17 +447,220 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(Strings.Get(Strings.Key.Caught), Title());
         }
 
-        string Title() => controller.Hud.CaughtPanel.transform.Find("Title").GetComponent<UnityEngine.UI.Text>().text;
+        int HeartsShowing(Color colour)
+        {
+            int count = 0;
+            for (int i = 0; i < controller.Hud.HeartCount; i++)
+                if (controller.Hud.HeartColour(i) == colour) count++;
+            return count;
+        }
+
+        int RedHearts() => HeartsShowing(new ViewConfig().lifeLeft);
+
+        int GreyHearts() => HeartsShowing(new ViewConfig().lifeLost);
+
+        void WaitOutTheStun() => Ticks(Mathf.CeilToInt(new StealthConfig().lives.shockStunSeconds / Tick) + 5);
 
         [Test]
-        public void AShot_AllocatesNothing()
+        public void ALostLife_ReturnsToTheStart_AndTheHeartsCountDown()
         {
+            Assert.AreEqual(3, controller.Hud.HeartCount);
+            Assert.AreEqual(3, RedHearts());
+            StealthSim first = controller.Sim;
+            Vec2 start = first.PlayerPosition;
+            LetHimShoot();
+
+            Assert.AreEqual(2, controller.Run.Lives);
+            Assert.AreEqual(2, RedHearts());
+            Assert.AreEqual(1, GreyHearts());
+            Assert.IsFalse(controller.Hud.CaughtPanel.activeSelf, "a lost life is not the end of the run");
+
+            WaitOutTheStun();
+
+            Assert.AreNotSame(first, controller.Sim);
+            Assert.AreEqual(Seed, controller.Level.Seed, "the same layout comes back");
+            Assert.AreEqual(Outcome.Playing, controller.Sim.Outcome);
+            Assert.AreEqual(start.X, controller.Sim.PlayerPosition.X, Eps);
+            Assert.AreEqual(start.Y, controller.Sim.PlayerPosition.Y, Eps);
+            Assert.IsFalse(controller.Hud.CaughtPanel.activeSelf);
+            Assert.AreEqual(2, RedHearts());
+            Assert.AreEqual(1, GreyHearts());
+        }
+
+        [Test]
+        public void TheHearts_NeverSwallowATouch()
+        {
+            Assert.AreEqual(3, controller.Hud.HeartCount);
+            foreach (UnityEngine.UI.Graphic heart in controller.Hud.HeartRow.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                Assert.IsFalse(heart.raycastTarget, heart.name + " would swallow a touch meant for the stick");
+        }
+
+        [Test]
+        public void Restart_GivesFullLives()
+        {
+            LetHimShoot();
+            WaitOutTheStun();
+            Assert.AreEqual(2, controller.Run.Lives);
+
+            controller.Restart();
+
+            Assert.AreEqual(3, controller.Run.Lives);
+            Assert.AreEqual(3, RedHearts());
+            Assert.AreEqual(0, GreyHearts());
+        }
+
+        string Title() => controller.Hud.CaughtPanel.transform.Find("Title").GetComponent<UnityEngine.UI.Text>().text;
+
+        [TestCase(1)]
+        [TestCase(3)]
+        public void AShot_AllocatesNothing(int lives)
+        {
+            controller.StartAttempt(Seed, lives);
             LetHimShoot();
             StealthSim sim = controller.Sim;
             Assert.AreEqual(0L, Allocations.During(() =>
             {
                 for (int i = 0; i < Measured; i++) actors.Refresh(sim, Tick);
             }));
+        }
+
+        [Test]
+        public void TheTaser_IsYellow_AndTheGunIsNot()
+        {
+            var view = new ViewConfig();
+            LetHimAim();
+            AssertSameHue(view.taser, Drawn("Officer0/Figure/FarArm/Barrel").color);
+            AssertSameHue(view.taser, Drawn("Officer0/Figure/FarArm/Grip").color);
+            Vector3 taser = actors.transform.Find("Officer0/Figure/FarArm/Barrel").localScale;
+
+            controller.StartAttempt(Seed, 1);
+            LetHimAim();
+            AssertSameHue(view.gun, Drawn("Officer0/Figure/FarArm/Barrel").color);
+            AssertSameHue(view.gun, Drawn("Officer0/Figure/FarArm/Grip").color);
+            Vector3 gun = actors.transform.Find("Officer0/Figure/FarArm/Barrel").localScale;
+            Assert.Less(taser.y, gun.y, "the taser is the shorter weapon");
+            Assert.Greater(taser.x, gun.x, "and the stubbier one");
+        }
+
+        static IEnumerable<SpriteRenderer> Named(Transform parent, string prefix) =>
+            parent.Cast<Transform>().Where(t => t.name.StartsWith(prefix)).Select(t => t.GetComponent<SpriteRenderer>());
+
+        static Bounds Union(IEnumerable<SpriteRenderer> renderers)
+        {
+            Bounds all = default;
+            bool first = true;
+            foreach (SpriteRenderer r in renderers)
+            {
+                if (first) all = r.bounds;
+                else all.Encapsulate(r.bounds);
+                first = false;
+            }
+            return all;
+        }
+
+        [Test]
+        public void AShock_DrawsABoltToThePlayer_ThenArcsUntilHeIsBack()
+        {
+            var view = new ViewConfig();
+            LetHimShoot();
+
+            Assert.AreEqual(Weapon.Taser, controller.Run.Weapon);
+            Assert.AreEqual(FigureClip.Shocked, actors.PlayerClip);
+            Assert.IsFalse(Drawn("Tracer").enabled, "a taser leaves no streak");
+            Assert.IsFalse(Drawn("Flash").enabled, "a taser has no muzzle flash");
+
+            SpriteRenderer[] bolt = Named(actors.transform, "Bolt").Where(r => r.enabled).ToArray();
+            Assert.Greater(bolt.Length, 1, "the bolt is not drawn");
+            Bounds reach = Union(bolt);
+            Vector3 chest = actors.transform.Find("Player").position + Vector3.up * (45f * view.anim.figureHeight / 78f);
+            Assert.LessOrEqual(reach.SqrDistance(chest), 0.1f * 0.1f, "the bolt misses the player");
+            Vector3 hand = actors.transform.Find("Officer0/Figure/FarArm/Barrel").position;
+            Assert.LessOrEqual(reach.SqrDistance(hand), 0.5f * 0.5f, "the bolt does not start at the weapon");
+            AssertSameHue(view.shock, bolt[0].color);
+
+            SpriteRenderer[] arcs = Named(actors.transform, "Arc").Where(r => r.enabled).ToArray();
+            Assert.Greater(arcs.Length, 0, "no arcs on the player");
+            float cell = view.anim.figureHeight / 78f;
+            Vector3 middle = actors.transform.Find("Player").position + Vector3.up * (view.anim.arcMiddleUnits * cell);
+            Bounds around = Union(arcs);
+            Assert.LessOrEqual(around.SqrDistance(middle), 0.05f * 0.05f);
+            Assert.LessOrEqual(around.extents.x, view.anim.arcReachX * cell + 0.1f, "the arcs stray off the body");
+            Assert.LessOrEqual(around.extents.y, view.anim.arcReachY * cell + 0.1f, "the arcs stray off the body");
+            Assert.Greater(around.size.y, view.anim.figureHeight * 0.6f, "the arcs cover the body from head to feet");
+            Assert.Greater(around.size.x, view.anim.arcReachX * cell, "the arcs reach past the torso");
+            Assert.Greater(Named(actors.transform, "GlowArc").Count(r => r.enabled), 0, "no glow under the arcs");
+            Assert.Greater(Named(actors.transform, "GlowBolt").Count(r => r.enabled), 0, "no glow under the bolt");
+
+            Ticks(Mathf.CeilToInt(view.anim.boltSeconds / Tick) + 2);
+            Assert.AreEqual(0, Named(actors.transform, "Bolt").Count(r => r.enabled), "the bolt is brief");
+            Assert.Greater(Named(actors.transform, "Arc").Count(r => r.enabled), 0, "the arcs go on while he is stunned");
+
+            WaitOutTheStun();
+            Assert.AreEqual(0, Named(actors.transform, "Arc").Count(r => r.enabled), "the arcs end when he is back");
+            Assert.AreNotEqual(FigureClip.Shocked, actors.PlayerClip);
+        }
+
+        [Test]
+        public void TheLastShot_StainsTheChestAndPoolsUnderTheBody()
+        {
+            var view = new ViewConfig();
+            AnimConfig anim = view.anim;
+            controller.StartAttempt(Seed, 1);
+            LetHimShoot();
+            Transform player = actors.transform.Find("Player");
+            SpriteRenderer stain = Drawn("Player/Figure/Torso/Stain");
+            SpriteRenderer pool = Drawn("Player/Pool");
+            Assert.IsNull(actors.transform.Find("Officer0/Figure/Torso/Stain"), "only the prisoner bleeds");
+            Assert.IsNull(actors.transform.Find("Officer0/Pool"));
+
+            Assert.IsTrue(stain.enabled);
+            AssertSameHue(view.bloodStain, stain.color);
+            float standingHeight = stain.transform.position.y - player.position.y;
+            Assert.Greater(standingHeight, anim.figureHeight * 0.3f, "the stain is on the chest");
+            Assert.Less(standingHeight, anim.figureHeight);
+            Assert.IsFalse(pool.enabled, "the pool starts once he is down");
+
+            Ticks(Mathf.CeilToInt((anim.downSeconds + anim.poolSeconds * 0.5f) / Tick));
+            Assert.IsTrue(pool.enabled);
+            float growing = pool.transform.localScale.x;
+            Assert.Greater(growing, 0f);
+            Assert.Less(growing, anim.poolWidth - Eps, "the pool is still growing");
+
+            Ticks(Mathf.CeilToInt(anim.poolSeconds / Tick) + 30);
+            AssertSameHue(view.bloodPool, pool.color);
+            Assert.AreEqual(anim.poolWidth, pool.transform.localScale.x, Eps);
+            Assert.AreEqual(anim.poolWidth * anim.ringSquash, pool.transform.localScale.y, Eps);
+            Assert.AreEqual(stain.transform.position.x, pool.transform.position.x, Eps, "the pool spreads from the wound");
+            Assert.AreEqual(player.position.y, pool.transform.position.y, Eps, "and lies on the floor");
+            Assert.Less(stain.transform.position.y - player.position.y, standingHeight * 0.5f, "the stain fell with the body");
+            Assert.AreEqual(anim.stainUnits, stain.transform.localScale.x, Eps);
+            Assert.Less(pool.sortingOrder, OrderOf(player), "the body lies on the pool");
+            Assert.Greater(pool.sortingOrder, Drawn("Player/Blob").sortingOrder);
+
+            Ticks(60);
+            Assert.AreEqual(anim.poolWidth, pool.transform.localScale.x, Eps, "the pool stops growing");
+        }
+
+        [Test]
+        public void AShock_DrawsNoBlood()
+        {
+            LetHimShoot();
+            Ticks(FadeTicks);
+
+            Assert.IsFalse(Drawn("Player/Figure/Torso/Stain").enabled);
+            Assert.IsFalse(Drawn("Player/Pool").enabled);
+        }
+
+        [Test]
+        public void AShockedPlayer_StaysOnHisFeet_AndFacesTheViewer()
+        {
+            LetHimShoot();
+            Transform head = actors.transform.Find("Player/Figure/Head");
+            float standing = head.localPosition.y;
+            Ticks(FadeTicks);
+
+            Assert.AreEqual(FigureClip.Shocked, actors.PlayerClip);
+            Assert.Greater(head.localPosition.y, standing * 0.8f, "a shock does not knock him down");
         }
 
         void SetCameraMeter(int index, float value)

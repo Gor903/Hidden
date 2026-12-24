@@ -34,6 +34,15 @@ namespace Hidden.Editor
         const int MaxAimTicks = 1000;
         const int TracerTicks = 2;
         const int FallTicks = 23;
+        const int ShockTicks = 2;
+        const int StunTicks = 36;
+        const int MaxStunTicks = 400;
+        const int BleedTicks = 51;
+        const int MaxPanelTicks = 600;
+        const int SequenceEvery = 3;
+        const int SequenceTailTicks = 24;
+        const int MaxSequenceTicks = 1200;
+        const string SequenceFolder = "sequence";
         const int UiSortingOrder = 10000;
         const int GenerationSamples = 200;
         const float ThumbRowFraction = 0.25f;
@@ -118,7 +127,7 @@ namespace Hidden.Editor
             Hide(controller);
             Save(directory, "07-hidden", Width, Height, canvas, camera);
 
-            controller.StartAttempt(Seed);
+            controller.StartAttempt(Seed, 1);
             Shoot(controller);
             Save(directory, "08-aiming", Width, Height, canvas, camera);
             while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
@@ -127,7 +136,78 @@ namespace Hidden.Editor
             for (int i = 0; i < FallTicks; i++) controller.Advance(Vec2.Zero, Tick);
             Save(directory, "13-down", Width, Height, canvas, camera);
 
+            CaptureLives(directory, controller, canvas, camera);
             CaptureSheets(directory, controller, canvas, camera);
+        }
+
+        // Two lives lost to the taser's shock and the last one to the gun, frame by frame and as a sequence for the preview GIF.
+        static void CaptureLives(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            controller.StartAttempt(Seed);
+            Shoot(controller);
+            Save(directory, "14-taser-aiming", Width, Height, canvas, camera);
+            StealthSim shocked = controller.Sim;
+            while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, ShockTicks);
+            Save(directory, "15-shock", Width, Height, canvas, camera);
+            Ticks(controller, StunTicks);
+            Save(directory, "16-stun", Width, Height, canvas, camera);
+            for (int i = 0; i < MaxStunTicks && controller.Sim == shocked; i++) controller.Advance(Vec2.Zero, Tick);
+            if (controller.Sim == shocked) throw new InvalidOperationException("The stun never ended.");
+            controller.Advance(Vec2.Zero, Tick);
+            Save(directory, "17-life-lost", Width, Height, canvas, camera);
+
+            controller.StartAttempt(Seed, 1);
+            Shoot(controller);
+            while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, BleedTicks);
+            Save(directory, "18-bleeding", Width, Height, canvas, camera);
+            for (int i = 0; i < MaxPanelTicks && !controller.Hud.CaughtPanel.activeSelf; i++) controller.Advance(Vec2.Zero, Tick);
+            if (!controller.Hud.CaughtPanel.activeSelf) throw new InvalidOperationException("The shot panel never showed.");
+            Save(directory, "19-shot-panel", Width, Height, canvas, camera);
+
+            string sequence = Path.Combine(directory, SequenceFolder);
+            if (Directory.Exists(sequence))
+                foreach (string old in Directory.GetFiles(sequence, "*.png")) File.Delete(old);
+            Directory.CreateDirectory(sequence);
+
+            controller.StartAttempt(Seed);
+            AimQuietly(controller);
+            StealthSim lifeOne = controller.Sim;
+            CaptureSequence(sequence, "01-shock", controller, canvas, camera, () => controller.Sim != lifeOne);
+
+            controller.StartAttempt(Seed, 1);
+            AimQuietly(controller);
+            CaptureSequence(sequence, "02-last-shot", controller, canvas, camera, () => controller.Hud.CaughtPanel.activeSelf);
+        }
+
+        // Saves every few ticks until the end condition holds, and for a short while after it.
+        static void CaptureSequence(string directory, string prefix, GameController controller, Canvas canvas, Camera camera, Func<bool> ended)
+        {
+            int endedAt = -1;
+            int saved = 0;
+            for (int tick = 0; tick < MaxSequenceTicks; tick++)
+            {
+                if (tick % SequenceEvery == 0) Save(directory, prefix + "-" + (saved++).ToString("D3"), Width, Height, canvas, camera);
+                if (endedAt < 0 && ended()) endedAt = tick;
+                if (endedAt >= 0 && tick - endedAt >= SequenceTailTicks) return;
+                controller.Advance(Vec2.Zero, Tick);
+            }
+            throw new InvalidOperationException("The sequence " + prefix + " never ended.");
+        }
+
+        static void Ticks(GameController controller, int count)
+        {
+            for (int i = 0; i < count; i++) controller.Advance(Vec2.Zero, Tick);
+        }
+
+        // Like Shoot, but stops the moment the gun is up, so the sequence catches the whole aim.
+        static void AimQuietly(GameController controller)
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(controller.Sim.PlayerPosition);
+            for (int i = 0; i < MaxAimTicks && !officer.Aiming; i++) controller.Advance(Vec2.Zero, Tick);
+            if (!officer.Aiming) throw new InvalidOperationException("The officer never aimed.");
         }
 
         // Sends the officer to a player who stands still, and stops once the gun is up.

@@ -37,6 +37,31 @@ namespace Hidden.Game
         public float tracerSeconds = 0.15f;
         public float tracerWidth = 0.06f;
 
+        public float shakeHertz = 9f;
+        public float shakeDegrees = 10f;
+        public float shakeUnits = 1.2f;
+
+        public float boltSeconds = 0.35f;
+        public float boltStepSeconds = 0.05f;
+        public int boltSegments = 9;
+        public float boltJag = 0.2f;
+        public float boltWidth = 0.045f;
+
+        public int arcCount = 6;
+        public int arcSegments = 4;
+        public float arcStepSeconds = 0.08f;
+        public float arcWidth = 0.022f;
+        public float arcStepUnits = 14f;
+        public float arcMiddleUnits = 39f;
+        public float arcReachX = 20f;
+        public float arcReachY = 34f;
+        public float glowWidthScale = 2.4f;
+
+        public float stainSeconds = 0.3f;
+        public float stainUnits = 5f;
+        public float poolSeconds = 0.8f;
+        public float poolWidth = 1f;
+
         public float hideFadeSeconds = 0.25f;
         public float hiddenBrightness = 0.45f;
         public float hideOutlineAlpha = 0.9f;

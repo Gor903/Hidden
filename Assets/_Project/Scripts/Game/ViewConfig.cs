@@ -13,6 +13,7 @@ namespace Hidden.Game
         public float peripheryAlpha = 0.22f;
         public float ringAlpha = 0.4f;
         public float panelDelaySeconds = 0.5f;
+        public float shotPanelDelaySeconds = 1.4f;
 
         public AnimConfig anim = new AnimConfig();
 
@@ -22,6 +23,8 @@ namespace Hidden.Game
 
         public float stickKnobFraction = 0.45f;
         public float labelFontFraction = 0.4f;
+        public float heartSizeFraction = 0.46f;
+        public float heartSpacingFraction = 0.65f;
 
         public Color background = new Color32(0x1B, 0x22, 0x30, 255);
         public Color floor = new Color32(0x22, 0x2B, 0x3B, 255);
@@ -37,6 +40,11 @@ namespace Hidden.Game
         public Color hideOutline = new Color32(0xF5, 0xC4, 0xB3, 255);
         public Color dust = new Color32(0x87, 0x87, 0x87, 255);
         public Color gun = new Color32(0xD9, 0xDE, 0xE8, 255);
+        public Color taser = new Color32(0xFF, 0xD2, 0x1F, 255);
+        public Color shock = new Color32(0xD8, 0xF5, 0xFF, 255);
+        public Color bloodStain = new Color32(0x7A, 0x14, 0x18, 255);
+        public Color bloodPool = new Color32(0xA3, 0x26, 0x2A, 255);
+        public Color shockGlow = new Color(0.31f, 0.67f, 1f, 0.35f);
         public Color gunFlash = new Color32(0xFF, 0xE9, 0xA8, 255);
 
         // The officer's ring and torch by state; an alert also takes over the zones.
@@ -45,6 +53,9 @@ namespace Hidden.Game
         public Color alert = new Color32(0xE2, 0x4B, 0x4A, 255);
         public Color focusZone = new Color32(0x4C, 0xC9, 0x6B, 255);
         public Color peripheryZone = new Color32(0xF0, 0x8A, 0x24, 255);
+
+        public Color lifeLeft = new Color32(0xE2, 0x4B, 0x4A, 255);
+        public Color lifeLost = new Color32(0x46, 0x50, 0x63, 255);
 
         public Color stickRing = new Color(1f, 1f, 1f, 0.1f);
         public Color stickKnob = new Color(1f, 1f, 1f, 0.3f);

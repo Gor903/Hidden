@@ -38,7 +38,8 @@ namespace Hidden.Game
         float fittedAspect;
 
         public GeneratedLevel Level { get; private set; }
-        public StealthSim Sim { get; private set; }
+        public Run Run { get; private set; }
+        public StealthSim Sim => Run?.Sim;
         public StickInput Stick => stickInput;
         public Hud Hud => hud;
         public float GenerationMilliseconds { get; private set; }
@@ -65,7 +66,7 @@ namespace Hidden.Game
             def = JsonUtility.FromJson<LevelDef>(levelJson.text);
             generator = new LevelGenerator(def, config.stealth);
             seedSource = new Rng((ulong)DateTime.UtcNow.Ticks);
-            hud.Bind(FirstLevelNumber);
+            hud.Bind(FirstLevelNumber, config.stealth.lives.count, config.view);
             hud.RestartRequested += Restart;
         }
 
@@ -94,7 +95,10 @@ namespace Hidden.Game
             return seed;
         }
 
-        public void StartAttempt(ulong seed)
+        public void StartAttempt(ulong seed) => StartAttempt(seed, config.stealth.lives.count);
+
+        // The lives argument is the seam for tests and captures; the game always starts with the configured count.
+        public void StartAttempt(ulong seed, int lives)
         {
             Boot();
             long started = Stopwatch.GetTimestamp();
@@ -110,10 +114,11 @@ namespace Hidden.Game
 
             lastSeed = seed;
             Level = level;
-            Sim = new StealthSim(level, config.stealth);
+            Run = new Run(level, config.stealth, lives);
             levelView.Build(level.Map);
-            actors.Bind(Sim, level);
+            actors.Bind(Sim, level, Run.Weapon);
             stickInput.Cancel();
+            hud.ShowLives(Run.Lives);
             hud.Hide();
             panelTimer = 0f;
             panelShown = false;
@@ -133,15 +138,27 @@ namespace Hidden.Game
         public void Advance(Vec2 stick, float dt)
         {
             dt = Math.Min(dt, config.stealth.move.maxTick);
-            if (Sim.Outcome == Outcome.Playing)
+            bool wasOver = Run.Over;
+            StealthSim before = Sim;
+            bool wasPlaying = before.Outcome == Outcome.Playing;
+            Run.Tick(stick, dt);
+            if (Sim != before)
             {
-                Sim.Tick(stick, dt);
-                if (Sim.Outcome != Outcome.Playing) stickInput.Cancel();
+                actors.Bind(Sim, Level, Run.Weapon);
+                stickInput.Cancel();
+                hud.ShowLives(Run.Lives);
             }
-            else
+            else if (wasPlaying && Sim.Outcome != Outcome.Playing)
+            {
+                stickInput.Cancel();
+                hud.ShowLives(Run.Lives);
+            }
+
+            if (wasOver)
             {
                 panelTimer += dt;
-                if (!panelShown && panelTimer >= config.view.panelDelaySeconds)
+                float delay = Sim.Outcome == Outcome.Shot ? config.view.shotPanelDelaySeconds : config.view.panelDelaySeconds;
+                if (!panelShown && panelTimer >= delay)
                 {
                     panelShown = true;
                     hud.Show(Sim.Outcome);

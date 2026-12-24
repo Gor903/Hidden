@@ -22,6 +22,7 @@ namespace Hidden.Editor
         const float CameraRise = 0.55f;
         const float CameraBlinkStart = 0.3f;
         const float HalfCycle = 0.5f;
+        const float ShakeQuarters = 4f;
         const int OrderBackground = -100;
         const int OrderLines = -99;
 
@@ -29,7 +30,7 @@ namespace Hidden.Editor
         static readonly float[] ViewDegrees = { 180f, 0f, -90f, 90f };
 
         static readonly FigureClip[] PrisonerRows =
-            { FigureClip.Walk, FigureClip.Run, FigureClip.Sneak, FigureClip.Idle, FigureClip.Hide, FigureClip.Caught, FigureClip.Down, FigureClip.Escaped };
+            { FigureClip.Walk, FigureClip.Run, FigureClip.Sneak, FigureClip.Idle, FigureClip.Hide, FigureClip.Caught, FigureClip.Down, FigureClip.Escaped, FigureClip.Shocked };
 
         static readonly FigureClip[] OfficerRows =
             { FigureClip.Walk, FigureClip.Run, FigureClip.Idle, FigureClip.Turn, FigureClip.Look, FigureClip.Startle, FigureClip.Aim, FigureClip.Catch };
@@ -138,6 +139,9 @@ namespace Hidden.Editor
                     return new[] { SettleSeconds, look + anim.lookHoldSeconds * HalfCycle, look + anim.lookHoldSeconds * 1.5f, anim.lookSeconds * 0.75f };
                 case FigureClip.Escaped:
                     return new[] { SettleSeconds, anim.cheerSeconds * HalfCycle, anim.cheerSeconds * 0.8f, anim.cheerSeconds };
+                case FigureClip.Shocked:
+                    float quarter = 1f / (ShakeQuarters * anim.shakeHertz);
+                    return new[] { SettleSeconds, SettleSeconds + quarter, SettleSeconds + 2f * quarter, SettleSeconds + 3f * quarter };
                 case FigureClip.Down:
                     return new[] { anim.downSeconds * 0.4f, anim.downSeconds * 0.7f, anim.downSeconds, SettleSeconds + anim.downSeconds };
                 case FigureClip.Startle:

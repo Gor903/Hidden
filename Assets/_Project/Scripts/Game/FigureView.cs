@@ -20,14 +20,18 @@ namespace Hidden.Game
         const int OutlineOrder = -1;
         // Parts sit two orders apart, which leaves room for the gun right above the hand that holds it.
         const int OrdersPerPart = 2;
-        const float ChestUnits = 45f;
-        const float LensSpriteWidth = 4f;
-        const float LensSpriteHeight = 2f;
+        internal const float ChestUnits = 45f;
+        internal const float LensSpriteWidth = 4f;
+        internal const float LensSpriteHeight = 2f;
         const float HandUnits = 22f;
         const float BarrelLength = 14f;
         const float BarrelWidth = 4f;
         const float GripLength = 8f;
         const float GripWidth = 4f;
+        const float StainX = 2f;
+        const float StainY = 13f;
+        const float TaserLength = 9f;
+        const float TaserWidth = 6f;
         const float BrightnessEpsilon = 1e-3f;
 
         readonly Transform root;
@@ -39,6 +43,10 @@ namespace Hidden.Game
         readonly SpriteRenderer badge;
         readonly SpriteRenderer barrel;
         readonly SpriteRenderer grip;
+        readonly SpriteRenderer stain;
+        readonly SpriteRenderer pool;
+        readonly Transform stainTransform;
+        readonly Transform poolTransform;
         readonly Transform barrelTransform;
         readonly SpriteRenderer[] dust = new SpriteRenderer[2];
         readonly Transform outlineTransform;
@@ -93,7 +101,18 @@ namespace Hidden.Game
             for (int i = 0; i < parts.Length; i++)
                 parts[i] = ViewUtil.Quad(figure.transform, ((FigurePart)i).ToString(), null, material, Color.white, Vector2.zero, Vector2.one, 0);
             parts[(int)FigurePart.Lens].enabled = torch;
-            if (!torch) return;
+            if (!torch)
+            {
+                // The wound is on the torso so it falls with the body; the pool lies on the floor under the root.
+                stain = ViewUtil.Quad(parts[(int)FigurePart.Torso].transform, "Stain", disc, material, view.bloodStain,
+                    new Vector2(StainX, StainY), Vector2.zero, 0);
+                pool = ViewUtil.Quad(root, "Pool", disc, material, view.bloodPool, Vector2.zero, Vector2.zero, SortOrder.Pool);
+                stainTransform = stain.transform;
+                poolTransform = pool.transform;
+                stain.enabled = false;
+                pool.enabled = false;
+                return;
+            }
 
             // The gun is two plain white slips of the atlas on the free arm, so it swings, mirrors and foreshortens with it.
             Transform hand = parts[(int)FigurePart.FarArm].transform;
@@ -112,6 +131,37 @@ namespace Hidden.Game
 
         // World points for a shot's two ends; the muzzle is only there on a figure that carries a gun.
         public Vector2 Muzzle => barrelTransform.TransformPoint(new Vector3(0f, -LensSpriteHeight, 0f));
+
+        // The weapon is fixed for a life, so it is set once when the figures are built.
+        public void Carry(Weapon weapon)
+        {
+            if (!torch) return;
+            bool taser = weapon == Weapon.Taser;
+            Color colour = taser ? view.taser : view.gun;
+            barrel.color = colour;
+            grip.color = colour;
+            float length = taser ? TaserLength : BarrelLength;
+            float width = taser ? TaserWidth : BarrelWidth;
+            barrelTransform.localScale = new Vector3(width / LensSpriteWidth, length / LensSpriteHeight, 1f);
+        }
+
+        // Seconds since a bullet hit, or negative for none: the stain grows first and the pool starts once he is down.
+        public void Bleed(float seconds)
+        {
+            if (torch) return;
+            bool bleeding = seconds >= 0f;
+            stain.enabled = bleeding;
+            pool.enabled = bleeding && seconds > anim.downSeconds;
+            if (!bleeding) return;
+
+            float stainSize = anim.stainUnits * Mathf.Clamp01(seconds / anim.stainSeconds);
+            stainTransform.localScale = new Vector3(stainSize, stainSize, 1f);
+
+            float u = Mathf.Clamp01((seconds - anim.downSeconds) / anim.poolSeconds);
+            float width = anim.poolWidth * u * u * (3f - 2f * u);
+            poolTransform.localScale = new Vector3(width, width * anim.ringSquash, 1f);
+            poolTransform.position = new Vector3(stainTransform.position.x, root.position.y, 0f);
+        }
 
         public Vector2 Chest => root.position + new Vector3(0f, ChestUnits * unit, 0f);
 
@@ -165,6 +215,7 @@ namespace Hidden.Game
 
             FigurePart[] order = FigureRig.DrawOrder(facing);
             for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * OrdersPerPart;
+            if (!torch) stain.sortingOrder = parts[(int)FigurePart.Torso].sortingOrder + 1;
             if (torch)
             {
                 int gunOrder = parts[(int)FigurePart.FarArm].sortingOrder + 1;

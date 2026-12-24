@@ -44,6 +44,7 @@ namespace Hidden.Editor
             TextAsset level = LevelBuilder.Write();
             Sprite square = LoadSprite(PlaceholderArt.SquarePath);
             Sprite disc = LoadSprite(PlaceholderArt.DiscPath);
+            Sprite heart = LoadSprite(PlaceholderArt.HeartPath);
             var figureArt = AssetDatabase.LoadAssetAtPath<FigureArtSet>(FigureArtBuilder.SetPath);
             if (figureArt == null) throw new InvalidOperationException("Figure art missing at " + FigureArtBuilder.SetPath + "; run FigureArtBuilder first.");
             Material spriteMaterial = LoadOrCreateMaterial(SpriteMaterialPath, SpriteShader);
@@ -80,7 +81,7 @@ namespace Hidden.Editor
 
             Hud hud;
             StickView stickView;
-            BuildUi(config, square, disc, out hud, out stickView);
+            BuildUi(config, square, disc, heart, out hud, out stickView);
             BuildEventSystem();
 
             Set(controller, "config", config);
@@ -97,7 +98,7 @@ namespace Hidden.Editor
                 throw new InvalidOperationException("Could not save " + ScenePath);
         }
 
-        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, out Hud hud, out StickView stickView)
+        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, out Hud hud, out StickView stickView)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -128,11 +129,22 @@ namespace Hidden.Editor
             Anchor(label.rectTransform, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
             label.rectTransform.offsetMin = new Vector2(LabelInset, label.rectTransform.offsetMin.y);
 
+            var heartRow = new GameObject("Hearts", typeof(RectTransform));
+            heartRow.transform.SetParent(safe.transform, false);
+            var heartRect = (RectTransform)heartRow.transform;
+            Anchor(heartRect, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
+            heartRect.offsetMax = new Vector2(-LabelInset, heartRect.offsetMax.y);
+            float barHeight = ReferenceResolution.y * view.topBarFraction;
+
             Panel(safe, "CaughtPanel", config, square, font, out GameObject caught, out Text caughtTitle, out Button caughtButton, out Text caughtLabel);
             Panel(safe, "EscapedPanel", config, square, font, out GameObject escaped, out Text escapedTitle, out Button escapedButton, out Text escapedLabel);
 
             hud = canvasObject.AddComponent<Hud>();
             Set(hud, "levelLabel", label);
+            Set(hud, "heartRow", heartRect);
+            Set(hud, "heartSprite", heart);
+            SetFloat(hud, "heartSize", barHeight * view.heartSizeFraction);
+            SetFloat(hud, "heartSpacing", barHeight * view.heartSpacingFraction);
             Set(hud, "caughtPanel", caught);
             Set(hud, "caughtTitle", caughtTitle);
             Set(hud, "caughtButton", caughtButton);
@@ -259,6 +271,15 @@ namespace Hidden.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             AssetDatabase.CreateAsset(material, path);
             return material;
+        }
+
+        static void SetFloat(UnityEngine.Object target, string property, float value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty found = serialized.FindProperty(property);
+            if (found == null) throw new InvalidOperationException(target.GetType().Name + " has no field '" + property + "'.");
+            found.floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Set(UnityEngine.Object target, string property, UnityEngine.Object value)

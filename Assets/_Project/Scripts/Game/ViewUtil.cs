@@ -47,6 +47,7 @@ namespace Hidden.Game
         public const int WallFront = 5;
         public const int Ring = 6;
         public const int Blob = 7;
+        public const int Pool = 8;
         public const int Dust = 8;
         public const int Camera = 9;
         public const int CameraLed = 10;
