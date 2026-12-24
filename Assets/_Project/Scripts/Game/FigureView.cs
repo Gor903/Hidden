@@ -18,6 +18,16 @@ namespace Hidden.Game
         const float DustHeightUnits = 3f;
         const float OutlineShiftUnits = 8f;
         const int OutlineOrder = -1;
+        // Parts sit two orders apart, which leaves room for the gun right above the hand that holds it.
+        const int OrdersPerPart = 2;
+        const float ChestUnits = 45f;
+        const float LensSpriteWidth = 4f;
+        const float LensSpriteHeight = 2f;
+        const float HandUnits = 22f;
+        const float BarrelLength = 14f;
+        const float BarrelWidth = 4f;
+        const float GripLength = 8f;
+        const float GripWidth = 4f;
         const float BrightnessEpsilon = 1e-3f;
 
         readonly Transform root;
@@ -27,6 +37,9 @@ namespace Hidden.Game
         readonly SpriteRenderer blob;
         readonly SpriteRenderer ring;
         readonly SpriteRenderer badge;
+        readonly SpriteRenderer barrel;
+        readonly SpriteRenderer grip;
+        readonly Transform barrelTransform;
         readonly SpriteRenderer[] dust = new SpriteRenderer[2];
         readonly Transform outlineTransform;
         readonly Transform badgeTransform;
@@ -80,11 +93,27 @@ namespace Hidden.Game
             for (int i = 0; i < parts.Length; i++)
                 parts[i] = ViewUtil.Quad(figure.transform, ((FigurePart)i).ToString(), null, material, Color.white, Vector2.zero, Vector2.one, 0);
             parts[(int)FigurePart.Lens].enabled = torch;
+            if (!torch) return;
+
+            // The gun is two plain white slips of the atlas on the free arm, so it swings, mirrors and foreshortens with it.
+            Transform hand = parts[(int)FigurePart.FarArm].transform;
+            barrel = ViewUtil.Quad(hand, "Barrel", set.lens, material, view.gun, new Vector2(0f, -HandUnits),
+                new Vector2(BarrelWidth / LensSpriteWidth, BarrelLength / LensSpriteHeight), 0);
+            grip = ViewUtil.Quad(hand, "Grip", set.lens, material, view.gun, new Vector2(GripLength / 2f, -HandUnits),
+                new Vector2(GripLength / LensSpriteWidth, GripWidth / LensSpriteHeight), 0);
+            barrelTransform = barrel.transform;
+            barrel.enabled = false;
+            grip.enabled = false;
         }
 
         public static FigureView Create(Transform parent, string name, FigureArtSet set, CharacterArt art, bool torch, Sprite disc,
             Material material, ViewConfig view, float ringDiameter) =>
             new FigureView(parent, name, set, art, torch, disc, material, view, ringDiameter);
+
+        // World points for a shot's two ends; the muzzle is only there on a figure that carries a gun.
+        public Vector2 Muzzle => barrelTransform.TransformPoint(new Vector3(0f, -LensSpriteHeight, 0f));
+
+        public Vector2 Chest => root.position + new Vector3(0f, ChestUnits * unit, 0f);
 
         public void Place(Vec2 position, float mapHeight)
         {
@@ -111,6 +140,7 @@ namespace Hidden.Game
 
             Tint(animator.HideAmount, lensColor);
             ring.color = ringColor;
+            ShowGun(animator.Clip == FigureClip.Aim);
             ShowDust(animator, facingDegrees);
             ShowBadge(badgeState);
         }
@@ -134,7 +164,13 @@ namespace Hidden.Game
             parts[(int)FigurePart.Lens].sprite = set.lens;
 
             FigurePart[] order = FigureRig.DrawOrder(facing);
-            for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank;
+            for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * OrdersPerPart;
+            if (torch)
+            {
+                int gunOrder = parts[(int)FigurePart.FarArm].sortingOrder + 1;
+                barrel.sortingOrder = gunOrder;
+                grip.sortingOrder = gunOrder;
+            }
 
             float shift = facing == Facing4.Left ? -OutlineShiftUnits : facing == Facing4.Right ? OutlineShiftUnits : 0f;
             outlineTransform.localPosition = new Vector3(shift, 0f, 0f);
@@ -155,6 +191,13 @@ namespace Hidden.Game
             Color o = view.hideOutline;
             outline.color = new Color(o.r, o.g, o.b, anim.hideOutlineAlpha * hide);
             outline.enabled = hide > 0f;
+        }
+
+        void ShowGun(bool drawn)
+        {
+            if (!torch) return;
+            barrel.enabled = drawn;
+            grip.enabled = drawn;
         }
 
         void ShowDust(FigureAnimator animator, float facingDegrees)

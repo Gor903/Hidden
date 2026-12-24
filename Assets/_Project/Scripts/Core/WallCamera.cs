@@ -5,7 +5,7 @@ namespace Hidden.Core
     {
         readonly GridMap map;
         readonly ICalmMotion motion;
-        readonly ViewCone cone;
+        readonly ViewField view;
         readonly SuspicionConfig thresholds;
         readonly SuspicionMeter meter;
 
@@ -15,11 +15,11 @@ namespace Hidden.Core
         public float Suspicion => meter.Value;
         public bool Alarmed => meter.Value >= thresholds.alertAt;
 
-        public WallCamera(GridMap map, ICalmMotion motion, ViewCone cone, StealthConfig config)
+        public WallCamera(GridMap map, ICalmMotion motion, ViewField view, StealthConfig config)
         {
             this.map = map;
             this.motion = motion;
-            this.cone = cone;
+            this.view = view;
             thresholds = config.suspicion;
             meter = new SuspicionMeter(config.suspicion);
             Pose = motion.PoseAt(0f);
@@ -29,7 +29,7 @@ namespace Hidden.Core
         {
             time += dt;
             Pose = motion.PoseAt(time);
-            meter.Tick(Vision.Sees(map, Pose, cone, player, rangeMultiplier), dt);
+            meter.Tick(Vision.Exposure(map, Pose, view, player, rangeMultiplier), dt);
         }
     }
 }

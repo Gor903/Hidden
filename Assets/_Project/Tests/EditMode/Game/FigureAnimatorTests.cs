@@ -26,6 +26,7 @@ namespace Hidden.Tests.Game
         [TestCase(FigureClip.Run)]
         [TestCase(FigureClip.Catch)]
         [TestCase(FigureClip.Escaped)]
+        [TestCase(FigureClip.Aim)]
         public void ClipChange_PoseIsContinuous(FigureClip next)
         {
             FigureAnimator a = Settled(FigureClip.Idle);
@@ -150,6 +151,15 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(Config.torchArmDegrees, Settled(FigureClip.Look, true, 90f).Pose.NearArm, Eps);
             Assert.AreEqual(3f, Settled(FigureClip.Idle, false, 20f).Pose.NearArm, Eps, "no torch, no raised arm");
             Assert.AreEqual(85f, Settled(FigureClip.Catch, true, 20f).Pose.NearArm, Eps, "a grab lets go of the torch");
+        }
+
+        [TestCase(20f, 20f)]
+        [TestCase(160f, 20f)]
+        [TestCase(-20f, -20f)]
+        [TestCase(90f, 0f)]
+        public void GunArm_PointsAlongTheExactFacing(float facing, float raise)
+        {
+            Assert.AreEqual(90f + raise, Settled(FigureClip.Aim, true, facing).Pose.FarArm, Eps);
         }
 
         [Test]

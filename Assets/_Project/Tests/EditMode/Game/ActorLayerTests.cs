@@ -28,6 +28,7 @@ namespace Hidden.Tests.Game
         const int LoseSightTicks = 400;
         const int ChaseTicks = 2000;
         const float AmberRatio = 0.5f;
+        const float DegreeEps = 0.1f;
 
         GameController controller;
         ActorLayer actors;
@@ -123,27 +124,147 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void LensColour_MatchesTheCone()
+        public void LensColour_FollowsTheOfficersState()
         {
-            Transform officer = actors.transform.Find("Officer0");
-            AssertLensMatchesCone(officer, actors.transform.Find("OfficerCone0"));
+            var view = new ViewConfig();
+            var lens = actors.transform.Find("Officer0/Figure/Lens").GetComponent<SpriteRenderer>();
+            AssertSameHue(view.calm, lens.color);
 
-            controller.Sim.Officers[0].RaiseAlert(controller.Sim.PlayerPosition);
-            controller.Advance(Vec2.Zero, Tick);
+            AlertTheOfficer();
 
-            AssertLensMatchesCone(officer, actors.transform.Find("OfficerCone0"));
-            Assert.AreEqual(new ViewConfig().alert.r, officer.Find("Figure/Lens").GetComponent<SpriteRenderer>().color.r, Eps);
+            AssertSameHue(view.alert, lens.color);
         }
 
-        static void AssertLensMatchesCone(Transform officer, Transform cone)
+        [Test]
+        public void Zones_AreGreenInFocusAndOrangeAtTheSides()
+        {
+            var view = new ViewConfig();
+
+            AssertSameHue(view.focusZone, TintOf("OfficerCone0"));
+            AssertSameHue(view.focusZone, TintOf("CameraCone0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerLeftWing0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerRightWing0"));
+            Assert.Greater(view.focusZone.g, view.focusZone.r, "the focus reads as green");
+            Assert.Greater(view.peripheryZone.r, view.peripheryZone.g, "the periphery reads as orange");
+        }
+
+        [Test]
+        public void Zones_KeepTheirColoursWhileSuspicious_AndTurnRedOnAlert()
+        {
+            var view = new ViewConfig();
+            SetCameraMeter(0, new StealthConfig().suspicion.suspiciousAt);
+            controller.Advance(Vec2.Zero, 0f);
+            AssertSameHue(view.focusZone, TintOf("CameraCone0"));
+
+            AlertTheOfficer();
+
+            foreach (string zone in new[] { "OfficerCone0", "OfficerLeftWing0", "OfficerRightWing0" })
+                AssertSameHue(view.alert, TintOf(zone));
+        }
+
+        [Test]
+        public void OfficerZones_KeepTheirColoursWhileSuspicious()
+        {
+            var view = new ViewConfig();
+            MakeTheOfficerSuspicious();
+            controller.Advance(Vec2.Zero, 0f);
+
+            Assert.AreEqual(OfficerState.Suspicious, controller.Sim.Officers[0].State);
+            AssertSameHue(view.focusZone, TintOf("OfficerCone0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerLeftWing0"));
+            AssertSameHue(view.peripheryZone, TintOf("OfficerRightWing0"));
+        }
+
+        [Test]
+        public void ACameraCone_TurnsRedOnceAlarmed()
+        {
+            SetCameraMeter(0, new StealthConfig().suspicion.alertAt);
+            controller.Advance(Vec2.Zero, 0f);
+
+            AssertSameHue(new ViewConfig().alert, TintOf("CameraCone0"));
+        }
+
+        // A stand-in just outside the focus lets only the periphery see, which is how the officer gets his "?".
+        void MakeTheOfficerSuspicious()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            ViewField field = new StealthConfig().officer.View();
+            float beside = (field.Focus.HalfAngle + field.Peripheral.HalfAngle) / 2f;
+            for (int i = 0; i < ChaseTicks && officer.State != OfficerState.Suspicious; i++)
+            {
+                var pose = officer.Pose;
+                Vec2 standIn = controller.Sim.PlayerPosition;
+                foreach (float side in new[] { 1f, -1f })
+                {
+                    Vec2 point = pose.Position + Vec2.FromDegrees(pose.Facing + side * beside) * 1.5f;
+                    if (Vision.Exposure(controller.Level.Map, pose, field, point, 1f) > 0f) standIn = point;
+                }
+                officer.Tick(standIn, 1f, Tick);
+            }
+            Assert.AreEqual(OfficerState.Suspicious, officer.State, "the officer should be made to wonder");
+        }
+
+        // Each shape is a fan of ray ends, so its first and last ray are its two edges.
+        [Test]
+        public void Wings_FillThePeripheryEitherSideOfTheFocus()
+        {
+            ViewField field = new StealthConfig().officer.View();
+            float facing = controller.Sim.Officers[0].Pose.Facing;
+
+            AssertSpans("OfficerCone0", facing - field.Focus.HalfAngle, facing + field.Focus.HalfAngle);
+            AssertSpans("OfficerLeftWing0", facing + field.Focus.HalfAngle, facing + field.Peripheral.HalfAngle);
+            AssertSpans("OfficerRightWing0", facing - field.Peripheral.HalfAngle, facing - field.Focus.HalfAngle);
+
+            SpriteRenderer[] level = Object.FindAnyObjectByType<LevelView>().GetComponentsInChildren<SpriteRenderer>();
+            int[] shadows = level.Where(r => r.name == "Shadow").Select(r => r.sortingOrder).ToArray();
+            int[] tops = level.Where(r => r.name == "Top").Select(r => r.sortingOrder).ToArray();
+            Assert.Greater(shadows.Length, 0, "the seed has no shadow tiles to compare with");
+            Assert.Greater(tops.Length, 0, "the seed has no wall tops to compare with");
+
+            foreach (string wing in new[] { "OfficerLeftWing0", "OfficerRightWing0" })
+            {
+                int order = actors.transform.Find(wing).GetComponent<MeshRenderer>().sortingOrder;
+                Assert.Greater(order, shadows.Max(), wing + " must draw over the shadow tiles");
+                Assert.Less(order, tops.Min(), wing + " must draw under the wall tops");
+                Assert.Less(TintOf(wing).a, TintOf("OfficerCone0").a, wing + " is fainter than the focus");
+            }
+        }
+
+        [Test]
+        public void ACamera_DrawsNoWings()
+        {
+            Assert.IsNotNull(actors.transform.Find("CameraCone0"));
+            Assert.IsNull(actors.transform.Find("CameraLeftWing0"), "a lens has a hard edge");
+            Assert.IsNull(actors.transform.Find("CameraRightWing0"), "a lens has a hard edge");
+        }
+
+        void AlertTheOfficer()
+        {
+            controller.Sim.Officers[0].RaiseAlert(controller.Sim.PlayerPosition);
+            controller.Advance(Vec2.Zero, Tick);
+        }
+
+        void AssertSpans(string zone, float from, float to)
+        {
+            Vector3[] points = actors.transform.Find(zone).GetComponent<MeshFilter>().sharedMesh.vertices;
+            Assert.AreEqual(0f, Angles.Delta(from, AngleTo(points[0], points[1])), DegreeEps, zone + " first edge");
+            Assert.AreEqual(0f, Angles.Delta(to, AngleTo(points[0], points[points.Length - 1])), DegreeEps, zone + " last edge");
+        }
+
+        static float AngleTo(Vector3 from, Vector3 to) => new Vec2(to.x - from.x, to.y - from.y).AngleDegrees;
+
+        static void AssertSameHue(Color expected, Color actual)
+        {
+            Assert.AreEqual(expected.r, actual.r, Eps);
+            Assert.AreEqual(expected.g, actual.g, Eps);
+            Assert.AreEqual(expected.b, actual.b, Eps);
+        }
+
+        Color TintOf(string zone)
         {
             var block = new MaterialPropertyBlock();
-            cone.GetComponent<MeshRenderer>().GetPropertyBlock(block);
-            Color tint = block.GetColor(ConeView.TintProperty);
-            Color lens = officer.Find("Figure/Lens").GetComponent<SpriteRenderer>().color;
-            Assert.AreEqual(tint.r, lens.r, Eps);
-            Assert.AreEqual(tint.g, lens.g, Eps);
-            Assert.AreEqual(tint.b, lens.b, Eps);
+            actors.transform.Find(zone).GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            return block.GetColor(ConeView.TintProperty);
         }
 
         [Test]
@@ -231,6 +352,8 @@ namespace Hidden.Tests.Game
         [Test]
         public void OfficerCatching_PlaysTheCatchClip()
         {
+            // A hidden player cannot be shot, so the officer walks right into it.
+            HideInShadow();
             Officer officer = controller.Sim.Officers[0];
             officer.RaiseAlert(controller.Sim.PlayerPosition);
             int guard = 0;
@@ -240,6 +363,96 @@ namespace Hidden.Tests.Game
 
             Assert.IsTrue(officer.Catches(controller.Sim.PlayerPosition));
             Assert.AreEqual(FigureClip.Catch, actors.OfficerClip(0));
+        }
+
+        // The player stands still at the start, so the alarm brings the officer to a clear shot.
+        void LetHimAim()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(controller.Sim.PlayerPosition);
+            int guard = 0;
+            while (!officer.Aiming && guard++ < ChaseTicks) Ticks(1);
+            Assert.IsTrue(officer.Aiming, "the alerted officer should get the player in his focus");
+        }
+
+        void LetHimShoot()
+        {
+            LetHimAim();
+            int guard = 0;
+            while (controller.Sim.Outcome == Outcome.Playing && guard++ < ChaseTicks) Ticks(1);
+            Assert.AreEqual(Outcome.Shot, controller.Sim.Outcome);
+        }
+
+        SpriteRenderer Drawn(string path) => actors.transform.Find(path).GetComponent<SpriteRenderer>();
+
+        [Test]
+        public void OfficerAiming_ShowsTheGun_AndOnlyThen()
+        {
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Barrel").enabled);
+            LetHimAim();
+
+            Assert.AreEqual(FigureClip.Aim, actors.OfficerClip(0));
+            Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Barrel").enabled);
+            Assert.IsTrue(Drawn("Officer0/Figure/FarArm/Grip").enabled);
+            Assert.IsNull(actors.transform.Find("Player/Figure/FarArm/Barrel"), "the prisoner carries no gun");
+
+            // One tick with the player out of sight breaks the aim.
+            controller.Sim.Officers[0].Tick(controller.Sim.PlayerPosition, 0f, Tick);
+            actors.Refresh(controller.Sim, Tick);
+
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Barrel").enabled, "the gun is put away once he loses the player");
+            Assert.IsFalse(Drawn("Officer0/Figure/FarArm/Grip").enabled);
+        }
+
+        [Test]
+        public void AShot_FlashesAndStreaksToThePlayer_ThenFades()
+        {
+            Assert.IsFalse(Drawn("Tracer").enabled);
+            LetHimShoot();
+
+            Assert.IsTrue(Drawn("Flash").enabled);
+            Assert.IsTrue(Drawn("Tracer").enabled);
+            Bounds streak = Drawn("Tracer").bounds;
+            Vector3 player = actors.transform.Find("Player").position;
+            Vector3 officer = actors.transform.Find("Officer0").position;
+            Assert.AreEqual((player.x + officer.x) / 2f, streak.center.x, 0.6f);
+            Assert.Greater(streak.center.y, Mathf.Min(player.y, officer.y));
+
+            Ticks(FadeTicks);
+            Assert.IsFalse(Drawn("Flash").enabled);
+            Assert.IsFalse(Drawn("Tracer").enabled);
+            Assert.AreEqual(FigureClip.Aim, actors.OfficerClip(0));
+        }
+
+        [Test]
+        public void AShotPlayer_FallsAndThePanelSaysShot()
+        {
+            LetHimShoot();
+            Transform head = actors.transform.Find("Player/Figure/Head");
+            Assert.AreEqual(FigureClip.Down, actors.PlayerClip);
+            float standing = head.localPosition.y;
+            Ticks(FadeTicks + FadeTicks);
+
+            Assert.Less(head.localPosition.y, standing * 0.25f, "the player lies down");
+            Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf);
+            Assert.AreEqual(Strings.Get(Strings.Key.Shot), Title());
+
+            controller.StartAttempt(Seed);
+            controller.Hud.Show(Outcome.Caught);
+            Assert.AreEqual(Strings.Get(Strings.Key.Caught), Title());
+        }
+
+        string Title() => controller.Hud.CaughtPanel.transform.Find("Title").GetComponent<UnityEngine.UI.Text>().text;
+
+        [Test]
+        public void AShot_AllocatesNothing()
+        {
+            LetHimShoot();
+            StealthSim sim = controller.Sim;
+            Assert.AreEqual(0L, Allocations.During(() =>
+            {
+                for (int i = 0; i < Measured; i++) actors.Refresh(sim, Tick);
+            }));
         }
 
         void SetCameraMeter(int index, float value)

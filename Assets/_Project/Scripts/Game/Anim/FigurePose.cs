@@ -34,8 +34,8 @@ namespace Hidden.Game
             HeadTurn = headTurn;
         }
 
-        public FigurePose With(float? nearArm = null, float? upperLift = null, int? headTurn = null) =>
-            new FigurePose(NearLeg, FarLeg, nearArm ?? NearArm, FarArm, Lean, Lift, upperLift ?? UpperLift, ArmSpread, LegScale,
+        public FigurePose With(float? nearArm = null, float? upperLift = null, int? headTurn = null, float? farArm = null) =>
+            new FigurePose(NearLeg, FarLeg, nearArm ?? NearArm, farArm ?? FarArm, Lean, Lift, upperLift ?? UpperLift, ArmSpread, LegScale,
                 headTurn ?? HeadTurn);
 
         // A head turn is a switch of sprite, so it cannot blend and follows the pose being blended to.

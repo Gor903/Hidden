@@ -2,7 +2,7 @@ using System;
 
 namespace Hidden.Game
 {
-    public enum FigureClip { Idle, Turn, Sneak, Walk, Run, Startle, Hide, Look, Catch, Caught, Escaped }
+    public enum FigureClip { Idle, Turn, Sneak, Walk, Run, Startle, Hide, Look, Aim, Catch, Caught, Down, Escaped }
 
     // The poses of every clip; angles follow the concept strip, and a gait is a cycle where the rest are timed.
     public static class ClipLibrary
@@ -25,6 +25,9 @@ namespace Hidden.Game
         static readonly GaitClip Turn = new GaitClip(
             new FigurePose(12, -12, -5, 5), new FigurePose(2, -2, -1, 1, lift: 1),
             new FigurePose(-12, 12, 5, -5), new FigurePose(-2, 2, 1, -1, lift: 1));
+
+        static readonly FigurePose Hit = new FigurePose(4, -4, 20, -20);
+        static readonly FigurePose Lying = new FigurePose(-84, -88, 175, 195, lean: 90);
 
         // Null for a clip that is not a cycle.
         public static GaitClip Gait(FigureClip clip)
@@ -53,6 +56,9 @@ namespace Hidden.Game
                     return new FigurePose(35, -35, -15, 15, lean: 36, lift: -3, upperLift: Breath(seconds, c), legScale: 0.6f,
                         headTurn: HeadTurn(seconds, looksAround, c));
                 case FigureClip.Look: return new FigurePose(8, -8, 0, -5, upperLift: Breath(seconds, c));
+                // No breath: the arm that points the gun is steady.
+                case FigureClip.Aim: return new FigurePose(16, -16, 62, 90, lean: 4);
+                case FigureClip.Down: return Down(seconds, c);
                 case FigureClip.Catch: return new FigurePose(25, -25, 85, 75, lean: 15, upperLift: Breath(seconds, c));
                 case FigureClip.Caught: return new FigurePose(4, -4, 165, 150, lean: -6, upperLift: Breath(seconds, c), armSpread: 20f);
                 case FigureClip.Escaped: return Escaped(seconds, c);
@@ -78,6 +84,13 @@ namespace Hidden.Game
         {
             float s = Math.Abs((float)Math.Sin(Math.PI * seconds / c.cheerSeconds));
             return new FigurePose(4, -4, 160, 160, lift: c.cheerHopUnits * s, armSpread: 20f + c.cheerArmDegrees * s);
+        }
+
+        // Falls faster and faster, then lies still.
+        static FigurePose Down(float seconds, AnimConfig c)
+        {
+            float u = Math.Min(1f, seconds / c.downSeconds);
+            return FigurePose.Lerp(Hit, Lying, u * u);
         }
 
         static FigurePose Startle(float phase, float seconds, AnimConfig c)

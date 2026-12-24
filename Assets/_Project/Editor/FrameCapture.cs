@@ -31,12 +31,16 @@ namespace Hidden.Editor
         const int HideSettleTicks = 40;
         const int WalkToShadowTicks = 2000;
         const int MaxForceTicks = 400;
+        const int MaxAimTicks = 1000;
+        const int TracerTicks = 2;
+        const int FallTicks = 23;
         const int UiSortingOrder = 10000;
         const int GenerationSamples = 200;
         const float ThumbRowFraction = 0.25f;
         const float ThumbColumnFraction = 0.3f;
         const float DragPush = 0.6f;
         static readonly float[] StandInDistances = { 1.5f, 1f, 2f, 2.5f, 0.8f };
+        static readonly float[] StandInSides = { 1f, -1f };
         static readonly Vec2 DragDirection = new Vec2(0.6f, 0.8f);
 
         [MenuItem("Hidden/Capture Frames")]
@@ -114,7 +118,26 @@ namespace Hidden.Editor
             Hide(controller);
             Save(directory, "07-hidden", Width, Height, canvas, camera);
 
+            controller.StartAttempt(Seed);
+            Shoot(controller);
+            Save(directory, "08-aiming", Width, Height, canvas, camera);
+            while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
+            for (int i = 0; i < TracerTicks; i++) controller.Advance(Vec2.Zero, Tick);
+            Save(directory, "09-shot", Width, Height, canvas, camera);
+            for (int i = 0; i < FallTicks; i++) controller.Advance(Vec2.Zero, Tick);
+            Save(directory, "13-down", Width, Height, canvas, camera);
+
             CaptureSheets(directory, controller, canvas, camera);
+        }
+
+        // Sends the officer to a player who stands still, and stops once the gun is up.
+        static void Shoot(GameController controller)
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(controller.Sim.PlayerPosition);
+            for (int i = 0; i < MaxAimTicks && !officer.Aiming; i++) controller.Advance(Vec2.Zero, Tick);
+            for (int i = 0; i < SettleTicks; i++) controller.Advance(Vec2.Zero, Tick);
+            if (!officer.Aiming) throw new InvalidOperationException("The officer never aimed.");
         }
 
         // A few ticks with the thumb down so the stick shows and the player has left the start cell.
@@ -130,15 +153,16 @@ namespace Hidden.Editor
             for (int i = 0; i < WarmUpTicks; i++) controller.Advance(stick.Value, Tick);
         }
 
-        // Ticks the officer against a stand-in player kept in its moving cone until the officer's own rules reach the wanted state.
+        // Ticks the officer against a stand-in player kept beside his cone for a "?" and inside it for a "!", until the officer's own rules reach the wanted state.
         static void Provoke(GameController controller, OfficerState wanted)
         {
             StealthSim sim = controller.Sim;
             Officer officer = sim.Officers[0];
-            ViewCone cone = FirstPatrolCone(controller.Level);
+            ViewField field = FirstPatrolView(controller.Level);
+            float beside = wanted == OfficerState.Suspicious ? (field.Focus.HalfAngle + field.Peripheral.HalfAngle) / 2f : 0f;
 
             for (int i = 0; i < MaxForceTicks && officer.State != wanted; i++)
-                officer.Tick(FindStandIn(controller.Level.Map, officer.Pose, cone, sim.PlayerPosition), 1f, Tick);
+                officer.Tick(FindStandIn(controller.Level.Map, officer.Pose, field, beside, sim.PlayerPosition), 1f, Tick);
             if (officer.State != wanted) throw new InvalidOperationException("The officer never reached " + wanted + ".");
             // Normal ticks, so badges and poses have had time to grow to the size a player sees.
             for (int i = 0; i < SettleTicks; i++) controller.Advance(controller.Stick.Stick.Value, Tick);
@@ -183,19 +207,22 @@ namespace Hidden.Editor
             }
         }
 
-        static ViewCone FirstPatrolCone(GeneratedLevel level)
+        static ViewField FirstPatrolView(GeneratedLevel level)
         {
             foreach (EnemySpec enemy in level.Enemies)
-                if (enemy.Kind == EnemyKind.Patrol) return enemy.Cone;
+                if (enemy.Kind == EnemyKind.Patrol) return enemy.View;
             throw new InvalidOperationException("The level has no officer.");
         }
 
-        static Vec2 FindStandIn(GridMap map, Pose pose, ViewCone cone, Vec2 fallback)
+        static Vec2 FindStandIn(GridMap map, Pose pose, ViewField field, float beside, Vec2 fallback)
         {
             foreach (float distance in StandInDistances)
             {
-                Vec2 point = pose.Position + Vec2.FromDegrees(pose.Facing) * distance;
-                if (Vision.Sees(map, pose, cone, point, 1f)) return point;
+                foreach (float side in StandInSides)
+                {
+                    Vec2 point = pose.Position + Vec2.FromDegrees(pose.Facing + side * beside) * distance;
+                    if (Vision.Exposure(map, pose, field, point, 1f) > 0f) return point;
+                }
             }
             return fallback;
         }

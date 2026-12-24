@@ -159,6 +159,32 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Aim_HoldsTheGunArmLevelAndStill()
+        {
+            for (float t = 0f; t < Config.breathSeconds; t += 0.1f)
+            {
+                FigurePose p = ClipLibrary.Evaluate(FigureClip.Aim, 0f, t, false, Config);
+                Assert.AreEqual(90f, p.FarArm, Eps);
+                Assert.AreEqual(0f, p.UpperLift, Eps);
+            }
+        }
+
+        [Test]
+        public void Down_EndsFlatOnTheGround_AndStaysThere()
+        {
+            FigurePose half = ClipLibrary.Evaluate(FigureClip.Down, 0f, Config.downSeconds * 0.5f, false, Config);
+            FigurePose lying = ClipLibrary.Evaluate(FigureClip.Down, 0f, Config.downSeconds, false, Config);
+            FigurePose later = ClipLibrary.Evaluate(FigureClip.Down, 0f, Config.downSeconds + 5f, false, Config);
+
+            Assert.Less(half.Lean, 45f, "a fall starts slowly");
+            Assert.AreEqual(90f, lying.Lean, Eps);
+            Assert.AreEqual(lying.Lean, later.Lean, Eps);
+            var parts = new PartPlacement[FigureRig.PartCount];
+            FigureRig.Solve(lying, Facing4.Left, Config, parts);
+            foreach (PartPlacement part in parts) Assert.Less(part.Y, FigureRig.StandingHeight * 0.15f);
+        }
+
+        [Test]
         public void Startle_HopsOverRunningLegs()
         {
             FigurePose runLegs = ClipLibrary.Evaluate(FigureClip.Run, 0.3f, 0f, false, Config);

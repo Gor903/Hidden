@@ -9,6 +9,7 @@ namespace Hidden.Game
         {
             if (outcome == Outcome.Won) return FigureClip.Escaped;
             if (outcome == Outcome.Caught) return FigureClip.Caught;
+            if (outcome == Outcome.Shot) return FigureClip.Down;
             if (hidden) return FigureClip.Hide;
             // A push into a wall keeps the stance but covers no ground, and feet must not run on the spot.
             if (speed < c.movingSpeed) return FigureClip.Idle;
@@ -21,10 +22,12 @@ namespace Hidden.Game
             }
         }
 
-        public static FigureClip Officer(Outcome outcome, OfficerState state, bool catching, float speed, float turnSpeed,
-            float alertSeconds, AnimConfig c)
+        public static FigureClip Officer(Outcome outcome, OfficerState state, bool catching, bool aiming, float speed,
+            float turnSpeed, float alertSeconds, AnimConfig c)
         {
             if (catching) return FigureClip.Catch;
+            // The raised gun is the player's warning, so it shows at once instead of the startle.
+            if (aiming && (outcome == Outcome.Playing || outcome == Outcome.Shot)) return FigureClip.Aim;
             if (outcome != Outcome.Playing) return FigureClip.Idle;
             // The sim has no startle pause, so the first moments of an alert are drawn as one.
             if (state == OfficerState.Alert && alertSeconds < c.startleSeconds) return FigureClip.Startle;

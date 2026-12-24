@@ -14,10 +14,11 @@ namespace Hidden.Core
             this.config = config;
         }
 
-        public void Tick(bool visible, float dt)
+        // A dull zone passes a ceiling: it fills the meter that far and holds it, but never beyond.
+        public void Tick(float exposure, float dt, float ceiling = 1f)
         {
-            float rate = visible ? 1f / config.fillSeconds : -1f / config.drainSeconds;
-            Set(Value + rate * dt);
+            if (exposure <= 0f) Set(Value - dt / config.drainSeconds);
+            else Set(Math.Max(Value, Math.Min(ceiling, Value + exposure * dt / config.fillSeconds)));
         }
 
         public void Fill() => Value = 1f;

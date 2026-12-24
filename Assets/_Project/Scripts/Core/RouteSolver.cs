@@ -12,16 +12,16 @@ namespace Hidden.Core
         static readonly int[] Dx = { 0, 1, -1, 0, 0 };
         static readonly int[] Dy = { 0, 0, 0, 1, -1 };
 
-        // An enemy between two samples: its middle pose, with the cone widened by the turn it makes meanwhile.
+        // An enemy between two samples: its middle pose, and half the turn it makes meanwhile, which widens every zone.
         readonly struct Sight
         {
             public readonly Pose Pose;
-            public readonly float HalfAngle;
+            public readonly float HalfTurn;
 
-            public Sight(Pose pose, float halfAngle)
+            public Sight(Pose pose, float halfTurn)
             {
                 Pose = pose;
-                HalfAngle = halfAngle;
+                HalfTurn = halfTurn;
             }
         }
 
@@ -105,14 +105,13 @@ namespace Hidden.Core
             {
                 if (sights[e].Length < count) sights[e] = new Sight[count];
                 Sight[] samples = sights[e];
-                float halfAngle = enemies[e].Cone.HalfAngle + config.solver.anglePadDegrees;
                 Pose before = enemies[e].Motion.PoseAt(0f);
                 for (int i = 0; i < count; i++)
                 {
                     Pose after = enemies[e].Motion.PoseAt((i + 1) * sampleSeconds);
                     float turn = Angles.Delta(before.Facing, after.Facing);
                     var middle = new Pose(Vec2.Lerp(before.Position, after.Position, 0.5f), Angles.Wrap(before.Facing + turn * 0.5f));
-                    samples[i] = new Sight(middle, halfAngle + Math.Abs(turn) * 0.5f);
+                    samples[i] = new Sight(middle, Math.Abs(turn) * 0.5f);
                     before = after;
                 }
             }
@@ -133,12 +132,19 @@ namespace Hidden.Core
                     Sight sight = sights[e][step * samplesPerStep + s];
                     if (enemies[e].Kind == EnemyKind.Patrol && Vec2.Distance(sight.Pose.Position, player) < contact) return true;
                     if (multiplier <= 0f) continue;
-                    // The pad is added after the multiplier, so the scaled range goes into the cone itself.
-                    var cone = new ViewCone(sight.HalfAngle, enemies[e].Cone.Range * multiplier + config.solver.rangePad);
-                    if (Vision.Sees(map, sight.Pose, cone, player, 1f)) return true;
+                    ViewField view = enemies[e].View;
+                    if (IsInZone(sight, view.Focus, player, multiplier)) return true;
+                    if (view.HasPeripheral && IsInZone(sight, view.Peripheral, player, multiplier)) return true;
                 }
             }
             return false;
+        }
+
+        // The pad is added after the multiplier, so the scaled range goes into the cone itself.
+        bool IsInZone(Sight sight, ViewCone zone, Vec2 player, float multiplier)
+        {
+            float halfAngle = zone.HalfAngle + config.solver.anglePadDegrees + sight.HalfTurn;
+            return Vision.Sees(map, sight.Pose, new ViewCone(halfAngle, zone.Range * multiplier + config.solver.rangePad), player, 1f);
         }
 
         List<Cell> RouteTo(int index, int steps)

@@ -31,6 +31,12 @@ namespace Hidden.Game
         public float cheerHopUnits = 6f;
         public float cheerArmDegrees = 15f;
 
+        public float downSeconds = 0.35f;
+        public float flashSeconds = 0.1f;
+        public float flashDiameter = 0.35f;
+        public float tracerSeconds = 0.15f;
+        public float tracerWidth = 0.06f;
+
         public float hideFadeSeconds = 0.25f;
         public float hiddenBrightness = 0.45f;
         public float hideOutlineAlpha = 0.9f;

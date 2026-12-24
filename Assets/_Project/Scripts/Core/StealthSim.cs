@@ -28,8 +28,8 @@ namespace Hidden.Core
             var cameraList = new List<WallCamera>();
             foreach (EnemySpec enemy in level.Enemies)
             {
-                if (enemy.Kind == EnemyKind.Patrol) officerList.Add(new Officer(map, enemy.Motion, enemy.Cone, config));
-                else cameraList.Add(new WallCamera(map, enemy.Motion, enemy.Cone, config));
+                if (enemy.Kind == EnemyKind.Patrol) officerList.Add(new Officer(map, enemy.Motion, enemy.View, config));
+                else cameraList.Add(new WallCamera(map, enemy.Motion, enemy.View, config));
             }
             officers = officerList.ToArray();
             cameras = cameraList.ToArray();
@@ -55,7 +55,10 @@ namespace Hidden.Core
             }
 
             for (int i = 0; i < officers.Length; i++)
+            {
                 if (officers[i].Catches(PlayerPosition)) Outcome = Outcome.Caught;
+                else if (officers[i].Fired && Outcome == Outcome.Playing) Outcome = Outcome.Shot;
+            }
         }
 
         // Returns how far enemies can see the player now, as a fraction of their range.

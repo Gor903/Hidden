@@ -26,10 +26,10 @@ namespace Hidden.Tests.Game
         public void TearDown() => Object.DestroyImmediate(mesh);
 
         // Vision.Outline runs right edge to left, so the buffer is a counter-clockwise fan until ConeMesh flips it.
-        static Vec2[] Outline(int rays, float facing)
+        static Vec2[] Outline(int rays, float facing, float halfAngle = 25f, float range = 4f)
         {
             var buffer = new Vec2[rays + 1];
-            Vision.Outline(GridMap.Parse(Room), new Pose(new Vec2(1.5f, 2.5f), facing), new ViewCone(25f, 4f), buffer);
+            Vision.Outline(GridMap.Parse(Room), new Pose(new Vec2(1.5f, 2.5f), facing), new ViewCone(halfAngle, range), buffer);
             return buffer;
         }
 
@@ -50,6 +50,21 @@ namespace Hidden.Tests.Game
         public void Fill_WindsEveryTriangleClockwise_SoBackFaceCullingKeepsIt(float facing)
         {
             ConeMesh.Fill(mesh, Outline(12, facing));
+
+            Vector3[] v = mesh.vertices;
+            int[] t = mesh.triangles;
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                float cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+                Assert.Less(cross, 0f, "triangle " + i / 3 + " is not clockwise seen from the camera");
+            }
+        }
+
+        [Test]
+        public void Fill_WiderThanHalfATurn_StillWindsEveryTriangleClockwise()
+        {
+            ConeMesh.Fill(mesh, Outline(24, 0f, 120f, 1f));
 
             Vector3[] v = mesh.vertices;
             int[] t = mesh.triangles;
