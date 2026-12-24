@@ -53,7 +53,7 @@ namespace Hidden.Game
                     return new FigurePose(35, -35, -15, 15, lean: 36, lift: -3, upperLift: Breath(seconds, c), legScale: 0.6f,
                         headTurn: HeadTurn(seconds, looksAround, c));
                 case FigureClip.Look: return new FigurePose(8, -8, 0, -5, upperLift: Breath(seconds, c));
-                case FigureClip.Catch: return new FigurePose(25, -25, 85, 75, lean: 15);
+                case FigureClip.Catch: return new FigurePose(25, -25, 85, 75, lean: 15, upperLift: Breath(seconds, c));
                 case FigureClip.Caught: return new FigurePose(4, -4, 165, 150, lean: -6, upperLift: Breath(seconds, c), armSpread: 20f);
                 case FigureClip.Escaped: return Escaped(seconds, c);
                 case FigureClip.Startle: return Startle(phase, seconds, c);

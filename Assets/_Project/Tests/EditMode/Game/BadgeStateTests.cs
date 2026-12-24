@@ -55,5 +55,42 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(BadgeKind.Alert, badge.Kind);
             Assert.AreEqual(0f, badge.Scale, Eps);
         }
+    
+        [Test]
+        public void Alert_HoldsThroughAOneFrameDrop()
+        {
+            var badge = new BadgeState(Config);
+            badge.Tick(BadgeKind.Alert, Config.badgePopSeconds);
+
+            badge.Tick(BadgeKind.Question, 1f / 60f);
+            Assert.AreEqual(BadgeKind.Alert, badge.Kind, "a one frame dip must not turn the ! into a ?");
+            badge.Tick(BadgeKind.Alert, 1f / 60f);
+            badge.Tick(BadgeKind.Question, Config.badgeHoldSeconds * 0.9f);
+            Assert.AreEqual(BadgeKind.Alert, badge.Kind, "coming back to ! restarts the wait");
+            Assert.AreEqual(1f, badge.Scale, Eps, "it must not pop again");
+        }
+
+        [Test]
+        public void Alert_DowngradesToQuestionAfterTheHold()
+        {
+            var badge = new BadgeState(Config);
+            badge.Tick(BadgeKind.Alert, Config.badgePopSeconds);
+
+            badge.Tick(BadgeKind.Question, Config.badgeHoldSeconds * 0.6f);
+            badge.Tick(BadgeKind.Question, Config.badgeHoldSeconds * 0.6f);
+
+            Assert.AreEqual(BadgeKind.Question, badge.Kind);
+        }
+
+        [Test]
+        public void Question_UpgradesToAlertAtOnce()
+        {
+            var badge = new BadgeState(Config);
+            badge.Tick(BadgeKind.Question, Config.badgePopSeconds);
+            badge.Tick(BadgeKind.Alert, 0f);
+
+            Assert.AreEqual(BadgeKind.Alert, badge.Kind);
+            Assert.AreEqual(0f, badge.Scale, Eps);
+        }
     }
 }

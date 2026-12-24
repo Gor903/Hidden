@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using System.Linq;
 using Hidden.Core;
 using Hidden.Editor;
@@ -22,6 +23,11 @@ namespace Hidden.Tests.Game
         const int WalkTicks = 4000;
         const int WarmUp = 120;
         const int Measured = 240;
+        const int FadeTicks = 30;
+        const int BadgeTicks = 30;
+        const int LoseSightTicks = 400;
+        const int ChaseTicks = 2000;
+        const float AmberRatio = 0.5f;
 
         GameController controller;
         ActorLayer actors;
@@ -152,6 +158,134 @@ namespace Hidden.Tests.Game
             });
 
             Assert.AreEqual(0L, bytes);
+        }
+    
+        void Ticks(int count)
+        {
+            for (int i = 0; i < count; i++) controller.Advance(Vec2.Zero, Tick);
+        }
+
+        void HideInShadow()
+        {
+            Assert.IsTrue(ScriptedWalk.TryNearestShadow(controller.Level.Map, Cell.Of(controller.Sim.PlayerPosition), out Cell shadow));
+            Assert.IsTrue(ScriptedWalk.WalkTo(controller, shadow, WalkTicks, Tick), "the scripted walk should reach the shadow");
+            Ticks(FadeTicks);
+        }
+
+        static SpriteRenderer Badge(Transform person) => person.Find("Badge").GetComponent<SpriteRenderer>();
+
+        [Test]
+        public void Hidden_ShowsTheHiddenLook()
+        {
+            HideInShadow();
+
+            Assert.IsTrue(controller.Sim.Hidden, "the setup must really hide the player");
+            Assert.AreEqual(FigureClip.Hide, actors.PlayerClip);
+            Assert.IsTrue(actors.transform.Find("Player/Figure/Outline").GetComponent<SpriteRenderer>().enabled, "the dashed box shows");
+            Assert.Less(actors.transform.Find("Player/Figure/Torso").GetComponent<SpriteRenderer>().color.r, 0.9f, "the figure darkens");
+        }
+
+        [Test]
+        public void MovingInShadow_DropsTheHiddenLook()
+        {
+            HideInShadow();
+            for (int i = 0; i < 3; i++) controller.Advance(new Vec2(0.5f, 0f), Tick);
+
+            Assert.IsTrue(controller.Sim.InShadow);
+            Assert.IsFalse(controller.Sim.Hidden, "moving in shadow is not hiding");
+            Assert.AreNotEqual(FigureClip.Hide, actors.PlayerClip);
+            for (int i = 0; i < FadeTicks; i++) controller.Advance(new Vec2(0.5f, 0f), Tick);
+            Assert.IsFalse(actors.transform.Find("Player/Figure/Outline").GetComponent<SpriteRenderer>().enabled);
+        }
+
+        [Test]
+        public void OfficerAlert_ShowsTheExclamationMark()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(officer.Pose.Position);
+            Ticks(BadgeTicks);
+
+            Assert.AreEqual(OfficerState.Alert, officer.State);
+            SpriteRenderer badge = Badge(actors.transform.Find("Officer0"));
+            Assert.IsTrue(badge.enabled);
+            Assert.AreEqual("badgeAlert", badge.sprite.name);
+        }
+
+        [Test]
+        public void OfficerSuspicious_ShowsTheQuestionMark()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(officer.Pose.Position);
+            int guard = 0;
+            while (officer.State != OfficerState.Suspicious && guard++ < LoseSightTicks) Ticks(1);
+            Assert.AreEqual(OfficerState.Suspicious, officer.State, "the lost alert should turn into a search");
+
+            Ticks(BadgeTicks);
+
+            Assert.AreEqual(OfficerState.Suspicious, officer.State);
+            SpriteRenderer badge = Badge(actors.transform.Find("Officer0"));
+            Assert.IsTrue(badge.enabled);
+            Assert.AreEqual("badgeQuestion", badge.sprite.name);
+        }
+
+        [Test]
+        public void OfficerCatching_PlaysTheCatchClip()
+        {
+            Officer officer = controller.Sim.Officers[0];
+            officer.RaiseAlert(controller.Sim.PlayerPosition);
+            int guard = 0;
+            while (controller.Sim.Outcome == Outcome.Playing && guard++ < ChaseTicks) Ticks(1);
+            Assert.AreEqual(Outcome.Caught, controller.Sim.Outcome, "the alerted officer should reach the player");
+            Ticks(FadeTicks);
+
+            Assert.IsTrue(officer.Catches(controller.Sim.PlayerPosition));
+            Assert.AreEqual(FigureClip.Catch, actors.OfficerClip(0));
+        }
+
+        void SetCameraMeter(int index, float value)
+        {
+            WallCamera camera = controller.Sim.Cameras[index];
+            object meter = typeof(WallCamera).GetField("meter", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(camera);
+            typeof(SuspicionMeter).GetMethod("Set").Invoke(meter, new object[] { value });
+            for (int i = 0; i < BadgeTicks; i++) actors.Refresh(controller.Sim, Tick);
+        }
+
+        static float LedRedness(Transform camera)
+        {
+            Color c = camera.Find("Body/Led").GetComponent<SpriteRenderer>().color;
+            return c.g / c.r;
+        }
+
+        [Test]
+        public void CameraCalm_HasNoBadgeAndARedLed()
+        {
+            SetCameraMeter(0, 0f);
+            Transform camera = actors.transform.Find("Camera0");
+
+            Assert.IsFalse(Badge(camera).enabled);
+            Assert.Less(LedRedness(camera), AmberRatio);
+        }
+
+        [Test]
+        public void CameraSuspicious_ShowsAQuestionAndAnAmberLed()
+        {
+            SetCameraMeter(0, new StealthConfig().suspicion.suspiciousAt);
+            Transform camera = actors.transform.Find("Camera0");
+
+            Assert.IsTrue(Badge(camera).enabled);
+            Assert.AreEqual("badgeQuestion", Badge(camera).sprite.name);
+            Assert.Greater(LedRedness(camera), AmberRatio);
+        }
+
+        [Test]
+        public void CameraAlarmed_ShowsAnExclamationAndARedLed()
+        {
+            SetCameraMeter(0, new StealthConfig().suspicion.alertAt);
+            Transform camera = actors.transform.Find("Camera0");
+
+            Assert.IsTrue(Badge(camera).enabled);
+            Assert.AreEqual("badgeAlert", Badge(camera).sprite.name);
+            Assert.Less(LedRedness(camera), AmberRatio);
         }
     }
 }

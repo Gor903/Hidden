@@ -10,6 +10,7 @@ namespace Hidden.Game
         readonly AnimConfig config;
         float age;
         float noneSeconds;
+        float downgradeSeconds;
 
         public BadgeState(AnimConfig config)
         {
@@ -41,13 +42,23 @@ namespace Hidden.Game
             else
             {
                 noneSeconds = 0f;
-                if (wanted != Kind)
+                if (wanted == Kind) downgradeSeconds = 0f;
+                // An alarm that drops for a frame must not shrink the ! to a ?; a rise to ! is never delayed.
+                else if (Kind == BadgeKind.Alert && wanted == BadgeKind.Question)
                 {
-                    Kind = wanted;
-                    age = 0f;
+                    downgradeSeconds += dt;
+                    if (downgradeSeconds >= config.badgeHoldSeconds) Show(wanted);
                 }
+                else Show(wanted);
             }
             age = Math.Min(age + dt, config.badgePopSeconds);
+        }
+
+        void Show(BadgeKind kind)
+        {
+            Kind = kind;
+            age = 0f;
+            downgradeSeconds = 0f;
         }
     }
 }

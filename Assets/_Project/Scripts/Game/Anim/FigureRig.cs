@@ -128,7 +128,9 @@ namespace Hidden.Game
             DepthLeg(into, FigurePart.NearLeg, FigurePart.NearShoe, -DepthLegX * k, hip, p.NearLeg, p.LegScale, k, d, m);
             DepthLeg(into, FigurePart.FarLeg, FigurePart.FarShoe, DepthLegX * k, hip, p.FarLeg, p.LegScale, k, d, m);
 
-            float ts = Math.Min(1f, Math.Max(m, Cos(p.Lean) - k * d * Sin(p.Lean)));
+            // Leaning toward the viewer shortens the torso; from behind a lean either way does, since the top is then away or toward them.
+            float tilt = k > 0f ? k * Sin(p.Lean) : Math.Abs(Sin(p.Lean));
+            float ts = Math.Min(1f, Math.Max(m, Cos(p.Lean) - d * tilt));
             Put(into, FigurePart.Torso, 0f, hip, 0f, 1f, ts);
             float shoulder = hip + DepthShoulderY * ts + p.UpperLift;
             DepthArm(into, FigurePart.NearArm, -DepthArmX * k, shoulder, p.NearArm - p.Lean, p.ArmSpread, k, d, m);

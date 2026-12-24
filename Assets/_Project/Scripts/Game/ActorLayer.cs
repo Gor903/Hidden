@@ -36,6 +36,11 @@ namespace Hidden.Game
         ConeView[] cameraCones;
         float mapHeight;
 
+        // Read-only windows for the tests that check the sim's state reaches the picture.
+        public FigureClip PlayerClip => player.Animator.Clip;
+
+        public FigureClip OfficerClip(int index) => officers[index].Animator.Clip;
+
         public void Bind(StealthSim sim, GeneratedLevel level)
         {
             ViewUtil.DiscardChildren(transform);

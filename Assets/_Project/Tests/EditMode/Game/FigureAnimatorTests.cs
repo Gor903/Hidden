@@ -120,6 +120,17 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Phase_AdvancesInStartle_OnTheRunStride()
+        {
+            var a = new FigureAnimator(Config, true);
+            a.Reset(Facing4.Right);
+            a.Tick(FigureClip.Startle, 0f, 0f, 0f, Tick);
+            a.Tick(FigureClip.Startle, 0f, Stride(FigureClip.Run) * 0.3f, 0f, Tick);
+
+            Assert.AreEqual(0.3f, a.Phase, Eps);
+        }
+
+        [Test]
         public void Phase_TurnAdvancesByTheAngleTurned()
         {
             var a = new FigureAnimator(Config, false);

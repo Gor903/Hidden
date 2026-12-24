@@ -150,6 +150,15 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Catch_Breathes()
+        {
+            float up = Config.breathSeconds * 0.25f;
+            Assert.AreEqual(Config.breathUnits, ClipLibrary.Evaluate(FigureClip.Catch, 0f, up, false, Config).UpperLift, Eps);
+            Assert.AreNotEqual(ClipLibrary.Evaluate(FigureClip.Catch, 0f, 0f, false, Config).UpperLift,
+                ClipLibrary.Evaluate(FigureClip.Catch, 0f, up, false, Config).UpperLift);
+        }
+
+        [Test]
         public void Startle_HopsOverRunningLegs()
         {
             FigurePose runLegs = ClipLibrary.Evaluate(FigureClip.Run, 0.3f, 0f, false, Config);

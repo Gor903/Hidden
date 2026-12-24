@@ -11,6 +11,8 @@ namespace Hidden.Tests.Game
         const float DriftCells = 0.03f;
         const float HeadTopAbovePivot = 19f;
         const float MaxSink = 2.5f;
+        const float MinVisibleDrop = 8f;
+        const float FloatAllowance = 1f;
         static readonly AnimConfig Config = new AnimConfig();
 
         static PartPlacement[] Solve(FigurePose pose, Facing4 facing)
@@ -92,6 +94,32 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Sneak_FromBehind_IsClearlyLowerThanWalk()
+        {
+            float walk = At(Solve(ClipLibrary.Evaluate(FigureClip.Walk, 0f, 0f, false, Config), Facing4.Back), FigurePart.Head).Y;
+            float sneak = At(Solve(ClipLibrary.Evaluate(FigureClip.Sneak, 0f, 0f, false, Config), Facing4.Back), FigurePart.Head).Y;
+
+            Assert.Greater(walk - sneak, MinVisibleDrop, "a figure creeping up the map must read as crouched, not walking");
+        }
+
+        [Test]
+        public void Lean_FromTheFront_IsUnchanged()
+        {
+            FigurePose sneak = ClipLibrary.Evaluate(FigureClip.Sneak, 0f, 0f, false, Config);
+            PartPlacement[] parts = Solve(sneak, Facing4.Front);
+            float ts = Math.Max(Config.minLimbScale, (float)(Math.Cos(30 * Math.PI / 180) - Config.depthSwing * Math.Sin(30 * Math.PI / 180)));
+
+            Assert.AreEqual(ts, At(parts, FigurePart.Torso).ScaleY, Eps);
+        }
+
+        [Test]
+        public void Lean_BackwardFromBehind_AlsoShortens()
+        {
+            PartPlacement[] parts = Solve(new FigurePose(lean: -30), Facing4.Back);
+            Assert.Less(At(parts, FigurePart.Torso).ScaleY, 0.8f);
+        }
+
+        [Test]
         public void BackwardSwungArm_ShortensWithoutFlipping()
         {
             foreach (Facing4 view in new[] { Facing4.Front, Facing4.Back })
@@ -161,6 +189,22 @@ namespace Hidden.Tests.Game
                         float low = Math.Min(At(parts, FigurePart.NearShoe).Y, At(parts, FigurePart.FarShoe).Y);
                         Assert.GreaterOrEqual(low - 3f, -MaxSink, clip + " " + f + " " + i);
                     }
+        }
+
+        [TestCase(FigureClip.Walk)]
+        [TestCase(FigureClip.Run)]
+        [TestCase(FigureClip.Sneak)]
+        public void LowestShoe_StaysNearTheGround_ThroughTheGait(FigureClip clip)
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                FigurePose pose = ClipLibrary.Evaluate(clip, i / 100f, 0f, false, Config);
+                PartPlacement[] parts = Solve(pose, Facing4.Left);
+                float sole = Math.Min(At(parts, FigurePart.NearShoe).Y, At(parts, FigurePart.FarShoe).Y) - 3f;
+
+                Assert.LessOrEqual(sole, pose.Lift + FloatAllowance, clip + " floats at phase " + i / 100f + "; the hip must follow the leg angle");
+                Assert.GreaterOrEqual(sole, -MaxSink, clip + " sinks at phase " + i / 100f);
+            }
         }
 
         [Test]

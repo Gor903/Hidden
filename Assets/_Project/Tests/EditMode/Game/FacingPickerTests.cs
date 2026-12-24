@@ -33,6 +33,7 @@ namespace Hidden.Tests.Game
         {
             Assert.AreEqual(Facing4.Left, FacingPicker.Pick(Facing4.Left, -170f, Hysteresis));
             Assert.AreEqual(Facing4.Left, FacingPicker.Pick(Facing4.Left, 179f, Hysteresis));
+            Assert.AreEqual(Facing4.Left, FacingPicker.Pick(Facing4.Left, -130f, Hysteresis), "-130 is 50 degrees from 180 across the seam");
             Assert.AreEqual(Facing4.Left, FacingPicker.Nearest(-179f));
             Assert.AreEqual(Facing4.Right, FacingPicker.Nearest(-10f));
         }
