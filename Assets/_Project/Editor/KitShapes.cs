@@ -99,6 +99,22 @@ namespace Hidden.Editor
                 ShapePath.Arc(0, -2.3f, 2.5f, 2.1f, 90, 325, 1.7f, BillInk), ShapePath.Arc(0, 2.3f, 2.7f, 2.3f, -90, 145, 1.7f, BillInk),
                 ShapePath.Line(0, -6.4f, 0, 6.6f, 1.2f, BillInk),
             }),
+            // The envelope's bill is the dollar bill at half size.
+            new PartArt("ui_envelope", new[]
+            {
+                R(-19, -12, 38, 25, 2, "#D9B98A"), Poly("#B8935F", -19, -12, 0, 4, 19, -12),
+                R(-0.5f, 3, 19, 12, 1.5f, "#2F9E4F"), R(1, 4.5f, 16, 9, 1, "#57C46F"), E(9, 9, 4, 4, Bill),
+                ShapePath.Arc(9, 7.85f, 1.25f, 1.05f, 90, 325, 0.85f, BillInk), ShapePath.Arc(9, 10.15f, 1.35f, 1.15f, -90, 145, 0.85f, BillInk),
+                ShapePath.Line(9, 5.8f, 9, 12.3f, 0.6f, BillInk),
+            }),
+            new PartArt("ui_eye", new[]
+            {
+                new ShapePath(-20, 0).Quad(0, -20, 20, 0).Quad(0, 20, -20, 0).Fill(Rgba.Hex("#F1EFE8")), E(0, 0, 7, 7, Rgba.Hex("#26385e")),
+            }.Concat(Stroke(Rgba.Hex("#E24B4A"), 4f, -17, 15, 17, -15))),
+            new PartArt("ui_clock", new[]
+            {
+                E(0, 0, 18, 18, Rgba.Hex("#F1EFE8")), E(0, 0, 15, 15, Rgba.Hex("#2d3646")),
+            }.Concat(Stroke(Rgba.Hex("#FFD98A"), 3f, 0, -9, 0, 0, 7, 4))),
             // The guard's front head without his cap and with his eyes shut, and the cap beside it.
             new PartArt("guard_headOut", new[]
             {

@@ -41,6 +41,15 @@ namespace Hidden.Tests.Core
                 }
             }
             CollectionAssert.AreEqual(a.Solution.Route, b.Solution.Route);
+            Assert.AreEqual(a.Envelope, b.Envelope);
+        }
+
+        static bool HasReachableEnvelope(GeneratedLevel level, List<Cell> path)
+        {
+            if (!level.Envelope.HasValue) return false;
+            Cell at = level.Envelope.Value;
+            TileKind kind = level.Map.At(at);
+            return (kind == TileKind.Floor || kind == TileKind.Shadow) && GridPath.Find(level.Map, level.Map.Start, at, path) && !path.Exists(level.Map.IsExit);
         }
 
         [Test]
@@ -223,6 +232,8 @@ namespace Hidden.Tests.Core
             long tests = 0;
             int mostTests = 0;
             var failed = new List<ulong>();
+            var noEnvelope = new List<ulong>();
+            var path = new List<Cell>();
             Stopwatch clock = Stopwatch.StartNew();
             for (ulong seed = 0; seed < ManySeeds; seed++)
             {
@@ -231,6 +242,7 @@ namespace Hidden.Tests.Core
                     failed.Add(seed);
                     continue;
                 }
+                if (!HasReachableEnvelope(level, path)) noEnvelope.Add(seed);
                 routes.Add(level.Solution.Seconds);
                 attempts += level.Attempts;
                 mostAttempts = Math.Max(mostAttempts, level.Attempts);
@@ -239,6 +251,7 @@ namespace Hidden.Tests.Core
             }
             clock.Stop();
             Assert.AreEqual(0, failed.Count, "unsolved seeds: " + string.Join(", ", failed));
+            Assert.AreEqual(0, noEnvelope.Count, "seeds without a reachable envelope: " + string.Join(", ", noEnvelope));
             routes.Sort();
             Console.WriteLine(ManySeeds + " seeds in " + clock.Elapsed.TotalSeconds.ToString("F1") + " s"
                 + "; attempts mean " + ((double)attempts / ManySeeds).ToString("F2") + " max " + mostAttempts

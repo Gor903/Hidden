@@ -25,7 +25,8 @@ namespace Hidden.Core
         public PayDef[] jobs;
         public int jobsAtFullPayPerDay;
         public float laterJobShare;
-        public PayDef[] sideTasks;
+        public StealDef steal;
+        public RewardsDef rewards;
         public PackDef[] packs;
 
         public int Price(KitItem item)
@@ -103,7 +104,22 @@ namespace Hidden.Core
             }
 
             foreach (PayDef job in jobs ?? Missing<PayDef>(problems, "jobs")) Above(problems, "jobs: pay of '" + job.id + "'", job.pay);
-            foreach (PayDef task in sideTasks ?? Missing<PayDef>(problems, "sideTasks")) Above(problems, "sideTasks: pay of '" + task.id + "'", task.pay);
+            if (steal == null) problems.Add("steal is missing");
+            else
+            {
+                Above(problems, "steal.rangeCells", steal.rangeCells);
+                Above(problems, "steal.min", steal.min);
+                if (steal.max < steal.min) problems.Add("steal.max must not be below steal.min");
+            }
+            if (rewards == null) problems.Add("rewards is missing");
+            else
+            {
+                Above(problems, "rewards.unseen", rewards.unseen);
+                Above(problems, "rewards.hearts", rewards.hearts);
+                Above(problems, "rewards.fast", rewards.fast);
+                Above(problems, "rewards.envelope", rewards.envelope);
+                if (!(rewards.wonLevelShare > 0f && rewards.wonLevelShare <= 1f)) problems.Add("rewards.wonLevelShare must be above 0 and at most 1");
+            }
             foreach (PackDef pack in packs ?? Missing<PackDef>(problems, "packs")) Above(problems, "packs: money in '" + pack.id + "'", pack.money);
             return problems;
         }
@@ -140,6 +156,26 @@ namespace Hidden.Core
     {
         public string id;
         public int pay;
+    }
+
+    // What a guard carries, and how near his back the player must be.
+    [Serializable]
+    public class StealDef
+    {
+        public float rangeCells;
+        public int min;
+        public int max;
+    }
+
+    // Paid at the end of a won level: the first three once per level, the envelope and stealing at a share of it once the level was won.
+    [Serializable]
+    public class RewardsDef
+    {
+        public int unseen;
+        public int hearts;
+        public int fast;
+        public int envelope;
+        public float wonLevelShare;
     }
 
     // Money sold for real money; the shown price is the fake store's, a player build asks the real one.

@@ -22,6 +22,8 @@ namespace Hidden.Game
         const int CrashFont = 36;
         const float CrashWidth = 140f;
         const float CrashHeight = 56f;
+        // Never a Strings key, so no real hint can be mistaken for the teaching.
+        const string TeachKey = "teach";
 
         [SerializeField] Canvas canvas;
         [SerializeField] HiddenConfig config;
@@ -45,6 +47,13 @@ namespace Hidden.Game
         Text hint;
         Image crash;
         Text crashLabel;
+        Image gain;
+        Text gainLabel;
+        float gainLeft;
+        Vec2 gainAt;
+        // The start hints still to come; one past the end when there are none.
+        readonly string[] taught = new string[2];
+        int taughtNext = 2;
         Kit kit;
         KitPad pad;
         string hintKey;
@@ -53,6 +62,7 @@ namespace Hidden.Game
 
         public string HintText => hint.gameObject.activeSelf ? hint.text : "";
         public bool CrashShown => crash.gameObject.activeSelf;
+        public string GainText => gain.gameObject.activeSelf ? gainLabel.text : "";
         public bool ButtonShown(int place) => buttons[place].Root.gameObject.activeSelf;
         public Color RimColour(int place) => buttons[place].Rim.color;
         public string CountText(int place) => buttons[place].Count.text;
@@ -75,6 +85,7 @@ namespace Hidden.Game
             laidFor = Vector4.zero;
             HideHint();
             crash.gameObject.SetActive(false);
+            gain.gameObject.SetActive(false);
         }
 
         void Build()
@@ -106,6 +117,10 @@ namespace Hidden.Game
             crashLabel = ShopUi.Label(crash.transform, "Label", font, look.noise, TextAnchor.MiddleCenter);
             crashLabel.text = Strings.Get(Strings.Key.Crash);
             ShopUi.Stretch(crashLabel.rectTransform);
+            gain = ShopUi.Picture(transform, "Gain", square, config.view.background);
+            Corner(gain.rectTransform);
+            gainLabel = ShopUi.Label(gain.transform, "Label", font, look.money, TextAnchor.MiddleCenter);
+            ShopUi.Stretch(gainLabel.rectTransform);
         }
 
         // Measured from the screen's bottom left, like a touch.
@@ -141,11 +156,14 @@ namespace Hidden.Game
             hint.rectTransform.sizeDelta = new Vector2(HintWidth, HintHeight) * unit;
             crash.rectTransform.sizeDelta = new Vector2(CrashWidth, CrashHeight) * unit;
             crashLabel.fontSize = Mathf.RoundToInt(CrashFont * unit);
+            gain.rectTransform.sizeDelta = new Vector2(CrashWidth, CrashHeight) * unit;
+            gainLabel.fontSize = Mathf.RoundToInt(CrashFont * unit);
         }
 
         // Says it for a moment; saying the same again only starts the time anew.
         public void Say(string key)
         {
+            taughtNext = taught.Length;
             hintLeft = config.view.kit.hintSeconds;
             if (key == hintKey) return;
             hintKey = key;
@@ -153,8 +171,35 @@ namespace Hidden.Game
             hint.gameObject.SetActive(true);
         }
 
+        // Two hints one after the other, for a level not yet won; any other hint cancels what is left.
+        public void Teach(string first, string second)
+        {
+            taught[0] = first;
+            taught[1] = second;
+            taughtNext = 0;
+            ShowNextTeaching();
+        }
+
+        void ShowNextTeaching()
+        {
+            hintLeft = config.view.kit.hintSeconds;
+            hintKey = TeachKey;
+            hint.text = taught[taughtNext++];
+            hint.gameObject.SetActive(true);
+        }
+
+        // A bill taken from a guard says how much; a new one replaces the old.
+        public void ShowGain(int amount, Vec2 at)
+        {
+            gainAt = at;
+            gainLeft = config.view.kit.gainSeconds;
+            gainLabel.text = MoneyText.Gain(amount);
+            gain.gameObject.SetActive(true);
+        }
+
         void HideHint()
         {
+            taughtNext = taught.Length;
             hintLeft = 0f;
             hintKey = null;
             hint.gameObject.SetActive(false);
@@ -164,12 +209,26 @@ namespace Hidden.Game
         {
             for (int i = 0; i < buttons.Length; i++) ShowButton(buttons[i], pad.SlotAt(i), run);
             ShowHint(run.Over, dt);
+            ShowGainChip(frame, width, height, dt);
 
             bool crashed = thrown.CrashSeconds >= 0f;
             if (crash.gameObject.activeSelf != crashed) crash.gameObject.SetActive(crashed);
             if (!crashed) return;
             var at = new Vector2(frame.ScreenX(thrown.CrashAt.X, width, height), frame.ScreenY(thrown.CrashAt.Y + config.view.kit.crashRise, height));
             crash.rectTransform.anchoredPosition = at / canvas.scaleFactor;
+        }
+
+        void ShowGainChip(CameraFrame frame, int width, int height, float dt)
+        {
+            if (!gain.gameObject.activeSelf) return;
+            gainLeft -= dt;
+            if (gainLeft <= 0f)
+            {
+                gain.gameObject.SetActive(false);
+                return;
+            }
+            var at = new Vector2(frame.ScreenX(gainAt.X, width, height), frame.ScreenY(gainAt.Y, height));
+            gain.rectTransform.anchoredPosition = at / canvas.scaleFactor;
         }
 
         void ShowButton(ItemButton b, int slot, Run run)
@@ -201,6 +260,11 @@ namespace Hidden.Game
             }
             if (hintKey == null) return;
             hintLeft -= dt;
+            if (hintLeft <= 0f && hintKey == TeachKey && taughtNext < taught.Length && !over)
+            {
+                ShowNextTeaching();
+                return;
+            }
             // These two speak to a finger that is still down.
             bool stale = hintKey == Strings.Key.HintLetGo || hintKey == Strings.Key.HintCancel;
             if (hintLeft <= 0f || over || stale) HideHint();

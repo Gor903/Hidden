@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 
 namespace Hidden.Core
 {
@@ -110,7 +109,7 @@ namespace Hidden.Core
             }
         }
 
-        static string Number(float value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+        static string Number(float value) => MoneyText.Number(value);
 
         void RaiseChanged() => Changed?.Invoke();
     }

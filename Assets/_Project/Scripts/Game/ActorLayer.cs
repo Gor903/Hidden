@@ -67,11 +67,14 @@ namespace Hidden.Game
         int usedOn = -1;
         float turnedTo;
         float mapHeight;
+        float mapWidth;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
         public FigureClip PlayerClip => player.Animator.Clip;
 
         public ThrowView Thrown { get; private set; }
+
+        public LootView Looted { get; private set; }
 
         public bool PieShown(int index) => pies[index].Shown;
 
@@ -88,11 +91,12 @@ namespace Hidden.Game
             player?.View.Dress(dressed);
         }
 
-        public void Bind(StealthSim sim, GeneratedLevel level, Weapon weapon)
+        public void Bind(StealthSim sim, GeneratedLevel level, Weapon weapon, Loot loot = null)
         {
             ViewUtil.DiscardChildren(transform);
             ViewConfig view = config.view;
             mapHeight = level.Map.Height;
+            mapWidth = level.Map.Width;
             this.weapon = weapon;
             shotSeconds = 0f;
             shotNoiseSeconds = float.MaxValue;
@@ -138,6 +142,7 @@ namespace Hidden.Game
             smoke = new SmokeView(transform, disc, spriteMaterial, view.kit);
             Thrown = new ThrowView(transform, disc, itemArt, spriteMaterial, view);
             shock = new ShockView(transform, art.lens, spriteMaterial, view);
+            Looted = new LootView(transform, itemArt, spriteMaterial, view.kit, loot, level.Envelope);
             if (dressed == null) dressed = art.prisoner.Dress(Look.Default);
             player = NewPerson("Player", dressed, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
             Refresh(sim, 0f);
@@ -224,6 +229,23 @@ namespace Hidden.Game
             TurnTo(officers[guard].Last);
         }
 
+        // A guard robbed: the bill leaves him and he is reached for, unless another gesture is under way.
+        public BillPath Rob(int guard)
+        {
+            Vec2 from = officers[guard].Last;
+            var path = new BillPath(from, player.Last, mapWidth, config.view.kit);
+            Looted.Fly(path, player.Last);
+            if (player.Animator.Arm.Gesture == ItemGesture.None)
+            {
+                player.Animator.Arm.Start(ItemGesture.Reach);
+                TurnTo(from);
+            }
+            return path;
+        }
+
+        // The envelope is gone from the floor the moment it is taken.
+        public void TakeEnvelope() => Looted.Refresh(player.Last, 0f);
+
         void TurnTo(Vec2 to)
         {
             turnedTo = Vec2.Distance(to, player.Last) > MovedEpsilon ? (to - player.Last).AngleDegrees : player.LastFacing;
@@ -271,6 +293,7 @@ namespace Hidden.Game
             smoke.Refresh(sim.Smoke.Clouds);
             Thrown.Refresh(sim.Flights, dt);
             RefreshPlayer(sim, anim, view, dt);
+            Looted.Refresh(sim.PlayerPosition, dt);
             ShowUse();
             shotNoise.Show(shotFrom, shotNoiseSeconds);
 

@@ -141,13 +141,68 @@ namespace Hidden.Tests.Core
         [Test]
         public void AnyTruncation_StillLoads()
         {
-            const string whole = "1|owned=cap_red|worn=cap_red|money=cash:95,bottle:2,shock:1,take:bottle.shock";
+            const string whole = "1|owned=cap_red|worn=cap_red|money=cash:95,bottle:2,shock:1,take:bottle.shock|levels=level01.unseen";
             for (int length = 0; length <= whole.Length; length++)
             {
                 Reload(whole.Substring(0, length));
                 Assert.DoesNotThrow(save.Write, "cut at " + length);
             }
             Assert.AreEqual(95, save.Money);
+        }
+
+        [Test]
+        public void Winning_SavesMoneyAndMarks_InOneWrite()
+        {
+            Reload("1|money=cash:20");
+            store.Saves = 0;
+
+            save.Win("level01", 35, new[] { "unseen", "hearts" });
+
+            Assert.AreEqual(1, store.Saves);
+            StringAssert.Contains("cash:55", store.Text);
+            StringAssert.Contains("levels=level01.unseen.hearts", store.Text);
+            Assert.IsTrue(save.HasWon("level01"));
+            Assert.IsTrue(save.WasPaid("level01", "hearts"));
+            Assert.IsFalse(save.WasPaid("level01", "fast"));
+        }
+
+        [Test]
+        public void WinningNothing_StillMarksTheLevel()
+        {
+            store.Saves = 0;
+            int heard = 0;
+            save.Earned += (source, amount) => heard++;
+
+            save.Win("level01", 0, new string[0]);
+
+            Assert.AreEqual(1, store.Saves);
+            Assert.AreEqual(0, heard);
+            Reload();
+            Assert.IsTrue(save.HasWon("level01"));
+        }
+
+        [Test]
+        public void AnOldSave_HasWonNothing_AndKeepsItsClothes()
+        {
+            Reload("1|owned=cap_red|worn=cap_red|money=cash:40");
+            Assert.IsFalse(save.HasWon("level01"));
+            Assert.AreEqual(40, save.Money);
+            Assert.AreEqual("cap_red", save.Wardrobe.Worn.Cap.Id);
+            save.Write();
+            StringAssert.DoesNotContain("levels=", store.Text);
+        }
+
+        [Test]
+        public void BuyingAfterAWin_KeepsTheMarks()
+        {
+            Reload("1|money=cash:20");
+            save.Win("level01", 0, new[] { "fast" });
+
+            Assert.IsTrue(save.Buy(KitItem.Bottle));
+
+            Reload();
+            Assert.IsTrue(save.WasPaid("level01", "fast"));
+            Assert.AreEqual(20 - TestEconomy.BottlePrice, save.Money);
         }
     }
 }

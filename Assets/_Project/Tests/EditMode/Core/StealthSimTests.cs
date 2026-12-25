@@ -247,5 +247,86 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(0L, bytes);
             Assert.AreEqual(Outcome.Shot, sim.Outcome, "the run did not reach an alarm, a chase and a shot");
         }
+
+        static readonly string[] Hall =
+        {
+            "##########",
+            "#P.......#",
+            "##########",
+        };
+
+        [Test]
+        public void AGuard_CanBeRobbed_OnlyFromBehind()
+        {
+            var away = Sim(Hall, OfficerAt(2.5f, 1.5f, 0f));
+            var toward = Sim(Hall, OfficerAt(2.5f, 1.5f, 180f));
+            Assert.IsTrue(away.CanRob(0, 1.2f));
+            Assert.IsFalse(toward.CanRob(0, 1.2f));
+        }
+
+        [Test]
+        public void AStoppedGuard_CanBeRobbed_FromTheFront()
+        {
+            var sim = Sim(Hall, OfficerAt(2.5f, 1.5f, 180f));
+            Assert.IsFalse(sim.CanRob(0, 1.2f));
+            Assert.AreEqual(0, sim.Shock(new ShockDef { rangeCells = 2.5f, seconds = 4f }));
+            Assert.IsTrue(sim.CanRob(0, 1.2f));
+            Assert.IsTrue(sim.Officers[0].Stopped);
+        }
+
+        [Test]
+        public void ADownGuard_CanBeRobbed_AsHeIsOnlyStopped()
+        {
+            var sim = Sim(Hall, OfficerAt(2.5f, 1.5f, 180f));
+            Assert.AreEqual(0, sim.Shoot(new GunDef { rangeCells = 5f, hearCells = 1f }));
+            Assert.AreEqual(OfficerState.Down, sim.Officers[0].State);
+            Assert.IsTrue(sim.CanRob(0, 1.2f));
+        }
+
+        [Test]
+        public void NobodyIsRobbed_ThroughAWall()
+        {
+            var sim = Sim(new[] { "#####", "#P#.#", "#####" }, OfficerAt(3.5f, 1.5f, 0f));
+            Assert.IsFalse(sim.CanRob(0, 3f));
+        }
+
+        [Test]
+        public void NobodyIsRobbed_FromTooFar()
+        {
+            var sim = Sim(Hall, OfficerAt(3.5f, 1.5f, 0f));
+            Assert.IsFalse(sim.CanRob(0, 1.2f));
+            Assert.IsTrue(sim.CanRob(0, 2.2f));
+        }
+
+        [Test]
+        public void ASuspiciousCamera_IsNotice()
+        {
+            var sim = Sim(Corridor, CameraAt(5f, 1.5f, 180f));
+            Assert.IsFalse(sim.Noticed);
+            for (int i = 0; i < 2000 && sim.Cameras[0].Suspicion < Config.suspicion.suspiciousAt; i++) sim.Tick(Vec2.Zero, Dt);
+            Assert.GreaterOrEqual(sim.Cameras[0].Suspicion, Config.suspicion.suspiciousAt);
+            Assert.IsTrue(sim.Noticed);
+        }
+
+        [Test]
+        public void AGuardWhoOnlyWonders_IsNotice()
+        {
+            var sim = Sim(Corridor, OfficerAt(10.5f, 1.5f, 0f));
+            sim.Officers[0].Hear(new Vec2(12.5f, 1.5f));
+            Assert.AreEqual(OfficerState.Suspicious, sim.Officers[0].State);
+            Assert.IsTrue(sim.Noticed);
+        }
+
+        [Test]
+        public void AnAlertGuard_IsNotice_ACalmOneIsNot()
+        {
+            var calm = Sim(Corridor, OfficerAt(10.5f, 1.5f, 0f));
+            Run(calm, Vec2.Zero, 1f);
+            Assert.IsFalse(calm.Noticed);
+
+            var alert = Sim(Corridor, OfficerAt(4.5f, 1.5f, 180f));
+            Run(alert, Vec2.Zero, 0.3f);
+            Assert.IsTrue(alert.Noticed);
+        }
     }
 }

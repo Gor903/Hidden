@@ -97,5 +97,6 @@
             ]
         }
     ],
-    "fallbackSeed": 7
+    "fallbackSeed": 7,
+    "fastSeconds": 30.0
 }

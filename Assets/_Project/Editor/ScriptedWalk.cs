@@ -73,6 +73,26 @@ namespace Hidden.Editor
             return false;
         }
 
+        // Runs along the grid after the first guard until he has been robbed; false once he notices, or the ticks run out.
+        public static bool Rob(GameController controller, int maxTicks, float dt)
+        {
+            StealthSim sim = controller.Sim;
+            GridMap map = controller.Level.Map;
+            Officer officer = sim.Officers[0];
+            var path = new List<Cell>();
+            var scratch = new GridPath.Scratch(map);
+            for (int i = 0; i < maxTicks && officer.State == OfficerState.Calm && sim.Outcome == Outcome.Playing; i++)
+            {
+                if (controller.Run.Loot.Thefts > 0) return true;
+                Vec2 at = sim.PlayerPosition;
+                Vec2 goal = officer.Pose.Position;
+                if (GridPath.Find(map, Cell.Of(at), Cell.Of(goal), path, scratch) && path.Count > 2) goal = path[1].Center;
+                Vec2 toGoal = goal - at;
+                controller.Advance(toGoal * (RunPush / toGoal.Length), dt);
+            }
+            return controller.Run.Loot.Thefts > 0;
+        }
+
         public static bool TryNearestShadow(GridMap map, Cell from, out Cell nearest)
         {
             nearest = from;

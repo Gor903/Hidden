@@ -27,15 +27,12 @@
     ],
     "jobsAtFullPayPerDay": 3,
     "laterJobShare": 0.5,
-    "sideTasks": [
-        { "id": "envelope", "pay": 25 },
-        { "id": "ghost", "pay": 30 },
-        { "id": "fast", "pay": 15 }
-    ],
+    "steal": { "rangeCells": 1, "min": 10, "max": 50 },
+    "rewards": { "unseen": 30, "hearts": 20, "fast": 15, "envelope": 25, "wonLevelShare": 0.5 },
     "packs": [
         { "id": "money_small", "money": 200, "editorPrice": "$0.99" },
-        { "id": "money_medium", "money": 500, "editorPrice": "$1.99" },
-        { "id": "money_large", "money": 1500, "editorPrice": "$4.99" },
-        { "id": "money_huge", "money": 4000, "editorPrice": "$9.99" }
+        { "id": "money_medium", "money": 700, "editorPrice": "$2.99" },
+        { "id": "money_large", "money": 2800, "editorPrice": "$9.99" },
+        { "id": "money_huge", "money": 6500, "editorPrice": "$19.99" }
     ]
 }

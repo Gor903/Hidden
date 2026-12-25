@@ -12,7 +12,18 @@ namespace Hidden.Core
             public const string Caught = "caught";
             public const string Shot = "shot";
             public const string TryAgain = "try_again";
-            public const string Escaped = "escaped";
+            public const string LevelEscaped = "level_escaped";
+            public const string YourRewards = "your_rewards";
+            public const string RewardUnseen = "reward_unseen";
+            public const string RewardHearts = "reward_hearts";
+            public const string RewardFast = "reward_fast";
+            public const string RewardEnvelope = "reward_envelope";
+            public const string RewardStolen = "reward_stolen";
+            public const string RewardStolenMany = "reward_stolen_many";
+            public const string RewardNothing = "reward_nothing";
+            public const string RewardTotal = "reward_total";
+            public const string HintSteal = "hint_steal";
+            public const string HintStealTurns = "hint_steal_turns";
             public const string PlayAgain = "play_again";
             public const string Shop = "shop";
             public const string TabSkin = "tab_skin";
@@ -104,7 +115,18 @@ namespace Hidden.Core
             [Key.Caught] = "Caught!",
             [Key.Shot] = "Shot!",
             [Key.TryAgain] = "Try again",
-            [Key.Escaped] = "Escaped!",
+            [Key.LevelEscaped] = "Level {0}: escaped!",
+            [Key.YourRewards] = "Your rewards",
+            [Key.RewardUnseen] = "Nobody noticed you",
+            [Key.RewardHearts] = "Finished with {0} hearts",
+            [Key.RewardFast] = "Escaped in {0} seconds",
+            [Key.RewardEnvelope] = "Found the envelope",
+            [Key.RewardStolen] = "Stolen from a guard",
+            [Key.RewardStolenMany] = "Stolen from {0} guards",
+            [Key.RewardNothing] = "Nothing this time. Find the envelope or steal from a guard.",
+            [Key.RewardTotal] = "Together",
+            [Key.HintSteal] = "Get close behind a guard and you steal {0} to {1}",
+            [Key.HintStealTurns] = "No button needed. If he turns around, he sees you.",
             [Key.PlayAgain] = "Play again",
             [Key.Shop] = "Shop",
             [Key.TabSkin] = "Skin",
@@ -194,6 +216,8 @@ namespace Hidden.Core
 
         // A missing key is a content bug, not a crash: the key itself shows up in a screenshot.
         public static string Get(string key) => TryGet(key, out string value) ? value : key;
+
+        public static string Get(string key, object arg0, object arg1) => string.Format(Get(key), arg0, arg1);
 
         public static string Get(string key, object arg0) => string.Format(Get(key), arg0);
     }

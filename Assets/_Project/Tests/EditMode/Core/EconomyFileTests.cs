@@ -47,11 +47,28 @@ namespace Hidden.Tests.Core
             def.gun = null;
             def.smoke.cellsPerSecond = 0f;
             def.bottle.hearCells = 0f;
+            def.rewards = null;
+            def.steal.rangeCells = 0f;
+            def.steal.max = def.steal.min - 1;
 
             List<string> problems = def.Validate();
 
-            foreach (string part in new[] { "no price for 'bottle'", "unknown id 'sword'", "price of 'sword'", "kindsPerLevel", "shock is missing", "'rope' cannot be given", "gun is missing", "smoke.cellsPerSecond", "bottle.hearCells" })
+            foreach (string part in new[] { "no price for 'bottle'", "unknown id 'sword'", "price of 'sword'", "kindsPerLevel", "shock is missing", "'rope' cannot be given", "gun is missing", "smoke.cellsPerSecond", "bottle.hearCells", "rewards is missing", "steal.rangeCells", "steal.max" })
                 Assert.IsTrue(problems.Any(p => p.Contains(part)), part);
+        }
+
+        [Test]
+        public void StealingReaches_FurtherThanACatch()
+        {
+            Assert.Greater(Shipped().steal.rangeCells, new OfficerConfig().catchDistance);
+        }
+
+        [Test]
+        public void ThePacks_AreTheAgreedOnes()
+        {
+            PackDef[] packs = Shipped().packs;
+            CollectionAssert.AreEqual(new[] { 200, 700, 2800, 6500 }, packs.Select(p => p.money));
+            CollectionAssert.AreEqual(new[] { "$0.99", "$2.99", "$9.99", "$19.99" }, packs.Select(p => p.editorPrice));
         }
 
         [Test]

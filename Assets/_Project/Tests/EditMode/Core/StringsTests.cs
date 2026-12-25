@@ -42,5 +42,21 @@ namespace Hidden.Tests.Core
             Assert.AreEqual("Tone 5", Strings.Get(Strings.Key.ItemTone5));
             Assert.AreEqual("Restore purchases", Strings.Get(Strings.Key.RestorePurchases));
         }
+
+        [Test]
+        public void RewardTexts_AreWorded()
+        {
+            Assert.AreEqual("Level 3: escaped!", Strings.Get(Strings.Key.LevelEscaped, 3));
+            Assert.AreEqual("Nobody noticed you", new RewardLine(RewardKind.Unseen, 30).Text);
+            Assert.AreEqual("Finished with 3 hearts", new RewardLine(RewardKind.Hearts, 20, 3f).Text);
+            Assert.AreEqual("Escaped in 30 seconds", new RewardLine(RewardKind.Fast, 15, 30f).Text);
+            Assert.AreEqual("Escaped in 7.5 seconds", new RewardLine(RewardKind.Fast, 15, 7.5f).Text);
+            Assert.AreEqual("Found the envelope", new RewardLine(RewardKind.Envelope, 25).Text);
+            Assert.AreEqual("Stolen from a guard", new RewardLine(RewardKind.Stolen, 20, 1f).Text);
+            Assert.AreEqual("Stolen from 2 guards", new RewardLine(RewardKind.Stolen, 20, 2f).Text);
+            Assert.AreEqual("+35", MoneyText.Gain(35));
+            Assert.AreEqual("+1,200", MoneyText.Gain(1200));
+            Assert.AreEqual("Get close behind a guard and you steal 10 to 50", Strings.Get(Strings.Key.HintSteal, 10, 50));
+        }
     }
 }

@@ -205,3 +205,6 @@ MonoBehaviour:
   guard_capOff: {fileID: -1683775038, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_bill: {fileID: 2116543709, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_ring: {fileID: -1880604621, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_envelope: {fileID: -1561616061, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_eye: {fileID: 977853156, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_clock: {fileID: 1832897931, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}

@@ -97,8 +97,9 @@ namespace Hidden.Editor
             StickView stickView;
             ShopScreen shop;
             KitScreen kitScreen;
+            EscapedScreen escaped;
             KitHud kitHud;
-            BuildUi(config, square, disc, heart, shopArt, out hud, out stickView, out kitHud, out kitScreen, out shop);
+            BuildUi(config, square, disc, heart, shopArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop);
             BuildEventSystem();
 
             Set(controller, "config", config);
@@ -111,6 +112,7 @@ namespace Hidden.Editor
             Set(controller, "kitInput", kitInput);
             Set(controller, "kitHud", kitHud);
             Set(controller, "kitScreen", kitScreen);
+            Set(controller, "escaped", escaped);
             Set(controller, "hud", hud);
             Set(controller, "shop", shop);
             Set(controller, "boardCamera", camera);
@@ -121,7 +123,7 @@ namespace Hidden.Editor
         }
 
         static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt,
-            out Hud hud, out StickView stickView, out KitHud kitHud, out KitScreen kitScreen, out ShopScreen shop)
+            out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -176,8 +178,6 @@ namespace Hidden.Editor
 
             Panel(safe, "CaughtPanel", config, square, font, out GameObject caught, out Text caughtTitle, out Button caughtButton, out Text caughtLabel,
                 out Button caughtShop, out Text caughtShopLabel, out Button caughtKit, out Text caughtKitLabel);
-            Panel(safe, "EscapedPanel", config, square, font, out GameObject escaped, out Text escapedTitle, out Button escapedButton, out Text escapedLabel,
-                out Button escapedShop, out Text escapedShopLabel, out Button escapedKit, out Text escapedKitLabel);
 
             hud = canvasObject.AddComponent<Hud>();
             Set(hud, "levelLabel", label);
@@ -195,14 +195,6 @@ namespace Hidden.Editor
             Set(hud, "caughtShopLabel", caughtShopLabel);
             Set(hud, "caughtKitButton", caughtKit);
             Set(hud, "caughtKitLabel", caughtKitLabel);
-            Set(hud, "escapedPanel", escaped);
-            Set(hud, "escapedTitle", escapedTitle);
-            Set(hud, "escapedButton", escapedButton);
-            Set(hud, "escapedButtonLabel", escapedLabel);
-            Set(hud, "escapedShopButton", escapedShop);
-            Set(hud, "escapedShopLabel", escapedShopLabel);
-            Set(hud, "escapedKitButton", escapedKit);
-            Set(hud, "escapedKitLabel", escapedKitLabel);
 
             var stickObject = new GameObject("Stick", typeof(RectTransform));
             stickObject.transform.SetParent(canvasObject.transform, false);
@@ -230,6 +222,11 @@ namespace Hidden.Editor
             Set(itemButtons, "canvas", canvas);
             Set(itemButtons, "disc", disc);
             kitHud = itemButtons;
+
+            // Under the kit and the shop, which open over it from its buttons.
+            escaped = FullScreen<EscapedScreen>(canvasObject, "Escaped", config, square, font, shopArt);
+            Set(escaped, "heart", heart);
+            escaped.gameObject.SetActive(false);
 
             kitScreen = FullScreen<KitScreen>(canvasObject, "KitScreen", config, square, font, shopArt);
             kitScreen.gameObject.SetActive(false);

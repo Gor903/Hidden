@@ -34,6 +34,7 @@ namespace Hidden.Tests.PlayMode
 
         public override void TearDown()
         {
+            ShopServices.Override = null;
             GameController.SeedOverride = null;
             Time.captureFramerate = 0;
             base.TearDown();
@@ -41,6 +42,9 @@ namespace Hidden.Tests.PlayMode
 
         IEnumerator Boot(ulong? seed)
         {
+            // Winning writes the save, and that must not be the one a person plays with in this editor.
+            var store = new MemoryWardrobeStore();
+            ShopServices.Override = () => new ShopServices(store, new NullPurchaseService());
             GameController.SeedOverride = seed;
             screen = InputSystem.AddDevice<Touchscreen>();
             Time.captureFramerate = CaptureFramerate;
@@ -135,7 +139,7 @@ namespace Hidden.Tests.PlayMode
             for (int i = 0; i < SettleFrames; i++) yield return null;
 
             Assert.AreEqual(Outcome.Won, game.Sim.Outcome);
-            Assert.IsTrue(game.Hud.EscapedPanel.activeSelf, "the escaped panel should be showing");
+            Assert.IsTrue(game.Escaped.IsOpen, "the end screen should be showing");
             Assert.IsFalse(game.Hud.CaughtPanel.activeSelf);
             EndTouch(TouchId, origin);
         }

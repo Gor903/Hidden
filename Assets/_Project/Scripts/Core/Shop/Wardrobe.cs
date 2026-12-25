@@ -11,6 +11,7 @@ namespace Hidden.Core
         const string OwnedPrefix = "owned=";
         const string WornPrefix = "worn=";
         const string MoneyPrefix = "money=";
+        const string LevelsPrefix = "levels=";
         const char PartSeparator = '|';
         const char ItemSeparator = ',';
         const int MaxIdLength = 64;
@@ -30,6 +31,9 @@ namespace Hidden.Core
 
         // The wallet's part of the text, null when the save has none; the wardrobe only carries it.
         public string Money { get; set; }
+
+        // The won levels' part, null or empty when none was won; only carried too.
+        public string Levels { get; set; }
 
         public bool Owns(string id)
         {
@@ -78,6 +82,7 @@ namespace Hidden.Core
             };
             // The wallet's own text is always shorter; only a damaged one that no wallet has read can be this long.
             if (Money != null && Money.Length <= MaxKeptLength) sections.Add(MoneyPrefix + Money);
+            if (!string.IsNullOrEmpty(Levels) && Levels.Length <= MaxKeptLength) sections.Add(LevelsPrefix + Levels);
             sections.AddRange(kept);
             return string.Join(PartSeparator.ToString(), sections);
         }
@@ -97,6 +102,7 @@ namespace Hidden.Core
                 if (section.StartsWith(OwnedPrefix, StringComparison.Ordinal)) wardrobe.ReadOwned(section.Substring(OwnedPrefix.Length));
                 else if (section.StartsWith(WornPrefix, StringComparison.Ordinal)) worn.Add(section.Substring(WornPrefix.Length));
                 else if (section.StartsWith(MoneyPrefix, StringComparison.Ordinal)) wardrobe.ReadMoney(section.Substring(MoneyPrefix.Length));
+                else if (section.StartsWith(LevelsPrefix, StringComparison.Ordinal)) wardrobe.ReadLevels(section.Substring(LevelsPrefix.Length));
                 else if (IsSection(section) && keptLength + section.Length <= MaxKeptLength)
                 {
                     keptLength += section.Length;
@@ -111,6 +117,8 @@ namespace Hidden.Core
 
         // Whole, because only the wallet can tell its amounts from junk, and it is the one that keeps the junk small.
         void ReadMoney(string text) => Money = Money == null ? text : Money + ItemSeparator + text;
+
+        void ReadLevels(string text) => Levels = Levels == null ? text : Levels + ItemSeparator + text;
 
         void ReadOwned(string ids)
         {

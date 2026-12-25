@@ -96,6 +96,21 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(ItemGesture.None, arm.Gesture);
         }
 
+        [Test]
+        public void Reaching_TurnsHim_HoldsNothing_AndEnds()
+        {
+            var arm = new ItemArm(Config);
+            arm.Start(ItemGesture.Reach);
+            Run(arm, Config.armHoldSeconds / 2f);
+            Assert.AreEqual(90f, Arm(arm, Facing4.Right, 0f), Eps, "it points where he faces, like a point");
+            Assert.AreEqual(Config.armTowardDegrees, Arm(arm, Facing4.Front, -90f), Eps);
+            Assert.IsTrue(arm.Turns);
+            Assert.IsFalse(arm.Holds, "there is nothing in the hand");
+            Run(arm, Config.armHoldSeconds + Config.armOutSeconds);
+            Assert.AreEqual(ItemGesture.None, arm.Gesture);
+            Assert.AreEqual(FigurePose.Neutral.NearArm, Arm(arm, Facing4.Right, 0f), Eps);
+        }
+
         [TestCase(Facing4.Right, 1f, 0f)]
         [TestCase(Facing4.Left, -1f, 0f)]
         [TestCase(Facing4.Front, 0f, -1f)]

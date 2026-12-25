@@ -20,6 +20,7 @@ namespace Hidden.Game
         readonly Transform[] places = new Transform[PictureCount - 1];
         DressedArt dressed;
         Facing4 facing;
+        FigurePose shown = Pose;
         float unit = 1f;
 
         public RectTransform Root { get; }
@@ -37,10 +38,11 @@ namespace Hidden.Game
             }
         }
 
-        public void Show(DressedArt dressed, Facing4 facing)
+        public void Show(DressedArt dressed, Facing4 facing, FigurePose? pose = null)
         {
             this.dressed = dressed;
             this.facing = facing;
+            shown = pose ?? Pose;
             Draw();
         }
 
@@ -53,9 +55,9 @@ namespace Hidden.Game
 
         void Draw()
         {
-            FigureRig.Solve(Pose, facing, anim, body);
+            FigureRig.Solve(shown, facing, anim, body);
             FigurePart[] ranks = FigureRig.DrawOrder(facing);
-            HeadKind head = FigureRig.HeadSprite(facing, Pose.HeadTurn, out _);
+            HeadKind head = FigureRig.HeadSprite(facing, shown.HeadTurn, out _);
             for (int rank = 0; rank < ranks.Length; rank++)
             {
                 int part = (int)ranks[rank];
@@ -66,7 +68,7 @@ namespace Hidden.Game
             {
                 var layer = (WearLayer)i;
                 int index = FigureRig.PartCount + i;
-                bool seen = WearRig.TryView(layer, facing, Pose.HeadTurn, out HeadKind view);
+                bool seen = WearRig.TryView(layer, facing, shown.HeadTurn, out HeadKind view);
                 orders[index] = orders[(int)WearRig.PartOf(layer, facing)] + WearRig.OrderOffset(layer);
                 Put(index, seen ? dressed.layers[i].In(view) : null, WearRig.Place(layer, facing, view, body));
             }

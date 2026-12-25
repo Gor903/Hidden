@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // The one owner of the save: clothes and money share a single text, so only one object may read and write it.
+    // The one owner of the save: clothes, money and won levels share a single text, so only one object may read and write it.
     public sealed class PlayerSave
     {
         readonly IWardrobeStore store;
         readonly Wallet wallet;
+        readonly LevelRecord levels;
 
         public Wardrobe Wardrobe { get; }
         public EconomyDef Economy { get; }
@@ -23,6 +25,7 @@ namespace Hidden.Core
             Economy = economy;
             Wardrobe = Wardrobe.Load(store.Load());
             wallet = Wallet.Load(Wardrobe.Money, economy);
+            levels = LevelRecord.Load(Wardrobe.Levels);
         }
 
         public int Owned(KitItem item) => wallet.Owned(item);
@@ -47,6 +50,19 @@ namespace Hidden.Core
             return true;
         }
 
+        public bool HasWon(string level) => levels.Won(level);
+
+        public bool WasPaid(string level, string reward) => levels.Paid(level, reward);
+
+        // The money and the marks go in one write, so closing the game neither loses a reward nor pays it twice; the level is the source.
+        public void Win(string level, int amount, IReadOnlyList<string> onceOnly)
+        {
+            levels.Win(level);
+            foreach (string reward in onceOnly) levels.Pay(level, reward);
+            if (Earn(level, amount)) return;
+            Write();
+        }
+
         public bool Take(KitItem item) => Saved(wallet.Take(item));
 
         public bool Leave(KitItem item) => Saved(wallet.Leave(item));
@@ -54,6 +70,7 @@ namespace Hidden.Core
         public void Write()
         {
             Wardrobe.Money = wallet.Save();
+            Wardrobe.Levels = levels.Save();
             store.Save(Wardrobe.Save());
         }
 

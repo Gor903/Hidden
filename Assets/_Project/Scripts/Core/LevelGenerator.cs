@@ -11,6 +11,7 @@ namespace Hidden.Core
         readonly StealthConfig config;
         readonly GridMap map;
         readonly RouteSolver solver;
+        readonly Cell[] envelopeSpots;
 
         public LevelGenerator(LevelDef def, StealthConfig config)
         {
@@ -19,6 +20,7 @@ namespace Hidden.Core
             this.config = config;
             map = GridMap.Parse(def.map);
             solver = new RouteSolver(map, config);
+            envelopeSpots = EnvelopeSpots.In(map, config.generation.envelopeStartSteps);
             slots = def.slots ?? Array.Empty<EnemySlotDef>();
             allowedKinds = new EnemyKind[slots.Length][];
             for (int i = 0; i < slots.Length; i++)
@@ -36,7 +38,7 @@ namespace Hidden.Core
                 if (!solver.StaysUnseen(enemies, map.Start, config.generation.unseenStartSeconds)) continue;
                 SolveResult solution = solver.Solve(enemies);
                 if (!solution.Solvable) continue;
-                level = new GeneratedLevel(seed, map, enemies, solution, attempt);
+                level = new GeneratedLevel(seed, map, enemies, solution, attempt, EnvelopeSpots.Pick(envelopeSpots, seed));
                 return true;
             }
             level = null;

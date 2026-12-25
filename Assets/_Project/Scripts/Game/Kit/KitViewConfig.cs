@@ -49,6 +49,18 @@ namespace Hidden.Game
 
         public float shotNoiseWidth = 2.5f;
 
+        public float gainSeconds = 1.2f;
+        public float billOutShare = 0.25f;
+        public float billInShare = 0.3f;
+        public float billSide = 1.15f;
+        public float billRise = 0.25f;
+        public float chipRise = 1.15f;
+        public float billMargin = 0.7f;
+        public float billWidth = 0.93f;
+        public float billTilt = 14f;
+        public float envelopeWidth = 0.76f;
+        public float envelopeTilt = 8f;
+
         public Color frozen = new Color32(0x5C, 0xCB, 0xF5, 255);
         public Color held = new Color32(0xFF, 0xD9, 0x8A, 255);
         public Color down = new Color32(0x56, 0x61, 0x75, 255);
@@ -64,6 +76,11 @@ namespace Hidden.Game
         public Color button = new Color32(0x2D, 0x36, 0x46, 255);
         public Color buttonRim = new Color32(0x56, 0x61, 0x75, 255);
         public Color cancel = new Color32(0xE2, 0x4B, 0x4A, 255);
+        public Color moon = new Color32(0xFF, 0xD9, 0x8A, 255);
+        public Color stage = new Color32(0x26, 0x33, 0x4D, 255);
+        public Color grass = new Color32(0x2B, 0x3B, 0x33, 255);
+        public Color gate = new Color32(0x56, 0x61, 0x75, 255);
+        public Color gateOpen = new Color32(0x97, 0xC4, 0x59, 255);
         public float unlitAlpha = 0.35f;
     }
 }
