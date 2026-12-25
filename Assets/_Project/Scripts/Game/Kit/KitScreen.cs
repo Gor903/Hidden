@@ -128,7 +128,7 @@ namespace Hidden.Game
 
             itemName = Words(content, "ItemName", view.text, TextAnchor.MiddleLeft);
             info = Words(content, "Info", view.shop.muted, TextAnchor.UpperLeft);
-            info.horizontalOverflow = HorizontalWrapMode.Wrap;
+            ShopUi.ShrinkToFit(info);
             info.lineSpacing = InfoLineSpacing;
 
             Image choice = ShopUi.Picture(content, "Choice", square, view.wall);
@@ -150,6 +150,7 @@ namespace Hidden.Game
             card.Face = ShopUi.Picture(root, "Face", square, view.wallFront);
             card.Icon = ShopUi.Picture(root, "Icon", art.Of(def.Item), def.Ready ? Color.white : new Color(1f, 1f, 1f, view.kit.unlitAlpha));
             card.Name = Words(root, "Name", def.Ready ? view.text : view.shop.muted, TextAnchor.MiddleCenter, Strings.Get(def.NameKey));
+            ShopUi.ShrinkToFit(card.Name);
             card.Price = Words(root, "Price", def.Ready ? view.kit.money : view.shop.muted, TextAnchor.MiddleCenter,
                 def.Ready ? MoneyText.Of(kit.Price(def.Item)) : Strings.Get(Strings.Key.ComingSoon));
             card.Bill = ShopUi.Picture(root, "Bill", art.ui_bill, Color.white);

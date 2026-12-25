@@ -74,7 +74,8 @@ namespace Hidden.Tests.Game
             {
                 if (text.text.Length == 0) continue;
                 Rect box = text.rectTransform.rect;
-                if (text.horizontalOverflow == HorizontalWrapMode.Overflow) Assert.LessOrEqual(text.preferredWidth, box.width + 1f, text.name + ": " + text.text);
+                if (text.resizeTextForBestFit) Assert.IsTrue(ShowsAll(text), text.name + ": " + text.text);
+                else if (text.horizontalOverflow == HorizontalWrapMode.Overflow) Assert.LessOrEqual(text.preferredWidth, box.width + 1f, text.name + ": " + text.text);
                 else Assert.LessOrEqual(text.preferredHeight, box.height + 1f, text.name + ": " + text.text);
             }
         }
@@ -88,8 +89,26 @@ namespace Hidden.Tests.Game
                 screen.CardButton(item.Item).onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 Text info = screen.GetComponentsInChildren<Text>().First(t => t.name == "Info");
-                Assert.LessOrEqual(info.preferredHeight, info.rectTransform.rect.height + 1f, item.Id);
+                Assert.IsTrue(ShowsAll(info), item.Id);
             }
+        }
+
+        // A longer text stands in for a phone's wider font.
+        [Test]
+        public void WordsTooWideForTheirPlace_GetSmaller_AndAreAllThere()
+        {
+            Open("cash:0");
+            Text info = screen.GetComponentsInChildren<Text>().First(t => t.name == "Info");
+            info.text = info.text + " " + info.text;
+            Assert.Greater(info.preferredHeight, info.rectTransform.rect.height, "the setup needs a text that does not fit");
+            Assert.IsTrue(ShowsAll(info));
+        }
+
+        static bool ShowsAll(Text text)
+        {
+            var drawn = new TextGenerator();
+            drawn.Populate(text.text, text.GetGenerationSettings(text.rectTransform.rect.size));
+            return drawn.characterCountVisible == text.text.Length;
         }
     }
 }
