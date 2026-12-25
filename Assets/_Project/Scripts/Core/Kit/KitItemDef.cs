@@ -10,17 +10,14 @@ namespace Hidden.Core
         public string InfoKey { get; }
         // Aimed by dragging; the others work at one tap.
         public bool Thrown { get; }
-        // False until its rule is built: it is shown, but never sold or taken into a level.
-        public bool Ready { get; }
 
-        public KitItemDef(KitItem item, string id, string nameKey, string infoKey, bool thrown, bool ready)
+        public KitItemDef(KitItem item, string id, string nameKey, string infoKey, bool thrown)
         {
             Item = item;
             Id = id;
             NameKey = nameKey;
             InfoKey = infoKey;
             Thrown = thrown;
-            Ready = ready;
         }
     }
 }

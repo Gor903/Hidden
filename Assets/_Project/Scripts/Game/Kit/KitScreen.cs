@@ -148,13 +148,11 @@ namespace Hidden.Game
             Transform root = card.Frame.transform;
             card.Button = ShopUi.Press(card.Frame, () => kit.Tap(def.Item));
             card.Face = ShopUi.Picture(root, "Face", square, view.wallFront);
-            card.Icon = ShopUi.Picture(root, "Icon", art.Of(def.Item), def.Ready ? Color.white : new Color(1f, 1f, 1f, view.kit.unlitAlpha));
-            card.Name = Words(root, "Name", def.Ready ? view.text : view.shop.muted, TextAnchor.MiddleCenter, Strings.Get(def.NameKey));
+            card.Icon = ShopUi.Picture(root, "Icon", art.Of(def.Item), Color.white);
+            card.Name = Words(root, "Name", view.text, TextAnchor.MiddleCenter, Strings.Get(def.NameKey));
             ShopUi.ShrinkToFit(card.Name);
-            card.Price = Words(root, "Price", def.Ready ? view.kit.money : view.shop.muted, TextAnchor.MiddleCenter,
-                def.Ready ? MoneyText.Of(kit.Price(def.Item)) : Strings.Get(Strings.Key.ComingSoon));
+            card.Price = Words(root, "Price", view.kit.money, TextAnchor.MiddleCenter, MoneyText.Of(kit.Price(def.Item)));
             card.Bill = ShopUi.Picture(root, "Bill", art.ui_bill, Color.white);
-            card.Bill.enabled = def.Ready;
             card.Taken = Words(root, "Taken", view.button, TextAnchor.MiddleCenter);
             card.Tag = ShopUi.Picture(root, "Tag", square, view.button);
             card.TagLabel = Words(card.Tag.transform, "Label", view.buttonText, TextAnchor.MiddleCenter);
@@ -241,7 +239,7 @@ namespace Hidden.Game
             BuyButton.interactable = canBuy;
             BuyButton.targetGraphic.color = canBuy ? view.button : view.wallFront;
             buyLabel.color = buyPrice.color = canBuy ? view.buttonText : view.shop.muted;
-            buyLabel.text = Strings.Get(priced ? Strings.Key.BuyForMoney : button == KitButton.HaveMost ? Strings.Key.HaveMost : Strings.Key.ComingSoon);
+            buyLabel.text = Strings.Get(priced ? Strings.Key.BuyForMoney : Strings.Key.HaveMost);
             buyPrice.text = priced ? MoneyText.Of(kit.Price(kit.Selected.Item)) : "";
 
             // The words, the bill and the price stand in a row that is centred as a whole.
@@ -300,10 +298,10 @@ namespace Hidden.Game
             ShopUi.Place(card.Taken, layout.CardTaken, KitScreenLayout.TagFont * unit);
             card.TagLabel.fontSize = Mathf.RoundToInt(KitScreenLayout.TagFont * unit);
 
-            float extra = card.Def.Ready ? (PriceBillWidth + BillGap) * unit : 0f;
+            float extra = (PriceBillWidth + BillGap) * unit;
             Box price = layout.CardPrice;
             ShopUi.Place(card.Price, new Box(price.X + extra / 2f, price.Y, price.W, price.H),
-                (card.Def.Ready ? KitScreenLayout.CardPriceFont : KitScreenLayout.SubFont) * unit);
+                KitScreenLayout.CardPriceFont * unit);
             PlaceBill(card.Bill, PriceBillWidth, box.W / 2f - (card.Price.preferredWidth + BillGap * unit) / 2f, price.Y + price.H / 2f);
         }
 

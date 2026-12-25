@@ -15,10 +15,11 @@
         { "id": "gun", "price": 200 }
     ],
     "bottle": { "throwCells": 12, "hearCells": 6, "cellsPerSecond": 12, "minSeconds": 0.35 },
-    "smoke": { "throwCells": 3, "widthCells": 2, "seconds": 5 },
+    "smoke": { "throwCells": 3, "widthCells": 2, "seconds": 5, "cellsPerSecond": 8, "minSeconds": 0.35 },
     "jammer": { "seconds": 8 },
     "shock": { "rangeCells": 3, "seconds": 6 },
     "knife": { "rangeCells": 1, "seconds": 10 },
+    "gun": { "rangeCells": 20, "hearCells": 40 },
     "jobs": [
         { "id": "laundry", "pay": 20 },
         { "id": "kitchen", "pay": 20 },

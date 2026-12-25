@@ -39,27 +39,58 @@ namespace Hidden.Core
             if (pauseLeft <= 0f) StartLife();
         }
 
-        public Vec2 BottleLanding(Vec2 aim) => Sim.BottleLanding(aim, Kit.Economy.bottle);
+        // Where the thrown item in that slot would land.
+        public Vec2 ThrowLanding(int slot, Vec2 aim) =>
+            Sim.ThrowLanding(aim, Kit.ItemIn(slot) == KitItem.Smoke ? Kit.Economy.smoke.throwCells : Kit.Economy.bottle.throwCells);
 
         // The item is spent only when the sim took the action.
-        public bool Throw(int slot, Vec2 aim) =>
-            Kit.Has(slot, KitItem.Bottle) && Sim.ThrowBottle(aim, Kit.Economy.bottle) && Kit.Use(slot);
-
-        // The guard within reach of the electroshock in that slot, or -1.
-        public int ShockTarget(int slot) => Kit.Has(slot, KitItem.Shock) ? Sim.ShockTarget(Kit.Economy.shock) : -1;
-
-        // The guard it froze, or -1 when nothing happened and nothing was spent.
-        public int Shock(int slot)
+        public bool Throw(int slot, Vec2 aim)
         {
-            if (!Kit.Has(slot, KitItem.Shock)) return -1;
-            int target = Sim.Shock(Kit.Economy.shock);
-            if (target >= 0) Kit.Use(slot);
-            return target;
+            if (Kit.Left(slot) <= 0) return false;
+            switch (Kit.ItemIn(slot))
+            {
+                case KitItem.Bottle: return Sim.ThrowBottle(aim, Kit.Economy.bottle) && Kit.Use(slot);
+                case KitItem.Smoke: return Sim.ThrowSmoke(aim, Kit.Economy.smoke) && Kit.Use(slot);
+                default: return false;
+            }
+        }
+
+        // The guard a tap on that slot would reach, or -1.
+        public int Target(int slot)
+        {
+            if (Kit.Left(slot) <= 0) return -1;
+            switch (Kit.ItemIn(slot))
+            {
+                case KitItem.Shock: return Sim.ShockTarget(Kit.Economy.shock);
+                case KitItem.Knife: return Sim.KnifeTarget(Kit.Economy.knife);
+                case KitItem.Gun: return Sim.GunTarget(Kit.Economy.gun);
+                default: return -1;
+            }
+        }
+
+        // Whether a tap on that slot would do anything now.
+        public bool CanTap(int slot) => Kit.Has(slot, KitItem.Jammer) ? Sim.CanJam : Target(slot) >= 0;
+
+        // True when the item worked and was spent; the guard is the one it reached, or -1 for the jammer.
+        public bool Tap(int slot, out int guard)
+        {
+            guard = -1;
+            if (Kit.Left(slot) <= 0) return false;
+            switch (Kit.ItemIn(slot))
+            {
+                case KitItem.Jammer: return Sim.Jam(Kit.Economy.jammer) && Kit.Use(slot);
+                case KitItem.Shock: guard = Sim.Shock(Kit.Economy.shock); break;
+                case KitItem.Knife: guard = Sim.Knife(Kit.Economy.knife); break;
+                case KitItem.Gun: guard = Sim.Shoot(Kit.Economy.gun); break;
+            }
+            return guard >= 0 && Kit.Use(slot);
         }
 
         void StartLife()
         {
+            StealthSim earlier = Sim;
             Sim = new StealthSim(Level, config);
+            if (earlier != null) Sim.KeepDown(earlier);
             Weapon = Lives > 1 ? Weapon.Taser : Weapon.Gun;
         }
 

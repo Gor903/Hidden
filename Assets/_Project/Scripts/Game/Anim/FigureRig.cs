@@ -87,12 +87,30 @@ namespace Hidden.Game
             else if (f == Facing4.Back) SolveDepth(p, -1f, hip, c, into);
             else SolveSide(p, hip, into);
 
+            if (p.Roll != 0f) Roll(into, p.Roll);
             bool mirror = f == Facing4.Right;
             if (mirror) Mirror(into);
             if (f == Facing4.Front || f == Facing4.Back)
             {
                 HeadSprite(f, p.HeadTurn, out bool mirrored);
                 if (mirrored) into[(int)FigurePart.Head].ScaleX = -1f;
+            }
+        }
+
+        // Tips every part about the middle of the standing figure, sinking as it goes so a fully lying one has its middle where his feet were.
+        static void Roll(PartPlacement[] into, float roll)
+        {
+            float c = Cos(-roll);
+            float s = Sin(-roll);
+            float middle = StandingHeight / 2f;
+            float sink = Math.Abs(s);
+            for (int i = 0; i < PartCount; i++)
+            {
+                float y = into[i].Y - middle;
+                float x = into[i].X;
+                into[i].X = x * c - y * s;
+                into[i].Y = x * s + y * c + middle * (1f - sink);
+                into[i].Rotation -= roll;
             }
         }
 

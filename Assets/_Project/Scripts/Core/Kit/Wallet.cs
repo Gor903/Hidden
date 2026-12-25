@@ -33,7 +33,7 @@ namespace Hidden.Core
 
         public bool HasRoom => taken.Count < economy.kindsPerLevel;
 
-        public bool CanBuy(KitItem item) => KitCatalogue.Of(item).Ready && Money >= economy.Price(item) && Owned(item) < economy.maxOwned;
+        public bool CanBuy(KitItem item) => Money >= economy.Price(item) && Owned(item) < economy.maxOwned;
 
         public bool Buy(KitItem item)
         {
@@ -64,7 +64,7 @@ namespace Hidden.Core
 
         public bool Take(KitItem item)
         {
-            if (!HasRoom || Takes(item) || Owned(item) <= 0 || !KitCatalogue.Of(item).Ready) return false;
+            if (!HasRoom || Takes(item) || Owned(item) <= 0) return false;
             taken.Add(item);
             return true;
         }

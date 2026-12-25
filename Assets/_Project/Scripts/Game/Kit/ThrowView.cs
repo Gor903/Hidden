@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    // The aim's dots, the bottles in the air and what they leave; sprites are made up front or with their flight, so a frame allocates nothing.
+    // The aim's dots, the items in the air and what a bottle leaves; sprites are made up front or with their flight, so a frame allocates nothing.
     public sealed class ThrowView
     {
         const float FullCircle = 360f;
@@ -12,13 +12,12 @@ namespace Hidden.Game
         const float BottleUnits = 40f;
         const float RingUnits = 32f;
         const float ShardUnits = 18f;
-        const int Rings = 3;
 
-        // One bottle and its crash.
+        // One thrown item, and the crash if it was a bottle.
         sealed class Throw
         {
-            public SpriteRenderer Bottle;
-            public SpriteRenderer[] Ring;
+            public SpriteRenderer Item;
+            public NoiseRings Rings;
             public SpriteRenderer[] Shard;
             public int Landings;
             public float Seconds;
@@ -83,23 +82,24 @@ namespace Hidden.Game
 
         void Refresh(Throw t, Flight flight, float dt)
         {
-            t.Bottle.enabled = flight.Flying;
+            t.Item.enabled = flight.Flying;
             t.Seconds += dt;
             if (flight.Flying)
             {
-                Put(t.Bottle, new ThrowArc(flight.From, flight.To, look.handHeight, look.risePerCell).At(flight.Progress));
-                t.Bottle.transform.localRotation = Quaternion.Euler(0f, 0f, -look.spinDegreesPerSecond * t.Seconds % FullCircle);
+                t.Item.sprite = art.Of(flight.Item);
+                Put(t.Item, new ThrowArc(flight.From, flight.To, look.handHeight, look.risePerCell).At(flight.Progress));
+                t.Item.transform.localRotation = Quaternion.Euler(0f, 0f, -look.spinDegreesPerSecond * t.Seconds % FullCircle);
             }
             if (flight.Landings != t.Landings)
             {
                 t.Landings = flight.Landings;
                 t.Seconds = 0f;
-                t.Crashed = true;
+                t.Crashed = flight.Item == KitItem.Bottle;
             }
             if (t.Crashed && (flight.Flying || t.Seconds >= look.crashSeconds))
             {
                 t.Crashed = false;
-                for (int i = 0; i < t.Ring.Length; i++) t.Ring[i].enabled = false;
+                t.Rings.Hide();
                 for (int i = 0; i < t.Shard.Length; i++) t.Shard[i].enabled = false;
             }
             if (t.Crashed) ShowCrash(t, flight.To);
@@ -114,16 +114,7 @@ namespace Hidden.Game
             }
             float left = 1f - t.Seconds / look.crashSeconds;
             float spread = Mathf.Clamp01(t.Seconds / look.shardFlySeconds);
-            for (int i = 0; i < t.Ring.Length; i++)
-            {
-                t.Ring[i].enabled = true;
-                Color c = look.noise;
-                c.a = (look.ringAlpha - look.ringFade * i) * left;
-                t.Ring[i].color = c;
-                float size = look.ringWidth * (1f + look.ringGrow * i) * spread / RingUnits;
-                t.Ring[i].transform.localScale = new Vector3(size, size * look.squash, 1f);
-                Put(t.Ring[i], at);
-            }
+            t.Rings.Show(at, t.Seconds);
             for (int i = 0; i < t.Shard.Length; i++)
             {
                 t.Shard[i].enabled = true;
@@ -137,18 +128,13 @@ namespace Hidden.Game
 
         Throw NewThrow(int index)
         {
-            string name = "Bottle" + index;
+            string name = "Thrown" + index;
             var made = new Throw
             {
-                Bottle = ViewUtil.Quad(parent, name, art.kit_bottle, material, Color.white, Vector2.zero, Vector2.one * (look.bottleLength / BottleUnits), SortOrder.Shot),
-                Ring = new SpriteRenderer[Rings],
+                Item = ViewUtil.Quad(parent, name, art.kit_bottle, material, Color.white, Vector2.zero, Vector2.one * (look.bottleLength / BottleUnits), SortOrder.Shot),
+                Rings = new NoiseRings(parent, name, art.ui_ring, material, look, look.noise, look.ringWidth),
                 Shard = new SpriteRenderer[look.shards],
             };
-            for (int i = 0; i < made.Ring.Length; i++)
-            {
-                made.Ring[i] = ViewUtil.Quad(parent, name + "Ring" + i, art.ui_ring, material, look.noise, Vector2.zero, Vector2.zero, SortOrder.Shot - 1);
-                made.Ring[i].enabled = false;
-            }
             for (int i = 0; i < made.Shard.Length; i++)
             {
                 made.Shard[i] = ViewUtil.Quad(parent, name + "Shard" + i, art.kit_shard, material, look.shard, Vector2.zero, Vector2.one * (look.shardLength / ShardUnits), SortOrder.Shot);

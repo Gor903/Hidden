@@ -32,6 +32,8 @@ namespace Hidden.Game
         public float cheerArmDegrees = 15f;
 
         public float downSeconds = 0.35f;
+        public float fallenRollDegrees = 82f;
+        public float fallenArmSpread = 35f;
         public float flashSeconds = 0.1f;
         public float flashDiameter = 0.35f;
         public float tracerSeconds = 0.15f;
@@ -61,6 +63,16 @@ namespace Hidden.Game
         public float stainUnits = 5f;
         public float poolSeconds = 0.8f;
         public float poolWidth = 1f;
+
+        public float armInSeconds = 0.08f;
+        public float armHoldSeconds = 0.5f;
+        public float armOutSeconds = 0.2f;
+        public float throwSeconds = 0.15f;
+        public float armBackDegrees = 195f;
+        public float armThrownDegrees = 60f;
+        public float armAwayDegrees = 125f;
+        public float armTowardDegrees = 55f;
+        public float armPressDegrees = 110f;
 
         public float hideFadeSeconds = 0.25f;
         public float hiddenBrightness = 0.45f;

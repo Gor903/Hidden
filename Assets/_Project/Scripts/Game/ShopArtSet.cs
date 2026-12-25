@@ -24,6 +24,8 @@ namespace Hidden.Game
         public Sprite kit_knife;
         public Sprite kit_gun;
         public Sprite kit_shard;
+        public Sprite guard_headOut;
+        public Sprite guard_capOff;
         public Sprite ui_bill;
         public Sprite ui_ring;
 

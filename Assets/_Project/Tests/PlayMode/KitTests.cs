@@ -99,5 +99,21 @@ namespace Hidden.Tests.PlayMode
 
             Assert.IsTrue(game.KitHud.ButtonShown(1));
         }
+
+        [UnityTest]
+        public IEnumerator TappingTheJammer_SwitchesTheCamerasOff_AndBackOn()
+        {
+            yield return Boot("1|money=cash:0,jammer:1,take:jammer");
+            Vector2 button = game.KitHud.ButtonCentre(1);
+            BeginTouch(Thumb, button, screen: screen);
+            yield return null;
+            EndTouch(Thumb, button, screen: screen);
+            yield return null;
+
+            Assert.IsTrue(game.Sim.Jammed);
+            Assert.AreEqual(0, game.Save.Owned(KitItem.Jammer));
+            for (int frame = 0; frame < MaxSeconds * CaptureFramerate && game.Sim.Jammed; frame++) yield return null;
+            Assert.IsFalse(game.Sim.Jammed);
+        }
     }
 }

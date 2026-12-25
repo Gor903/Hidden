@@ -9,6 +9,7 @@ namespace Hidden.Tests.Game
     {
         const float Tick = 1f / 60f;
         const float Eps = 1e-3f;
+        const float MaxUnitsPerFrame = 12f;
         static readonly AnimConfig Config = new AnimConfig();
 
         static FigureAnimator Settled(FigureClip clip, bool torch = false, float facing = 0f)
@@ -215,6 +216,106 @@ namespace Hidden.Tests.Game
             });
 
             Assert.AreEqual(0L, bytes);
+        }
+
+        [Test]
+        public void Settle_StartsInsideTheClip()
+        {
+            var a = new FigureAnimator(Config, true);
+            a.Settle(FigureClip.Down, 180f, Config.downSeconds);
+            Assert.AreEqual(Facing4.Left, a.Facing);
+            Assert.AreEqual(90f, a.Pose.Lean, Eps, "he lies before the first tick");
+            a.Tick(FigureClip.Down, 180f, 0f, 0f, Tick);
+            Assert.AreEqual(90f, a.Pose.Lean, Eps, "and does not fall again");
+        }
+
+        [TestCase(0f, 1f)]
+        [TestCase(180f, -1f)]
+        [TestCase(90f, 1f)]
+        [TestCase(-90f, 1f)]
+        [TestCase(-170f, -1f)]
+        public void AFallenGuard_LiesFacingTheViewer_TippedToTheSideHeFaced(float facing, float side)
+        {
+            var a = new FigureAnimator(Config, true);
+            a.Settle(FigureClip.Fallen, facing, Config.downSeconds);
+            Assert.AreEqual(Facing4.Front, a.Facing, "front on, whichever way he looked");
+            Assert.AreEqual(side * Config.fallenRollDegrees, a.Pose.Roll, Eps);
+            Assert.AreEqual(Config.fallenArmSpread, a.Pose.ArmSpread, Eps, "arms out away from the body");
+            Assert.AreEqual(0f, a.Pose.Lean, Eps, "not squashed");
+            Assert.AreEqual(a.Pose.NearLeg, a.Pose.FarLeg, Eps, "legs together");
+            a.Tick(FigureClip.Fallen, facing, 0f, 0f, Tick);
+            Assert.AreEqual(Facing4.Front, a.Facing);
+            Assert.AreEqual(side * Config.fallenRollDegrees, a.Pose.Roll, Eps, "and does not fall again");
+        }
+
+        [Test]
+        public void AFallingGuard_MovesEveryPartSmoothly_FromTheFirstFrame()
+        {
+            FigureAnimator a = Settled(FigureClip.Idle, true, -90f);
+            var before = new PartPlacement[FigureRig.PartCount];
+            var after = new PartPlacement[FigureRig.PartCount];
+            FigureRig.Solve(a.Pose, a.Facing, Config, before);
+            float worst = 0f;
+            for (int i = 0; i < 40; i++)
+            {
+                a.Tick(FigureClip.Fallen, 0f, 0f, 0f, Tick);
+                FigureRig.Solve(a.Pose, a.Facing, Config, after);
+                for (int p = 0; p < FigureRig.PartCount; p++)
+                    worst = Math.Max(worst, Math.Max(Math.Abs(after[p].Y - before[p].Y), Math.Abs(after[p].X - before[p].X)));
+                (before, after) = (after, before);
+            }
+            Assert.Less(worst, MaxUnitsPerFrame, "no part jumps; a fall of this size needs about " + MaxUnitsPerFrame + " at most");
+        }
+
+        [Test]
+        public void AFallingGuard_StartsWhereHeStood()
+        {
+            FigureAnimator a = Settled(FigureClip.Idle, true, -90f);
+            var standing = new PartPlacement[FigureRig.PartCount];
+            var first = new PartPlacement[FigureRig.PartCount];
+            FigureRig.Solve(a.Pose, a.Facing, Config, standing);
+            a.Tick(FigureClip.Fallen, 0f, 0f, 0f, Tick);
+            FigureRig.Solve(a.Pose, a.Facing, Config, first);
+            Assert.AreEqual(standing[(int)FigurePart.Head].Y, first[(int)FigurePart.Head].Y, MaxUnitsPerFrame, "the head has not dropped yet");
+        }
+
+        [Test]
+        public void AFallingGuard_TipsOverFromUpright()
+        {
+            Assert.AreEqual(0f, ClipLibrary.Evaluate(FigureClip.Fallen, 0f, 0f, false, Config).Roll, Eps);
+            float half = ClipLibrary.Evaluate(FigureClip.Fallen, 0f, Config.downSeconds / 2f, false, Config).Roll;
+            Assert.Greater(half, 0f);
+            Assert.Less(half, Config.fallenRollDegrees);
+        }
+
+        [Test]
+        public void ThePrisonersDown_StaysInSideProfile()
+        {
+            var a = new FigureAnimator(Config, false);
+            a.Settle(FigureClip.Down, 180f, Config.downSeconds);
+            Assert.AreEqual(Facing4.Left, a.Facing);
+            Assert.AreEqual(0f, a.Pose.Roll, Eps);
+            Assert.AreEqual(90f, a.Pose.Lean, Eps);
+            Assert.AreEqual(FigurePose.DefaultArmSpread, a.Pose.ArmSpread, Eps);
+        }
+
+        [Test]
+        public void TheItemArm_MovesOnlyTheNearArm_AndGivesItBack()
+        {
+            FigureAnimator plain = Settled(FigureClip.Walk);
+            FigureAnimator armed = Settled(FigureClip.Walk);
+            armed.Arm.Start(ItemGesture.Point);
+            for (int i = 0; i < 60; i++)
+            {
+                plain.Tick(FigureClip.Walk, 0f, 0.03f, 0f, Tick);
+                armed.Tick(FigureClip.Walk, 0f, 0.03f, 0f, Tick);
+                if (i == 0) Assert.AreEqual(90f, armed.Pose.NearArm, Eps, "level at once");
+                Assert.AreEqual(plain.Pose.NearLeg, armed.Pose.NearLeg);
+                Assert.AreEqual(plain.Pose.FarArm, armed.Pose.FarArm);
+                Assert.AreEqual(plain.Pose.UpperLift, armed.Pose.UpperLift);
+            }
+            Assert.AreEqual(ItemGesture.None, armed.Arm.Gesture);
+            Assert.AreEqual(plain.Pose.NearArm, armed.Pose.NearArm);
         }
     }
 }

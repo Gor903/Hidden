@@ -6,6 +6,7 @@ namespace Hidden.Core
         float seconds;
         float duration;
 
+        public KitItem Item { get; private set; }
         public Vec2 From { get; private set; }
         public Vec2 To { get; private set; }
         public bool Flying { get; private set; }
@@ -13,8 +14,9 @@ namespace Hidden.Core
         public int Landings { get; private set; }
         public float Progress => duration > 0f ? seconds / duration : 1f;
 
-        internal void Start(Vec2 from, Vec2 to, float duration)
+        internal void Start(KitItem item, Vec2 from, Vec2 to, float duration)
         {
+            Item = item;
             From = from;
             To = to;
             this.duration = duration;

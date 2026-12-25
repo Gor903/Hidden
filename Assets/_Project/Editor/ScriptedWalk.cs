@@ -46,9 +46,29 @@ namespace Hidden.Editor
             officer.RaiseAlert(sim.PlayerPosition);
             for (int i = 0; i < maxTicks && sim.Outcome == Outcome.Playing; i++)
             {
-                if (controller.Run.ShockTarget(shockSlot) >= 0) return true;
+                if (controller.Run.Target(shockSlot) >= 0) return true;
                 Vec2 toOfficer = officer.Pose.Position - sim.PlayerPosition;
                 controller.Advance(officer.Aiming ? toOfficer * (RunPush / toOfficer.Length) : Vec2.Zero, dt);
+            }
+            return false;
+        }
+
+        // Runs along the grid after the first officer until the tapped item would reach him; false once he notices.
+        public static bool CatchUp(GameController controller, int slot, int maxTicks, float dt)
+        {
+            StealthSim sim = controller.Sim;
+            GridMap map = controller.Level.Map;
+            Officer officer = sim.Officers[0];
+            var path = new List<Cell>();
+            var scratch = new GridPath.Scratch(map);
+            for (int i = 0; i < maxTicks && officer.State == OfficerState.Calm && sim.Outcome == Outcome.Playing; i++)
+            {
+                if (controller.Run.Target(slot) >= 0) return true;
+                Vec2 at = sim.PlayerPosition;
+                Vec2 goal = officer.Pose.Position;
+                if (GridPath.Find(map, Cell.Of(at), Cell.Of(goal), path, scratch) && path.Count > 2) goal = path[1].Center;
+                Vec2 toGoal = goal - at;
+                controller.Advance(toGoal * (RunPush / toGoal.Length), dt);
             }
             return false;
         }

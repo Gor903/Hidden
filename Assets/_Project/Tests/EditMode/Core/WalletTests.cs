@@ -51,7 +51,21 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
-        public void Buy_IsRefused_WhenTooDearFullOrNotBuilt()
+        public void EveryKind_CanBeBought_AndComesBackFromTheSave()
+        {
+            foreach (KitItemDef def in KitCatalogue.All)
+            {
+                Wallet wallet = Load("cash:20");
+                Assert.IsTrue(wallet.Buy(def.Item), def.Id);
+                Assert.AreEqual(20 - economy.Price(def.Item), wallet.Money, def.Id);
+                Wallet again = Load(wallet.Save());
+                Assert.AreEqual(1, again.Owned(def.Item), def.Id);
+                Assert.IsTrue(again.Takes(def.Item), def.Id);
+            }
+        }
+
+        [Test]
+        public void Buy_IsRefused_WhenTooDearOrFull()
         {
             Wallet poor = Load("cash:" + (TestEconomy.BottlePrice - 1));
             Assert.IsFalse(poor.Buy(KitItem.Bottle));
@@ -59,9 +73,6 @@ namespace Hidden.Tests.Core
 
             Wallet full = Load("cash:1000,bottle:5");
             Assert.IsFalse(full.Buy(KitItem.Bottle));
-            Assert.AreEqual(1000, full.Money);
-
-            foreach (KitItemDef def in KitCatalogue.All.Where(d => !d.Ready)) Assert.IsFalse(full.Buy(def.Item), def.Id);
             Assert.AreEqual(1000, full.Money);
         }
 
@@ -123,9 +134,10 @@ namespace Hidden.Tests.Core
         public void TheKit_HoldsTwoKinds_OnlyOwnedOnes()
         {
             Wallet wallet = Load("cash:0,bottle:1,shock:1,smoke:1,take:bottle.bottle.gun.smoke.shock");
-            Assert.IsTrue(wallet.Takes(KitItem.Bottle) && wallet.Takes(KitItem.Shock));
+            Assert.IsTrue(wallet.Takes(KitItem.Bottle) && wallet.Takes(KitItem.Smoke));
             Assert.IsFalse(wallet.HasRoom);
-            Assert.IsFalse(wallet.Takes(KitItem.Smoke), "not built, so it cannot come along");
+            Assert.IsFalse(wallet.Takes(KitItem.Gun), "none owned");
+            Assert.IsFalse(wallet.Takes(KitItem.Shock), "a third kind");
             Assert.IsFalse(wallet.Take(KitItem.Bottle), "twice");
 
             Assert.IsTrue(wallet.Leave(KitItem.Bottle));

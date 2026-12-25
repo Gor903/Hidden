@@ -98,5 +98,15 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(FigureClip.Caught, ClipPicker.Player(Outcome.Caught, Weapon.Gun, Stance.Run, true, Moving, Config));
             Assert.AreEqual(FigureClip.Down, ClipPicker.Player(Outcome.Shot, Weapon.Gun, Stance.Run, true, Moving, Config));
         }
+
+        [Test]
+        public void AHeldGuard_PutsHisHandsUp_AndADownOneLies()
+        {
+            foreach (Outcome outcome in new[] { Outcome.Playing, Outcome.Caught, Outcome.Won })
+            {
+                Assert.AreEqual(FigureClip.HandsUp, Officer(OfficerState.Held, outcome: outcome));
+                Assert.AreEqual(FigureClip.Fallen, Officer(OfficerState.Down, outcome: outcome));
+            }
+        }
     }
 }

@@ -12,6 +12,7 @@ namespace Hidden.Core
         readonly SuspicionConfig thresholds;
         readonly SuspicionMeter meter;
         readonly GridWalker walker;
+        readonly Smoke smoke;
 
         float calmTime;
         Vec2 lastSeen;
@@ -29,15 +30,16 @@ namespace Hidden.Core
         public bool Aiming => aimedSeconds > 0f;
         public bool Fired => aimedSeconds >= config.aimSeconds;
         // Out of action: he neither sees, hears, shoots nor catches.
-        public bool Stopped => State == OfficerState.Frozen;
-        // The share of the stop still to come, from 1 down to 0.
-        public float StopLeft => Stopped ? 1f - stoppedSeconds / stoppedFor : 0f;
+        public bool Stopped => State == OfficerState.Frozen || State == OfficerState.Held || State == OfficerState.Down;
+        // The share of the stop still to come, from 1 down to 0; nobody counts down for one who stays down.
+        public float StopLeft => Stopped && State != OfficerState.Down ? 1f - stoppedSeconds / stoppedFor : 0f;
 
-        public Officer(GridMap map, ICalmMotion calm, ViewField view, StealthConfig config)
+        public Officer(GridMap map, ICalmMotion calm, ViewField view, StealthConfig config, Smoke smoke = null)
         {
             this.map = map;
             this.calm = calm;
             this.view = view;
+            this.smoke = smoke;
             this.config = config.officer;
             thresholds = config.suspicion;
             meter = new SuspicionMeter(config.suspicion);
@@ -47,6 +49,7 @@ namespace Hidden.Core
 
         public void Tick(Vec2 player, float rangeMultiplier, float dt)
         {
+            if (State == OfficerState.Down) return;
             if (Stopped)
             {
                 stoppedSeconds += dt;
@@ -56,8 +59,8 @@ namespace Hidden.Core
             Act(dt);
 
             bool contact = IsNear(player, config.contactDistance);
-            bool focused = Vision.Sees(map, Pose, view.Focus, player, rangeMultiplier);
-            float exposure = focused ? 1f : Vision.Exposure(map, Pose, view, player, rangeMultiplier);
+            bool focused = Vision.Sees(map, Pose, view.Focus, player, rangeMultiplier, smoke);
+            float exposure = focused ? 1f : Vision.Exposure(map, Pose, view, player, rangeMultiplier, smoke);
             bool seen = contact || exposure > 0f;
             if (contact) meter.Fill();
             else if (focused) meter.Set(meter.Value + dt / config.reactionSeconds);
@@ -92,8 +95,22 @@ namespace Hidden.Core
         // When the time is up he searches the place it came from.
         public void Freeze(float seconds, Vec2 from) => Stop(OfficerState.Frozen, seconds, from);
 
+        // Hands up at the point of a knife; he searches afterwards like after a freeze.
+        public void Hold(float seconds, Vec2 from) => Stop(OfficerState.Held, seconds, from);
+
+        // Down for good, at the given spot, which is his own unless he fell in an earlier life.
+        public void PutDown(Pose at)
+        {
+            Stop(OfficerState.Down, 0f, at.Position);
+            Pose = at;
+        }
+
+        // Neither zone reaches that way, whatever the distance.
+        public bool HasBehind(Vec2 at) => Math.Abs(Angles.Delta(Pose.Facing, (at - Pose.Position).AngleDegrees)) > view.WidestHalfAngle;
+
         void Stop(OfficerState how, float seconds, Vec2 from)
         {
+            if (State == OfficerState.Down) return;
             State = how;
             stoppedSeconds = 0f;
             stoppedFor = seconds;

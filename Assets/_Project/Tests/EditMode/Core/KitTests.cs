@@ -40,6 +40,17 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void ItPacksAnyTwoKinds()
+        {
+            var tapped = new Kit(Save("cash:0,knife:1,gun:4,take:gun.knife", out _));
+            Assert.AreEqual(KitItem.Knife, tapped.ItemIn(0), "in the order of the kit screen");
+            Assert.AreEqual(KitItem.Gun, tapped.ItemIn(1));
+            Assert.AreEqual(2, tapped.Left(1));
+            var mixed = new Kit(Save("cash:0,jammer:1,smoke:1,take:jammer.smoke", out _));
+            Assert.AreEqual(KitItem.Smoke, mixed.ItemIn(0), "the thrown one first");
+        }
+
+        [Test]
         public void WithoutASave_ItIsEmpty()
         {
             var kit = new Kit();
@@ -50,12 +61,12 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
-        public void TheCatalogue_IsIndexedByKind_WithTwoReady()
+        public void TheCatalogue_IsIndexedByKind_WithOnlyTheThrownOnesAimed()
         {
             for (int i = 0; i < KitCatalogue.All.Count; i++) Assert.AreEqual((KitItem)i, KitCatalogue.All[i].Item);
             Assert.AreEqual(Enum.GetValues(typeof(KitItem)).Length, KitCatalogue.All.Count);
             foreach (KitItemDef def in KitCatalogue.All)
-                Assert.AreEqual(def.Item == KitItem.Bottle || def.Item == KitItem.Shock, def.Ready, def.Id);
+                Assert.AreEqual(def.Item == KitItem.Bottle || def.Item == KitItem.Smoke, def.Thrown, def.Id);
         }
     }
 }

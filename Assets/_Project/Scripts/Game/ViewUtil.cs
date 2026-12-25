@@ -52,6 +52,8 @@ namespace Hidden.Game
         public const int Camera = 9;
         public const int CameraLed = 10;
         public const int Figure = 11;
+        // Over every figure, which still shows through it.
+        public const int Smoke = 3900;
         public const int Shot = 4000;
         public const int Badge = 5000;
 

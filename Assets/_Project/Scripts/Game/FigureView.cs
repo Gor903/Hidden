@@ -22,6 +22,12 @@ namespace Hidden.Game
         const int GunOrder = 1;
         // Above the chain, which is worn on the same torso.
         const int StainOrder = 2;
+        // Over the hand and everything worn on it.
+        const int HeldOrder = 4;
+        const float CapX = 64f;
+        const float CapY = 4f;
+        const float CapFrom = 74f;
+        const float CapTilt = 24f;
         internal const float ChestUnits = 45f;
         internal const float LensSpriteWidth = 4f;
         internal const float LensSpriteHeight = 2f;
@@ -49,6 +55,7 @@ namespace Hidden.Game
         readonly SpriteRenderer badge;
         readonly SpriteRenderer barrel;
         readonly SpriteRenderer grip;
+        readonly SpriteRenderer held;
         readonly SpriteRenderer stain;
         readonly SpriteRenderer pool;
         readonly Transform stainTransform;
@@ -64,7 +71,9 @@ namespace Hidden.Game
         readonly AnimConfig anim;
         readonly bool torch;
         readonly float unit;
+        SpriteRenderer cap;
         DressedArt dressed;
+        KitItem heldItem;
         Facing4 shownFacing = NeverShown;
         int shownHeadTurn = int.MinValue;
         BadgeKind shownBadge = (BadgeKind)(-1);
@@ -126,6 +135,8 @@ namespace Hidden.Game
                 poolTransform = pool.transform;
                 stain.enabled = false;
                 pool.enabled = false;
+                held = ViewUtil.Quad(figure.transform, "Held", null, material, Color.white, Vector2.zero, Vector2.one, 0);
+                held.enabled = false;
                 return;
             }
 
@@ -146,6 +157,34 @@ namespace Hidden.Game
 
         // World points for a shot's two ends; the muzzle is only there on a figure that carries a gun.
         public Vector2 Muzzle => barrelTransform.TransformPoint(new Vector3(0f, -LensSpriteHeight, 0f));
+
+        // The working end of the item in the prisoner's hand, in the pose of the last frame.
+        public Vector2 ItemTip
+        {
+            get
+            {
+                HandRig.Tip(heldItem, HandRig.Place(heldItem, placements[(int)FigurePart.NearArm]), out float x, out float y);
+                return held.transform.parent.TransformPoint(new Vector3(x, y, 0f));
+            }
+        }
+
+        public bool Holding => held.enabled;
+
+        // What his hand holds the next time it is raised.
+        public void Hold(KitItem item, Sprite sprite)
+        {
+            heldItem = item;
+            held.sprite = sprite;
+        }
+
+        // The cap flies off the head to the floor beside it; share is how far the fall has come.
+        public void LoseCap(Sprite sprite, Material material, float share, bool toLeft)
+        {
+            if (cap == null) cap = ViewUtil.Quad(root, "Cap", sprite, material, Color.white, Vector2.zero, new Vector2(unit, unit), SortOrder.Pool);
+            float side = toLeft ? -1f : 1f;
+            cap.transform.localPosition = new Vector3(side * CapX * share * unit, Mathf.Lerp(CapFrom, CapY, share * share) * unit, 0f);
+            cap.transform.localRotation = Quaternion.Euler(0f, 0f, -side * CapTilt * share);
+        }
 
         // Shows at once on a figure already drawn, in the pose and shade of its last frame.
         public void Dress(DressedArt next)
@@ -215,6 +254,7 @@ namespace Hidden.Game
             }
 
             PlaceWorn(facing);
+            PlaceHeld(animator.Arm.Holds);
             Tint(animator.HideAmount, lensColor);
             ring.color = ringColor;
             ShowGun(animator.Clip == FigureClip.Aim);
@@ -234,7 +274,11 @@ namespace Hidden.Game
 
             FigurePart[] order = FigureRig.DrawOrder(facing);
             for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * WearRig.OrdersPerPart;
-            if (!torch) stain.sortingOrder = parts[(int)FigurePart.Torso].sortingOrder + StainOrder;
+            if (!torch)
+            {
+                stain.sortingOrder = parts[(int)FigurePart.Torso].sortingOrder + StainOrder;
+                held.sortingOrder = parts[(int)FigurePart.NearArm].sortingOrder + HeldOrder;
+            }
             if (torch)
             {
                 int gunOrder = parts[(int)FigurePart.FarArm].sortingOrder + GunOrder;
@@ -253,6 +297,18 @@ namespace Hidden.Game
 
             float shift = facing == Facing4.Left ? -OutlineShiftUnits : facing == Facing4.Right ? OutlineShiftUnits : 0f;
             outlineTransform.localPosition = new Vector3(shift, 0f, 0f);
+        }
+
+        void PlaceHeld(bool holds)
+        {
+            if (torch) return;
+            held.enabled = holds;
+            if (!holds) return;
+            PartPlacement p = HandRig.Place(heldItem, placements[(int)FigurePart.NearArm]);
+            Transform t = held.transform;
+            t.localPosition = new Vector3(p.X, p.Y, 0f);
+            t.localRotation = Quaternion.Euler(0f, 0f, p.Rotation);
+            t.localScale = new Vector3(p.ScaleX, p.ScaleY, 1f);
         }
 
         void PlaceWorn(Facing4 facing)
@@ -276,6 +332,7 @@ namespace Hidden.Game
                 var tint = new Color(brightness, brightness, brightness, 1f);
                 for (int i = 0; i < parts.Length; i++) parts[i].color = tint;
                 for (int i = 0; i < worn.Length; i++) worn[i].color = tint;
+                if (!torch) held.color = tint;
             }
             if (torch) parts[(int)FigurePart.Lens].color = lensColor;
 

@@ -116,6 +116,8 @@ MonoBehaviour:
       cheerHopUnits: 6
       cheerArmDegrees: 15
       downSeconds: 0.35
+      fallenRollDegrees: 82
+      fallenArmSpread: 35
       flashSeconds: 0.1
       flashDiameter: 0.35
       tracerSeconds: 0.15
@@ -141,6 +143,15 @@ MonoBehaviour:
       stainUnits: 5
       poolSeconds: 0.8
       poolWidth: 1
+      armInSeconds: 0.08
+      armHoldSeconds: 0.5
+      armOutSeconds: 0.2
+      throwSeconds: 0.15
+      armBackDegrees: 195
+      armThrownDegrees: 60
+      armAwayDegrees: 125
+      armTowardDegrees: 55
+      armPressDegrees: 110
       hideFadeSeconds: 0.25
       hiddenBrightness: 0.45
       hideOutlineAlpha: 0.9
@@ -197,7 +208,24 @@ MonoBehaviour:
       pieDisc: 0.27
       pieWedge: 0.215
       pieSteps: 40
+      cameraPieY: 0.65
+      smokeAlpha: 0.72
+      smokeThinnest: 0.45
+      smokeFadeSeconds: 0.8
+      puffs: 9
+      puffSize: 0.8
+      puffAlpha: 0.5
+      puffSeconds: 0.25
+      puffTurnDegrees: 14
+      shotNoiseWidth: 2.5
       frozen: {r: 0.36078432, g: 0.79607844, b: 0.9607843, a: 1}
+      held: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
+      down: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
+      smoke: {r: 0.6039216, g: 0.64705884, b: 0.72156864, a: 1}
+      puff: {r: 0.7882353, g: 0.80784315, b: 0.84705883, a: 1}
+      shotNoise: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
+      cameraOff: {r: 0.48235294, g: 0.5294118, b: 0.6117647, a: 1}
+      cameraOffLed: {r: 0.2901961, g: 0.31764707, b: 0.3882353, a: 1}
       aim: {r: 0.94509804, g: 0.9372549, b: 0.9098039, a: 1}
       noise: {r: 0.56078434, g: 0.8509804, b: 0.69803923, a: 1}
       shard: {r: 0.49803922, g: 0.827451, b: 0.6509804, a: 1}

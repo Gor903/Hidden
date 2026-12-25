@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Hidden.Core
 {
     // What the big button does for the selected item.
-    public enum KitButton { Buy, TooDear, HaveMost, ComingSoon }
+    public enum KitButton { Buy, TooDear, HaveMost }
 
     // What the button above it does: which kinds go into the level.
     public enum KitChoice { Hidden, Take, Leave, NoRoom }
@@ -31,7 +31,6 @@ namespace Hidden.Core
         {
             get
             {
-                if (!Selected.Ready) return KitButton.ComingSoon;
                 if (save.CanBuy(Selected.Item)) return KitButton.Buy;
                 return Owned(Selected.Item) >= save.Economy.maxOwned ? KitButton.HaveMost : KitButton.TooDear;
             }
@@ -41,7 +40,7 @@ namespace Hidden.Core
         {
             get
             {
-                if (!Selected.Ready || Owned(Selected.Item) == 0) return KitChoice.Hidden;
+                if (Owned(Selected.Item) == 0) return KitChoice.Hidden;
                 if (save.Takes(Selected.Item)) return KitChoice.Leave;
                 return save.HasRoom ? KitChoice.Take : KitChoice.NoRoom;
             }

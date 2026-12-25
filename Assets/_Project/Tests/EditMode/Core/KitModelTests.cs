@@ -16,18 +16,22 @@ namespace Hidden.Tests.Core
         [TestCase("cash:100", KitItem.Bottle, KitButton.Buy)]
         [TestCase("cash:1", KitItem.Bottle, KitButton.TooDear)]
         [TestCase("cash:100,bottle:5", KitItem.Bottle, KitButton.HaveMost)]
-        [TestCase("cash:100", KitItem.Smoke, KitButton.ComingSoon)]
-        [TestCase("cash:100", KitItem.Jammer, KitButton.ComingSoon)]
-        [TestCase("cash:100", KitItem.Knife, KitButton.ComingSoon)]
-        [TestCase("cash:100", KitItem.Gun, KitButton.ComingSoon)]
+        [TestCase("cash:100", KitItem.Smoke, KitButton.Buy)]
+        [TestCase("cash:100", KitItem.Jammer, KitButton.Buy)]
+        [TestCase("cash:100", KitItem.Knife, KitButton.Buy)]
+        [TestCase("cash:100", KitItem.Gun, KitButton.Buy)]
+        [TestCase("cash:16", KitItem.Gun, KitButton.TooDear)]
         public void TheButton_FitsTheSelectedItem(string money, KitItem item, KitButton expected)
         {
             KitModel kit = Model(money);
             kit.Tap(item);
             Assert.AreEqual(expected, kit.Button);
             int before = kit.Money;
+            int owned = kit.Owned(item);
             kit.Press();
-            Assert.AreEqual(expected == KitButton.Buy ? before - TestEconomy.BottlePrice : before, kit.Money);
+            bool bought = expected == KitButton.Buy;
+            Assert.AreEqual(bought ? before - TestEconomy.Def().Price(item) : before, kit.Money);
+            Assert.AreEqual(bought ? owned + 1 : owned, kit.Owned(item));
         }
 
         [Test]
@@ -70,6 +74,18 @@ namespace Hidden.Tests.Core
             CollectionAssert.AreEqual(new[] { "Close range", "Quiet", "4 seconds" }, kit.Chips);
             kit.Tap(KitItem.Bottle);
             CollectionAssert.AreEqual(new[] { "Long throw", "Loud" }, kit.Chips);
+            kit.Tap(KitItem.Smoke);
+            Assert.AreEqual("A cloud that no guard or camera sees through for 3 seconds.", kit.Info);
+            CollectionAssert.AreEqual(new[] { "Short throw", "Quiet", "3 seconds" }, kit.Chips);
+            kit.Tap(KitItem.Jammer);
+            Assert.AreEqual("Switches off every camera in the level for 7 seconds.", kit.Info);
+            CollectionAssert.AreEqual(new[] { "Whole level", "Quiet", "7 seconds" }, kit.Chips);
+            kit.Tap(KitItem.Knife);
+            Assert.AreEqual("Held to a guard's back: he puts his hands up and stands still for 9 seconds.", kit.Info);
+            CollectionAssert.AreEqual(new[] { "From behind", "Quiet", "9 seconds" }, kit.Chips);
+            kit.Tap(KitItem.Gun);
+            Assert.AreEqual("One bullet. The guard stays down until the level ends, but every other guard comes to look.", kit.Info);
+            CollectionAssert.AreEqual(new[] { "Clear line", "Loud" }, kit.Chips);
         }
 
         [Test]

@@ -25,6 +25,39 @@ namespace Hidden.Tests.Game
         static PartPlacement At(PartPlacement[] parts, FigurePart part) => parts[(int)part];
 
         [Test]
+        public void ATinyRoll_IsAlmostNoRoll()
+        {
+            var pose = new FigurePose(armSpread: 35f);
+            PartPlacement[] flat = Solve(pose, Facing4.Front);
+            PartPlacement[] nudged = Solve(pose.WithRoll(0.5f), Facing4.Front);
+            for (int i = 0; i < FigureRig.PartCount; i++)
+            {
+                Assert.AreEqual(flat[i].X, nudged[i].X, 1f, "part " + i);
+                Assert.AreEqual(flat[i].Y, nudged[i].Y, 1f, "part " + i);
+            }
+        }
+
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void ARolledFigure_TurnsAsOnePiece_AndKeepsItsSize(float side)
+        {
+            float roll = side * 82f;
+            PartPlacement[] flat = Solve(new FigurePose(armSpread: 35f), Facing4.Front);
+            PartPlacement[] lying = Solve(new FigurePose(armSpread: 35f, roll: roll), Facing4.Front);
+            foreach (FigurePart part in new[] { FigurePart.Torso, FigurePart.Head, FigurePart.NearLeg, FigurePart.NearArm })
+            {
+                Assert.AreEqual(flat[(int)part].ScaleX, lying[(int)part].ScaleX, Eps, part.ToString());
+                Assert.AreEqual(flat[(int)part].ScaleY, lying[(int)part].ScaleY, Eps, part.ToString());
+                Assert.AreEqual(flat[(int)part].Rotation - roll, lying[(int)part].Rotation, Eps, part.ToString());
+            }
+            PartPlacement head = At(lying, FigurePart.Head);
+            PartPlacement feet = At(lying, FigurePart.NearShoe);
+            Assert.AreEqual(side, Math.Sign(head.X), "a positive roll tips him to the right, head first");
+            Assert.AreEqual(-side, Math.Sign(feet.X), "and the feet go the other way");
+            Assert.Less(Math.Abs(At(lying, FigurePart.Torso).Y - At(lying, FigurePart.Head).Y), FigureRig.StandingHeight / 4f, "head and torso at the same height");
+        }
+
+        [Test]
         public void Right_IsTheMirrorOfLeft()
         {
             var pose = new FigurePose(25, -20, -30, 40, lean: 14, lift: 3, upperLift: 0.5f);

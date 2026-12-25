@@ -157,7 +157,7 @@ namespace Hidden.Tests.Game
         [Test]
         public void ATapWithNobodyNear_KeepsTheShock_AndSaysWhy()
         {
-            Assert.AreEqual(-1, controller.Run.ShockTarget(1), "the setup needs a distant guard");
+            Assert.AreEqual(-1, controller.Run.Target(1), "the setup needs a distant guard");
             BeginTouch(Thumb, controller.KitHud.ButtonCentre(1), screen: screen);
             controller.Frame(Tick);
             Assert.AreEqual("2", controller.KitHud.CountText(1));
@@ -212,14 +212,142 @@ namespace Hidden.Tests.Game
         public void AFrameWithItemsInPlay_DoesNotAllocate()
         {
             UntilAGuardIsInReach();
-            controller.Shock(1);
-            controller.Run.Throw(0, new Vec2(0f, 0.5f));
+            controller.Tap(1);
+            controller.Throw(0, new Vec2(0f, 0.5f));
             for (int i = 0; i < 10; i++) controller.Advance(Vec2.Zero, Tick);
             long bytes = Allocations.During(() =>
             {
                 for (int i = 0; i < 100; i++) controller.Advance(Vec2.Zero, Tick);
             });
             Assert.AreEqual(0L, bytes);
+        }
+
+        SpriteRenderer Drawn(string path) => actors.transform.Find(path).GetComponent<SpriteRenderer>();
+
+        MeshRenderer Mesh(string path) => actors.transform.Find(path).GetComponent<MeshRenderer>();
+
+        // The hint to a tap that did nothing, with everything as it was before.
+        void AssertRefused(int place, string hint)
+        {
+            int saves = store.Saves;
+            controller.Tap(controller.Pad.SlotAt(place));
+            StringAssert.Contains(hint, controller.KitHud.HintText);
+            Assert.AreEqual(saves, store.Saves);
+            Assert.AreEqual(ItemGesture.None, actors.PlayerGesture);
+        }
+
+        [Test]
+        public void TheKnife_HoldsTheGuardFromBehind_AndTheHandShowsIt()
+        {
+            Boot("1|money=cash:0,knife:1,take:knife");
+            AssertRefused(1, "reach his back");
+            Assert.IsTrue(ScriptedWalk.CatchUp(controller, 0, MaxTicks, Tick), "the guard's back should be within reach");
+            controller.Tap(0);
+            controller.Advance(Vec2.Zero, Tick);
+
+            Officer guard = controller.Sim.Officers[0];
+            Assert.AreEqual(OfficerState.Held, guard.State);
+            Assert.AreEqual(FigureClip.HandsUp, actors.OfficerClip(0));
+            Assert.IsTrue(actors.PieShown(0));
+            Assert.AreEqual(new KitViewConfig().held.b, Drawn("Officer0/Ring").color.b, 1e-3f);
+            Assert.IsFalse(Mesh("OfficerCone0").enabled);
+            Assert.AreEqual(ItemGesture.Point, actors.PlayerGesture);
+            Assert.IsTrue(Drawn("Player/Figure/Held").enabled);
+            Assert.AreEqual("kit_knife", Drawn("Player/Figure/Held").sprite.name);
+            for (int i = 0; i < 60; i++) controller.Advance(Vec2.Zero, Tick);
+            Assert.IsFalse(Drawn("Player/Figure/Held").enabled, "and puts it away");
+            Assert.AreEqual(OfficerState.Held, guard.State);
+        }
+
+        [Test]
+        public void TheGun_PutsTheGuardDown_ForTheRestOfTheRun()
+        {
+            Boot("1|money=cash:0,gun:1,take:gun");
+            Assert.IsTrue(ScriptedWalk.CatchUp(controller, 0, MaxTicks, Tick), "the guard should come in sight");
+            controller.Tap(0);
+            controller.Advance(Vec2.Zero, Tick);
+
+            Assert.IsTrue(Drawn("PlayerTracer").enabled && Drawn("PlayerFlash").enabled);
+            Assert.IsFalse(Drawn("Tracer").enabled, "the guards' own shot is another one");
+            Assert.IsTrue(Drawn("ShotRing0").enabled);
+            for (int i = 0; i < 120; i++) controller.Advance(Vec2.Zero, Tick);
+            Assert.AreEqual(FigureClip.Fallen, actors.OfficerClip(0));
+            Assert.IsFalse(actors.PieShown(0));
+            Assert.IsFalse(Mesh("OfficerCone0").enabled);
+            Assert.AreEqual("guard_headOut", Drawn("Officer0/Figure/Head").sprite.name);
+            Assert.IsNotNull(actors.transform.Find("Officer0/Cap"));
+            Assert.IsNull(actors.transform.Find("Officer0/Pool"), "a guard never bleeds");
+            Assert.IsFalse(Drawn("ShotRing0").enabled);
+        }
+
+        [Test]
+        public void AGuardDownBeforeTheLevelIsDrawn_AlreadyLies()
+        {
+            controller.Sim.Officers[0].PutDown(controller.Sim.Officers[0].Pose);
+            actors.Bind(controller.Sim, controller.Level, controller.Run.Weapon);
+            Assert.AreEqual(FigureClip.Fallen, actors.OfficerClip(0));
+            Assert.AreEqual("guard_headOut", Drawn("Officer0/Figure/Head").sprite.name);
+            Assert.Less(Drawn("Officer0/Figure/Head").transform.localPosition.y, 20f, "his head is on the floor");
+        }
+
+        [Test]
+        public void TheJammer_ShowsEveryCameraOff_UntilItEnds()
+        {
+            Boot("1|money=cash:0,jammer:2,take:jammer");
+            controller.Tap(0);
+            controller.Advance(Vec2.Zero, Tick);
+            Assert.IsFalse(Mesh("CameraCone0").enabled);
+            Assert.IsTrue(actors.CameraPieShown(0));
+            Assert.AreEqual(new KitViewConfig().cameraOff.r, Drawn("Camera0/Body").color.r, 1e-3f);
+            AssertHint("already off");
+            for (int i = 0; i < MaxTicks && controller.Sim.Jammed; i++) controller.Advance(Vec2.Zero, Tick);
+            controller.Advance(Vec2.Zero, Tick);
+            Assert.IsTrue(Mesh("CameraCone0").enabled);
+            Assert.IsFalse(actors.CameraPieShown(0));
+            Assert.AreEqual(1f, Drawn("Camera0/Body").color.r, 1e-3f);
+        }
+
+        void AssertHint(string words)
+        {
+            int saves = store.Saves;
+            controller.Tap(0);
+            StringAssert.Contains(words, controller.KitHud.HintText);
+            Assert.AreEqual(saves, store.Saves);
+        }
+
+        [Test]
+        public void TheSmokeCan_LeavesACloudOfTheRulesSize_AndNoCrash()
+        {
+            Boot("1|money=cash:0,smoke:1,take:smoke");
+            controller.Throw(0, new Vec2(0f, 1f));
+            controller.Advance(Vec2.Zero, Tick);
+            Assert.AreEqual("kit_smoke", Drawn("Thrown0").sprite.name);
+            Assert.AreEqual(ItemGesture.Throw, actors.PlayerGesture);
+            for (int i = 0; i < 120 && controller.Sim.Smoke.Clouds.Count == 0; i++) controller.Advance(Vec2.Zero, Tick);
+            controller.Advance(Vec2.Zero, Tick);
+
+            SmokeCloud cloud = controller.Sim.Smoke.Clouds[0];
+            Assert.IsTrue(Drawn("Smoke0").enabled);
+            Assert.AreEqual(2f * cloud.Radius, Drawn("Smoke0").bounds.size.x, 0.02f);
+            Assert.AreEqual(cloud.At.X, Drawn("Smoke0").transform.position.x, 1e-3f);
+            Assert.IsFalse(controller.KitHud.CrashShown);
+            for (int i = 0; i < MaxTicks && cloud.Thick; i++) controller.Advance(Vec2.Zero, Tick);
+            controller.Advance(Vec2.Zero, Tick);
+            Assert.IsFalse(Drawn("Smoke0").enabled);
+        }
+
+        [Test]
+        public void AFrameWithSmokeAndAJam_DoesNotAllocate()
+        {
+            Boot("1|money=cash:0,smoke:1,jammer:1,take:smoke.jammer");
+            controller.Tap(1);
+            controller.Throw(0, new Vec2(0f, 0.5f));
+            for (int i = 0; i < 60; i++) controller.Advance(Vec2.Zero, Tick);
+            Assert.IsTrue(controller.Sim.Jammed && controller.Sim.Smoke.Clouds.Count == 1);
+            Assert.AreEqual(0L, Allocations.During(() =>
+            {
+                for (int i = 0; i < 100; i++) controller.Advance(Vec2.Zero, Tick);
+            }));
         }
     }
 }

@@ -99,6 +99,16 @@ namespace Hidden.Editor
                 ShapePath.Arc(0, -2.3f, 2.5f, 2.1f, 90, 325, 1.7f, BillInk), ShapePath.Arc(0, 2.3f, 2.7f, 2.3f, -90, 145, 1.7f, BillInk),
                 ShapePath.Line(0, -6.4f, 0, 6.6f, 1.2f, BillInk),
             }),
+            // The guard's front head without his cap and with his eyes shut, and the cap beside it.
+            new PartArt("guard_headOut", new[]
+            {
+                E(-10, -7, 2.2f, 2.2f, Rgba.Hex("#c99573")), E(10, -7, 2.2f, 2.2f, Rgba.Hex("#c99573")), E(0, -9, 10, 10, Rgba.Hex("#d9a27c")),
+                R(-2, -2.5f, 4, 1, 0, "#9c6b4e"),
+            }.Concat(Stroke(Rgba.Hex("#222222"), 1.3f, Curve(-6, -7, -4, -5, -2, -7))).Concat(Stroke(Rgba.Hex("#222222"), 1.3f, Curve(2, -7, 4, -5, 6, -7)))),
+            new PartArt("guard_capOff", new[]
+            {
+                new Shape(true, -12, -6, 12, 6, 0f, 2f, Rgba.Hex("#1c2a4a")), R(-12, 0, 24, 4, 1, "#0b0b0b"), R(-17, 2, 10, 2, 1, "#050505"), E(0, -2, 1.8f, 1.8f, Rgba.Hex("#D9B25F")),
+            }),
             // White, so the level tints them.
             new PartArt("kit_shard", new[] { Poly("#ffffff", -9, 7, 0, -11, 9, 5) }),
             new PartArt("ui_ring", new[] { ShapePath.Arc(0, 0, 14.9f, 14.9f, 0, 360, 1.8f, White) }),

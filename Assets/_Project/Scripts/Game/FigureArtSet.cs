@@ -41,6 +41,14 @@ namespace Hidden.Game
         public Sprite headFront;
         public Sprite headBack;
 
+        // The same person with another head in every view; a man lying down is drawn front on.
+        public CharacterArt WithHead(Sprite head)
+        {
+            var copy = (CharacterArt)MemberwiseClone();
+            copy.headSide = copy.headFront = copy.headBack = head;
+            return copy;
+        }
+
         // The drawing of a body part for a view; the lens is no part of the art of a person.
         public Sprite Part(FigurePart part, Facing4 facing, HeadKind head)
         {

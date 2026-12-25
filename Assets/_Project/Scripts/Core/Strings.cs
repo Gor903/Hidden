@@ -40,7 +40,6 @@ namespace Hidden.Core
             public const string KitSub = "kit_sub";
             public const string YouHave = "you_have";
             public const string InPockets = "in_pockets";
-            public const string ComingSoon = "coming_soon";
             public const string BuyForMoney = "buy_for_money";
             public const string TakeAlong = "take_along";
             public const string LeaveBehind = "leave_behind";
@@ -72,6 +71,10 @@ namespace Hidden.Core
             public const string HintLetGo = "hint_let_go";
             public const string HintCancel = "hint_cancel";
             public const string HintShock = "hint_shock";
+            public const string HintKnife = "hint_knife";
+            public const string HintGun = "hint_gun";
+            public const string HintNoCamera = "hint_no_camera";
+            public const string HintJammed = "hint_jammed";
             public const string ItemTone1 = "item_skin_tone_1";
             public const string ItemTone2 = "item_skin_tone_2";
             public const string ItemTone3 = "item_skin_tone_3";
@@ -129,7 +132,6 @@ namespace Hidden.Core
             [Key.KitSub] = "Each one is used once. Take up to {0} kinds into a level.",
             [Key.YouHave] = "You have {0}",
             [Key.InPockets] = "Taking {0}",
-            [Key.ComingSoon] = "Coming soon",
             [Key.BuyForMoney] = "Buy for",
             [Key.TakeAlong] = "Take into the level",
             [Key.LeaveBehind] = "Leave behind",
@@ -161,6 +163,10 @@ namespace Hidden.Core
             [Key.HintLetGo] = "Let go to throw, or drag back to the button",
             [Key.HintCancel] = "Let go here to keep it",
             [Key.HintShock] = "Works up close, with a clear line to a guard",
+            [Key.HintKnife] = "Quiet, but you must reach his back unseen",
+            [Key.HintGun] = "Needs a clear line to a guard",
+            [Key.HintNoCamera] = "There is no camera here",
+            [Key.HintJammed] = "The cameras are already off",
             [Key.ItemTone1] = "Tone 1",
             [Key.ItemTone2] = "Tone 2",
             [Key.ItemTone3] = "Tone 3",

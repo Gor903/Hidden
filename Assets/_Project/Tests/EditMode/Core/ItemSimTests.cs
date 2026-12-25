@@ -134,8 +134,8 @@ namespace Hidden.Tests.Core
         public void TheAim_IsAShareOfTheFullThrow_AndNeverMore()
         {
             StealthSim sim = Sim();
-            Assert.AreEqual(6.5f, sim.BottleLanding(new Vec2(0.5f, 0f), Economy.bottle).X, Eps);
-            Assert.AreEqual(11.5f, sim.BottleLanding(new Vec2(7f, 0f), Economy.bottle).X, Eps);
+            Assert.AreEqual(6.5f, sim.ThrowLanding(new Vec2(0.5f, 0f), Economy.bottle.throwCells).X, Eps);
+            Assert.AreEqual(11.5f, sim.ThrowLanding(new Vec2(7f, 0f), Economy.bottle.throwCells).X, Eps);
         }
 
         // Into the inner wall, its far half, the outer wall and far off the map.
@@ -259,9 +259,9 @@ namespace Hidden.Tests.Core
         {
             Run run = Carrying("cash:0,bottle:2,shock:1,take:bottle.shock", out MemoryWardrobeStore store, Guard(12.5f, 4.5f, 0f));
 
-            Assert.AreEqual(-1, run.ShockTarget(1));
-            Assert.AreEqual(-1, run.Shock(1), "nobody in reach");
-            Assert.AreEqual(-1, run.Shock(0), "a bottle is no electroshock");
+            Assert.AreEqual(-1, run.Target(1));
+            Assert.IsFalse(run.Tap(1, out _), "nobody in reach");
+            Assert.IsFalse(run.Tap(0, out _), "a bottle is not tapped");
             Assert.IsFalse(run.Throw(1, Vec2.Zero));
             Assert.AreEqual(0, store.Saves);
 
@@ -275,7 +275,8 @@ namespace Hidden.Tests.Core
         public void ARun_SpendsTheShockThatFrozeAGuard_InOneWrite()
         {
             Run run = Carrying("cash:0,shock:1,take:shock", out MemoryWardrobeStore store, Guard(3.5f, 1.5f, 0f));
-            Assert.AreEqual(0, run.Shock(0));
+            Assert.IsTrue(run.Tap(0, out int guard));
+            Assert.AreEqual(0, guard);
             Assert.AreEqual(0, run.Kit.Left(0));
             Assert.AreEqual(1, store.Saves);
             StringAssert.DoesNotContain("shock", store.Text);
@@ -288,7 +289,7 @@ namespace Hidden.Tests.Core
             for (int i = 0; i < 1000 && run.Sim.Outcome == Outcome.Playing; i++) run.Tick(Vec2.Zero, Dt);
             Assert.AreEqual(Outcome.Shot, run.Sim.Outcome);
             Assert.LessOrEqual(Vec2.Distance(run.Sim.PlayerPosition, run.Sim.Officers[0].Pose.Position), Economy.shock.rangeCells, "the setup needs him in reach");
-            Assert.AreEqual(-1, run.Shock(0));
+            Assert.IsFalse(run.Tap(0, out _));
             Assert.AreEqual(0, store.Saves);
         }
 
@@ -314,8 +315,8 @@ namespace Hidden.Tests.Core
         {
             var run = new Run(Level(Guard(3f, 1.5f, 0f)), Config, 3);
             Assert.IsFalse(run.Throw(0, Vec2.Zero));
-            Assert.AreEqual(-1, run.Shock(0));
-            Assert.AreEqual(-1, run.ShockTarget(1));
+            Assert.IsFalse(run.Tap(0, out _));
+            Assert.AreEqual(-1, run.Target(1));
         }
 
         [Test]
@@ -341,7 +342,7 @@ namespace Hidden.Tests.Core
         public void ATickWithItemsInPlay_DoesNotAllocate()
         {
             Run run = Carrying("cash:0,bottle:2,shock:1,take:bottle.shock", out _, Guard(3.9f, 1.5f, 0f), Guard(12.5f, 4.5f, 0f));
-            run.Shock(1);
+            run.Tap(1, out _);
             run.Throw(0, new Vec2(0.8f, 0f));
             run.Tick(Vec2.Zero, Dt);
             long bytes = Allocations.During(() =>
@@ -349,8 +350,8 @@ namespace Hidden.Tests.Core
                 for (int i = 0; i < 200; i++)
                 {
                     run.Tick(Vec2.Zero, Dt);
-                    run.BottleLanding(new Vec2(0.5f, 0.5f));
-                    run.ShockTarget(1);
+                    run.ThrowLanding(0, new Vec2(0.5f, 0.5f));
+                    run.Target(1);
                 }
             });
             Assert.AreEqual(0L, bytes);

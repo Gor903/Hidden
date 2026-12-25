@@ -13,6 +13,7 @@ namespace Hidden.Game
         static readonly int Tint = Shader.PropertyToID(TintProperty);
 
         GridMap map;
+        Smoke smoke;
         ViewCone cone;
         float turn;
         Vec2[] outline;
@@ -20,11 +21,12 @@ namespace Hidden.Game
         MeshRenderer meshRenderer;
         MaterialPropertyBlock block;
 
-        public void Setup(GridMap map, ViewCone cone, int rays, Material material, int order, float turn = 0f)
+        public void Setup(GridMap map, ViewCone cone, int rays, Material material, int order, float turn = 0f, Smoke smoke = null)
         {
             this.map = map;
             this.cone = cone;
             this.turn = turn;
+            this.smoke = smoke;
             outline = new Vec2[rays + 1];
             mesh = new Mesh { name = "Cone" };
             mesh.MarkDynamic();
@@ -38,7 +40,7 @@ namespace Hidden.Game
         public void Draw(Pose pose, Color color)
         {
             meshRenderer.enabled = true;
-            Vision.Outline(map, new Pose(pose.Position, Angles.Wrap(pose.Facing + turn)), cone, outline);
+            Vision.Outline(map, new Pose(pose.Position, Angles.Wrap(pose.Facing + turn)), cone, outline, smoke);
             ConeMesh.Fill(mesh, outline);
             block.SetColor(Tint, color);
             meshRenderer.SetPropertyBlock(block);
