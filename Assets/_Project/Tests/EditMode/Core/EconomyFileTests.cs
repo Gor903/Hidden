@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Hidden.Core;
+using NUnit.Framework;
+#if !UNITY_EDITOR
+using System.Runtime.CompilerServices;
+#endif
+
+namespace Hidden.Tests.Core
+{
+    // The shipped prices, pay and packs: the numbers may change at any time, so only their shape is checked.
+    public class EconomyFileTests
+    {
+#if UNITY_EDITOR
+        static EconomyDef Shipped() => UnityEngine.JsonUtility.FromJson<EconomyDef>(File.ReadAllText(UnityEngine.Application.dataPath + "/_Project/Config/economy.json"));
+#else
+        static string Here([CallerFilePath] string path = "") => Path.GetDirectoryName(path);
+
+        static EconomyDef Shipped() => System.Text.Json.JsonSerializer.Deserialize<EconomyDef>(
+            File.ReadAllText(Here() + "/../../../Config/economy.json"),
+            new System.Text.Json.JsonSerializerOptions { IncludeFields = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow });
+#endif
+
+        [Test]
+        public void TheShippedFile_HasNoProblems()
+        {
+            CollectionAssert.IsEmpty(Shipped().Validate());
+        }
+
+        [Test]
+        public void EveryPack_GivesMoreMoneyThanTheOneBefore_AndHasItsOwnId()
+        {
+            PackDef[] packs = Shipped().packs;
+            CollectionAssert.AllItemsAreUnique(packs.Select(p => p.id));
+            for (int i = 1; i < packs.Length; i++) Assert.Greater(packs[i].money, packs[i - 1].money);
+        }
+
+        [Test]
+        public void ABrokenFile_NamesEveryProblem()
+        {
+            EconomyDef def = TestEconomy.Def();
+            def.items = def.items.Skip(1).Concat(new[] { new PriceDef { id = "sword", price = -1 } }).ToArray();
+            def.kindsPerLevel = 3;
+            def.shock = null;
+            def.gift[0].id = "gun";
+            def.bottle.hearCells = 0f;
+
+            List<string> problems = def.Validate();
+
+            foreach (string part in new[] { "no price for 'bottle'", "unknown id 'sword'", "price of 'sword'", "kindsPerLevel", "shock is missing", "'gun' cannot be given", "bottle.hearCells" })
+                Assert.IsTrue(problems.Any(p => p.Contains(part)), part);
+        }
+
+        [Test]
+        public void AnEmptyFile_IsRefused_NotACrash()
+        {
+            CollectionAssert.IsNotEmpty(new EconomyDef().Validate());
+        }
+
+        [Test]
+        public void TheTestEconomy_IsSound()
+        {
+            CollectionAssert.IsEmpty(TestEconomy.Def().Validate());
+        }
+    }
+}

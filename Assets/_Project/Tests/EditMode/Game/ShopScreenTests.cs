@@ -3,6 +3,7 @@ using System.Linq;
 using Hidden.Core;
 using Hidden.Editor;
 using Hidden.Game;
+using Hidden.Tests.Core;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -43,7 +44,7 @@ namespace Hidden.Tests.Game
         void Use(IPurchaseService purchases, string saved = null, IReadOnlyList<ShopTab> tabs = null)
         {
             store = new MemoryWardrobeStore { Text = saved };
-            model = new ShopModel(store, purchases, tabs);
+            model = new ShopModel(new PlayerSave(store, TestEconomy.Def()), purchases, tabs);
             screen.Bind(model);
             screen.Open();
         }

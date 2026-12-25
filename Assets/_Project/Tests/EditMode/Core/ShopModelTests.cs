@@ -22,7 +22,7 @@ namespace Hidden.Tests.Core
 
         ShopModel Make(IPurchaseService service)
         {
-            var model = new ShopModel(store, service);
+            var model = new ShopModel(new PlayerSave(store, TestEconomy.Def()), service);
             said = new List<string>();
             model.Said += said.Add;
             return model;
@@ -298,7 +298,7 @@ namespace Hidden.Tests.Core
             Assert.IsTrue(shop.Owns("extra_gold_chain"));
             Assert.IsTrue(shop.Worn.Wears("extra_gold_chain"));
             Assert.AreEqual(1, store.Saves);
-            Assert.AreEqual("1|owned=extra_gold_chain|worn=extra_gold_chain", store.Text);
+            Assert.AreEqual("1|owned=extra_gold_chain|worn=extra_gold_chain|money=cash:0,bottle:1,take:bottle", store.Text);
             CollectionAssert.AreEqual(new[] { "Gold chain is yours!" }, said);
             Assert.AreEqual("Gold chain is yours!", shop.Message);
         }
@@ -450,7 +450,7 @@ namespace Hidden.Tests.Core
             Assert.AreEqual("cap_none", shop.Worn.Cap.Id);
             Assert.AreEqual("cap_red", shop.Shown.Cap.Id);
             Assert.AreEqual(1, store.Saves);
-            Assert.AreEqual("1|owned=outfit_guard,cap_red|worn=outfit_guard", store.Text);
+            Assert.AreEqual("1|owned=outfit_guard,cap_red|worn=outfit_guard|money=cash:0,bottle:1,take:bottle", store.Text);
         }
 
         [Test]
@@ -465,7 +465,7 @@ namespace Hidden.Tests.Core
             Assert.AreEqual("outfit_classic", shop.Worn.Outfit.Id);
             Assert.AreEqual("outfit_classic", shop.Shown.Outfit.Id);
             Assert.AreEqual(ShopButton.Use, shop.Button);
-            Assert.AreEqual("1|owned=outfit_guard,extra_gold_chain|worn=extra_gold_chain", store.Text);
+            Assert.AreEqual("1|owned=outfit_guard,extra_gold_chain|worn=extra_gold_chain|money=cash:0,bottle:1,take:bottle", store.Text);
 
             shop.SelectTab(ItemSlot.Extra);
             shop.Tap("extra_gold_chain");
@@ -518,7 +518,7 @@ namespace Hidden.Tests.Core
             CollectionAssert.AreEqual(new[] { ItemSlot.Skin, ItemSlot.Outfit, ItemSlot.Cap, ItemSlot.Extra }, shop.Tabs.Select(t => t.Slot));
 
             var fifth = new ShopTab(Strings.Key.Shop, ItemSlot.Skin);
-            var model = new ShopModel(store, editor, ShopTab.All.Concat(new[] { fifth }).ToArray());
+            var model = new ShopModel(new PlayerSave(store, TestEconomy.Def()), editor, ShopTab.All.Concat(new[] { fifth }).ToArray());
             model.SelectTab(fifth);
             Assert.AreSame(fifth, model.Tab);
             Assert.AreEqual("skin_tone_1", model.Selected.Id);

@@ -194,3 +194,12 @@ MonoBehaviour:
   ui_turn: {fileID: 1638053260, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_disc: {fileID: 1430938171, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   stage_window: {fileID: 388593758, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_bottle: {fileID: -1063772936, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_smoke: {fileID: 1682141934, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_jammer: {fileID: -156262312, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_shock: {fileID: -327886519, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_knife: {fileID: 634947313, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_gun: {fileID: 1858868001, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  kit_shard: {fileID: 799686979, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_bill: {fileID: 2116543709, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_ring: {fileID: -1880604621, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}

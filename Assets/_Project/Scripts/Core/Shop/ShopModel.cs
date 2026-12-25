@@ -7,7 +7,7 @@ namespace Hidden.Core
     // All shop rules: what is shown, what is worn, what the button does; the screen only draws this.
     public sealed class ShopModel
     {
-        readonly IWardrobeStore store;
+        readonly PlayerSave save;
         readonly IPurchaseService purchases;
         readonly Wardrobe wardrobe;
 
@@ -24,12 +24,12 @@ namespace Hidden.Core
         public event Action WornChanged;
         public event Action<string> Said;
 
-        public ShopModel(IWardrobeStore store, IPurchaseService purchases, IReadOnlyList<ShopTab> tabs = null)
+        public ShopModel(PlayerSave save, IPurchaseService purchases, IReadOnlyList<ShopTab> tabs = null)
         {
             Tabs = tabs ?? ShopTab.All;
-            this.store = store;
+            this.save = save;
             this.purchases = purchases;
-            wardrobe = Wardrobe.Load(store.Load());
+            wardrobe = save.Wardrobe;
             Shown = wardrobe.Worn;
             Tab = Tabs[0];
             Selected = FirstShown(Tab.Slot);
@@ -144,7 +144,7 @@ namespace Hidden.Core
         void OnRestored(string productId)
         {
             if (!Catalogue.TryGet(productId, out ItemDef item) || item.Free || !wardrobe.Grant(item.Id)) return;
-            store.Save(wardrobe.Save());
+            save.Write();
             RaiseChanged();
         }
 
@@ -164,7 +164,7 @@ namespace Hidden.Core
 
         void Saved()
         {
-            store.Save(wardrobe.Save());
+            save.Write();
             WornChanged?.Invoke();
             RaiseChanged();
         }

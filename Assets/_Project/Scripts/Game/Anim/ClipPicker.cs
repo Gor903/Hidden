@@ -25,6 +25,7 @@ namespace Hidden.Game
         public static FigureClip Officer(Outcome outcome, OfficerState state, bool catching, bool aiming, float speed,
             float turnSpeed, float alertSeconds, AnimConfig c)
         {
+            if (state == OfficerState.Frozen) return FigureClip.Shocked;
             if (catching) return FigureClip.Catch;
             // The raised gun is the player's warning, so it shows at once instead of the startle.
             if (aiming && (outcome == Outcome.Playing || outcome == Outcome.Shot)) return FigureClip.Aim;

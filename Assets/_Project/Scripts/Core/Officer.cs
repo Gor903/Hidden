@@ -20,12 +20,18 @@ namespace Hidden.Core
         float lookFrom;
         bool facingSighting;
         float aimedSeconds;
+        float stoppedSeconds;
+        float stoppedFor;
 
         public Pose Pose { get; private set; }
         public OfficerState State { get; private set; }
         public float Suspicion => meter.Value;
         public bool Aiming => aimedSeconds > 0f;
         public bool Fired => aimedSeconds >= config.aimSeconds;
+        // Out of action: he neither sees, hears, shoots nor catches.
+        public bool Stopped => State == OfficerState.Frozen;
+        // The share of the stop still to come, from 1 down to 0.
+        public float StopLeft => Stopped ? 1f - stoppedSeconds / stoppedFor : 0f;
 
         public Officer(GridMap map, ICalmMotion calm, ViewField view, StealthConfig config)
         {
@@ -41,6 +47,12 @@ namespace Hidden.Core
 
         public void Tick(Vec2 player, float rangeMultiplier, float dt)
         {
+            if (Stopped)
+            {
+                stoppedSeconds += dt;
+                if (stoppedSeconds >= stoppedFor) Investigate();
+                return;
+            }
             Act(dt);
 
             bool contact = IsNear(player, config.contactDistance);
@@ -64,8 +76,36 @@ namespace Hidden.Core
 
         public void RaiseAlert(Vec2 at)
         {
+            if (Stopped) return;
             lastSeen = at;
             BecomeAlert();
+        }
+
+        // A guard already after the player trusts his eyes and lets the noise be.
+        public void Hear(Vec2 at)
+        {
+            if (Stopped || State == OfficerState.Alert) return;
+            lastSeen = at;
+            Investigate();
+        }
+
+        // When the time is up he searches the place it came from.
+        public void Freeze(float seconds, Vec2 from) => Stop(OfficerState.Frozen, seconds, from);
+
+        void Stop(OfficerState how, float seconds, Vec2 from)
+        {
+            State = how;
+            stoppedSeconds = 0f;
+            stoppedFor = seconds;
+            lastSeen = from;
+            aimedSeconds = 0f;
+            meter.Set(0f);
+        }
+
+        void Investigate()
+        {
+            meter.Set(Math.Max(meter.Value, thresholds.suspiciousAt));
+            BecomeSuspicious();
         }
 
         public bool Catches(Vec2 player) => State == OfficerState.Alert && IsNear(player, config.catchDistance);

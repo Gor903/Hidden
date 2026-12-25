@@ -16,6 +16,7 @@ namespace Hidden.Game
 
         [SerializeField] HiddenConfig config;
         [SerializeField] FigureArtSet art;
+        [SerializeField] ShopArtSet itemArt;
         [SerializeField] Sprite disc;
         [SerializeField] Material spriteMaterial;
         [SerializeField] Material coneMaterial;
@@ -45,6 +46,9 @@ namespace Hidden.Game
         SightView[] officerSights;
         CameraView[] cameraViews;
         SightView[] cameraSights;
+        PieView[] pies;
+        // Made by the first shock on that guard, since most runs have none.
+        ShockView[] officerShocks;
         ShotView shot;
         ShockView shock;
         Weapon weapon;
@@ -54,6 +58,10 @@ namespace Hidden.Game
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
         public FigureClip PlayerClip => player.Animator.Clip;
+
+        public ThrowView Thrown { get; private set; }
+
+        public bool PieShown(int index) => pies[index].Shown;
 
         public FigureClip OfficerClip(int index) => officers[index].Animator.Clip;
 
@@ -74,6 +82,8 @@ namespace Hidden.Game
 
             officers = new Person[sim.Officers.Count];
             officerSights = new SightView[officers.Length];
+            pies = new PieView[officers.Length];
+            officerShocks = new ShockView[officers.Length];
             cameraViews = new CameraView[sim.Cameras.Count];
             cameraSights = new SightView[cameraViews.Length];
 
@@ -89,6 +99,7 @@ namespace Hidden.Game
                     Vec2 start = sim.Officers[o].Pose.Position;
                     officers[o] = NewPerson("Officer" + o, uniform, true, view.ringDiameter, start, sim.Officers[o].Pose.Facing);
                     officers[o].View.Carry(weapon);
+                    pies[o] = PieView.Create(transform, "Pie" + o, disc, spriteMaterial, coneMaterial, view);
                     o++;
                 }
                 else
@@ -100,6 +111,7 @@ namespace Hidden.Game
             }
 
             shot = new ShotView(transform, disc, spriteMaterial, view);
+            Thrown = new ThrowView(transform, disc, itemArt, spriteMaterial, view);
             shock = new ShockView(transform, art.lens, spriteMaterial, view);
             if (dressed == null) dressed = art.prisoner.Dress(Look.Default);
             player = NewPerson("Player", dressed, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
@@ -142,6 +154,15 @@ namespace Hidden.Game
             return view;
         }
 
+        // A guard who sees nothing shows no zones.
+        static void HideSight(SightView sight)
+        {
+            sight.Focus.Hide();
+            if (sight.LeftWing == null) return;
+            sight.LeftWing.Hide();
+            sight.RightWing.Hide();
+        }
+
         static void DrawSight(SightView sight, Pose pose, bool alarmed, ViewConfig view)
         {
             sight.Focus.Draw(pose, WithAlpha(alarmed ? view.alert : view.focusZone, view.coneAlpha));
@@ -149,6 +170,13 @@ namespace Hidden.Game
             Color wing = WithAlpha(alarmed ? view.alert : view.peripheryZone, view.peripheryAlpha);
             sight.LeftWing.Draw(pose, wing);
             sight.RightWing.Draw(pose, wing);
+        }
+
+        // The player's electroshock, from his chest to the guard's.
+        public void ShockOfficer(int index)
+        {
+            if (officerShocks[index] == null) officerShocks[index] = new ShockView(transform, art.lens, spriteMaterial, config.view);
+            officerShocks[index].Fire(player.View.Chest, officers[index].View.Chest);
         }
 
         // dt is the frame's clamped time; it keeps running after the outcome so the end poses still move behind the panel.
@@ -159,6 +187,7 @@ namespace Hidden.Game
 
             shot.Tick(dt);
             shock.Tick(dt);
+            Thrown.Refresh(sim.Flights, dt);
             RefreshPlayer(sim, anim, view, dt);
 
             for (int i = 0; i < officers.Length; i++)
@@ -166,7 +195,12 @@ namespace Hidden.Game
                 Officer officer = sim.Officers[i];
                 Color state = OfficerColor(officer.State, view);
                 RefreshOfficer(officers[i], officer, sim, state, anim, view, dt);
-                DrawSight(officerSights[i], officer.Pose, officer.State == OfficerState.Alert, view);
+                if (officer.Stopped) HideSight(officerSights[i]);
+                else DrawSight(officerSights[i], officer.Pose, officer.State == OfficerState.Alert, view);
+                pies[i].Show(officer.Pose.Position, officer.StopLeft);
+                if (officerShocks[i] == null) continue;
+                if (officer.Stopped) officerShocks[i].Tick(dt);
+                else officerShocks[i].Stop();
             }
 
             for (int i = 0; i < cameraViews.Length; i++)
@@ -228,7 +262,8 @@ namespace Hidden.Game
             p.LastFacing = facing;
 
             p.View.Place(at, mapHeight);
-            p.View.Apply(p.Animator, p.Badge, facing, WithAlpha(state, view.ringAlpha), state);
+            Color ring = officer.Stopped ? view.kit.frozen : state;
+            p.View.Apply(p.Animator, p.Badge, facing, WithAlpha(ring, view.ringAlpha), state);
             if (!fired) return;
             if (weapon == Weapon.Taser)
             {

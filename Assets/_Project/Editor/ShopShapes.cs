@@ -37,6 +37,6 @@ namespace Hidden.Editor
             new PartArt("ui_disc", new[] { Disc(0, 0, 16, White) }),
             new PartArt("stage_window", new[] { R(-15, -11.5f, 16, 11.5f, Frame), R(-13, -9.5f, 14, 9.5f, Rgba.Hex("#0d1320")), Disc(5, -2.5f, 3.4f, Rgba.Hex("#FFD98A")) }
                 .Concat(Enumerable.Range(0, 4).Select(i => R(-9.6f + i * 6.4f, -9.5f, -7.8f + i * 6.4f, 9.5f, Frame)))),
-        };
+        }.Concat(KitShapes.All()).ToArray();
     }
 }

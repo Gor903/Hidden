@@ -18,6 +18,9 @@ namespace Hidden.Editor
         public const string SpriteMaterialPath = "Assets/_Project/Art/Generated/sprite_unlit.mat";
         public const string ConeMaterialPath = "Assets/_Project/Art/Generated/cone.mat";
 
+        // Edited by hand, unlike the level: the owner changes the prices there.
+        public const string EconomyPath = "Assets/_Project/Config/economy.json";
+
         const string SpriteShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
         // Culls back faces, which is why ConeMesh winds clockwise.
         const string ConeShader = "Universal Render Pipeline/2D/Mesh2D-Unlit-Default";
@@ -29,11 +32,15 @@ namespace Hidden.Editor
         const float LabelInset = 48f;
         const int PanelTitleSize = 88;
         const int ButtonLabelSize = 60;
-        static readonly Vector2 PanelSize = new Vector2(780f, 730f);
+        static readonly Vector2 PanelSize = new Vector2(780f, 910f);
         static readonly Vector2 ButtonSize = new Vector2(540f, 150f);
         const float PanelTitleHeight = 260f;
-        const float PanelButtonInset = 250f;
+        const float PanelButtonInset = 430f;
+        const float PanelKitInset = 250f;
         const float PanelShopInset = 70f;
+        const float MoneyFontFraction = 0.35f;
+        const float BillHeightFraction = 0.28f;
+        const int MinMoneyFont = 20;
 
         [MenuItem("Hidden/Build Game Scene")]
         public static void Create()
@@ -43,6 +50,8 @@ namespace Hidden.Editor
 
             HiddenConfig config = ConfigBuilder.LoadOrCreate();
             TextAsset level = LevelBuilder.Write();
+            var economy = AssetDatabase.LoadAssetAtPath<TextAsset>(EconomyPath);
+            if (economy == null) throw new InvalidOperationException("No economy file at " + EconomyPath + ".");
             Sprite square = LoadSprite(PlaceholderArt.SquarePath);
             Sprite disc = LoadSprite(PlaceholderArt.DiscPath);
             Sprite heart = LoadSprite(PlaceholderArt.HeartPath);
@@ -69,6 +78,7 @@ namespace Hidden.Editor
             var controller = game.AddComponent<GameController>();
             var stickInput = game.AddComponent<StickInput>();
             Set(stickInput, "config", config);
+            var kitInput = game.AddComponent<KitInput>();
 
             var levelView = Child(game, "Level").AddComponent<LevelView>();
             Set(levelView, "config", config);
@@ -78,6 +88,7 @@ namespace Hidden.Editor
             var actors = Child(game, "Actors").AddComponent<ActorLayer>();
             Set(actors, "config", config);
             Set(actors, "art", figureArt);
+            Set(actors, "itemArt", shopArt);
             Set(actors, "disc", disc);
             Set(actors, "spriteMaterial", spriteMaterial);
             Set(actors, "coneMaterial", coneMaterial);
@@ -85,15 +96,21 @@ namespace Hidden.Editor
             Hud hud;
             StickView stickView;
             ShopScreen shop;
-            BuildUi(config, square, disc, heart, shopArt, out hud, out stickView, out shop);
+            KitScreen kitScreen;
+            KitHud kitHud;
+            BuildUi(config, square, disc, heart, shopArt, out hud, out stickView, out kitHud, out kitScreen, out shop);
             BuildEventSystem();
 
             Set(controller, "config", config);
             Set(controller, "levelJson", level);
+            Set(controller, "economyJson", economy);
             Set(controller, "levelView", levelView);
             Set(controller, "actors", actors);
             Set(controller, "stickInput", stickInput);
             Set(controller, "stickView", stickView);
+            Set(controller, "kitInput", kitInput);
+            Set(controller, "kitHud", kitHud);
+            Set(controller, "kitScreen", kitScreen);
             Set(controller, "hud", hud);
             Set(controller, "shop", shop);
             Set(controller, "boardCamera", camera);
@@ -104,7 +121,7 @@ namespace Hidden.Editor
         }
 
         static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt,
-            out Hud hud, out StickView stickView, out ShopScreen shop)
+            out Hud hud, out StickView stickView, out KitHud kitHud, out KitScreen kitScreen, out ShopScreen shop)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -135,6 +152,21 @@ namespace Hidden.Editor
             Anchor(label.rectTransform, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
             label.rectTransform.offsetMin = new Vector2(LabelInset, label.rectTransform.offsetMin.y);
 
+            Image bill = NewImage(safe, "MoneyBill", shopArt.ui_bill, Color.white);
+            bill.raycastTarget = false;
+            float billHeight = ReferenceResolution.y * view.topBarFraction * BillHeightFraction;
+            bill.rectTransform.anchorMin = bill.rectTransform.anchorMax = new Vector2(0f, 1f - view.topBarFraction / 2f);
+            bill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            bill.rectTransform.sizeDelta = new Vector2(billHeight * shopArt.ui_bill.rect.width / shopArt.ui_bill.rect.height, billHeight);
+            int moneySize = Mathf.RoundToInt(ReferenceResolution.y * view.topBarFraction * MoneyFontFraction);
+            Text money = Label(safe, "Money", font, moneySize, view.kit.money, TextAnchor.MiddleLeft);
+            Anchor(money.rectTransform, new Vector2(0f, 1f - view.topBarFraction), Vector2.one);
+            money.horizontalOverflow = HorizontalWrapMode.Wrap;
+            money.verticalOverflow = VerticalWrapMode.Truncate;
+            money.resizeTextForBestFit = true;
+            money.resizeTextMinSize = MinMoneyFont;
+            money.resizeTextMaxSize = moneySize;
+
             var heartRow = new GameObject("Hearts", typeof(RectTransform));
             heartRow.transform.SetParent(safe.transform, false);
             var heartRect = (RectTransform)heartRow.transform;
@@ -143,12 +175,14 @@ namespace Hidden.Editor
             float barHeight = ReferenceResolution.y * view.topBarFraction;
 
             Panel(safe, "CaughtPanel", config, square, font, out GameObject caught, out Text caughtTitle, out Button caughtButton, out Text caughtLabel,
-                out Button caughtShop, out Text caughtShopLabel);
+                out Button caughtShop, out Text caughtShopLabel, out Button caughtKit, out Text caughtKitLabel);
             Panel(safe, "EscapedPanel", config, square, font, out GameObject escaped, out Text escapedTitle, out Button escapedButton, out Text escapedLabel,
-                out Button escapedShop, out Text escapedShopLabel);
+                out Button escapedShop, out Text escapedShopLabel, out Button escapedKit, out Text escapedKitLabel);
 
             hud = canvasObject.AddComponent<Hud>();
             Set(hud, "levelLabel", label);
+            Set(hud, "moneyBill", bill);
+            Set(hud, "moneyLabel", money);
             Set(hud, "heartRow", heartRect);
             Set(hud, "heartSprite", heart);
             SetFloat(hud, "heartSize", barHeight * view.heartSizeFraction);
@@ -159,12 +193,16 @@ namespace Hidden.Editor
             Set(hud, "caughtButtonLabel", caughtLabel);
             Set(hud, "caughtShopButton", caughtShop);
             Set(hud, "caughtShopLabel", caughtShopLabel);
+            Set(hud, "caughtKitButton", caughtKit);
+            Set(hud, "caughtKitLabel", caughtKitLabel);
             Set(hud, "escapedPanel", escaped);
             Set(hud, "escapedTitle", escapedTitle);
             Set(hud, "escapedButton", escapedButton);
             Set(hud, "escapedButtonLabel", escapedLabel);
             Set(hud, "escapedShopButton", escapedShop);
             Set(hud, "escapedShopLabel", escapedShopLabel);
+            Set(hud, "escapedKitButton", escapedKit);
+            Set(hud, "escapedKitLabel", escapedKitLabel);
 
             var stickObject = new GameObject("Stick", typeof(RectTransform));
             stickObject.transform.SetParent(canvasObject.transform, false);
@@ -186,20 +224,36 @@ namespace Hidden.Editor
             ring.gameObject.SetActive(false);
             knob.gameObject.SetActive(false);
 
+            // Before the safe area, so an end-of-run panel covers the buttons.
+            KitHud itemButtons = FullScreen<KitHud>(canvasObject, "KitHud", config, square, font, shopArt);
+            itemButtons.transform.SetSiblingIndex(safe.transform.GetSiblingIndex());
+            Set(itemButtons, "canvas", canvas);
+            Set(itemButtons, "disc", disc);
+            kitHud = itemButtons;
+
+            kitScreen = FullScreen<KitScreen>(canvasObject, "KitScreen", config, square, font, shopArt);
+            kitScreen.gameObject.SetActive(false);
+
             // Last on the canvas, so it covers everything; it builds its own contents when the game binds it.
-            var shopObject = new GameObject("Shop", typeof(RectTransform));
-            shopObject.transform.SetParent(canvasObject.transform, false);
-            Anchor((RectTransform)shopObject.transform, Vector2.zero, Vector2.one);
-            shop = shopObject.AddComponent<ShopScreen>();
-            Set(shop, "config", config);
-            Set(shop, "art", shopArt);
-            Set(shop, "square", square);
-            Set(shop, "font", font);
-            shopObject.SetActive(false);
+            shop = FullScreen<ShopScreen>(canvasObject, "Shop", config, square, font, shopArt);
+            shop.gameObject.SetActive(false);
+        }
+
+        static T FullScreen<T>(GameObject canvas, string name, HiddenConfig config, Sprite square, Font font, ShopArtSet art) where T : MonoBehaviour
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            Anchor((RectTransform)go.transform, Vector2.zero, Vector2.one);
+            var made = go.AddComponent<T>();
+            Set(made, "config", config);
+            Set(made, "art", art);
+            Set(made, "square", square);
+            Set(made, "font", font);
+            return made;
         }
 
         static void Panel(GameObject parent, string name, HiddenConfig config, Sprite square, Font font,
-            out GameObject panel, out Text title, out Button button, out Text buttonLabel, out Button shopButton, out Text shopLabel)
+            out GameObject panel, out Text title, out Button button, out Text buttonLabel, out Button shopButton, out Text shopLabel, out Button kitButton, out Text kitLabel)
         {
             ViewConfig view = config.view;
             Image background = NewImage(parent, name, square, view.panel);
@@ -216,6 +270,7 @@ namespace Hidden.Editor
             title.rectTransform.anchoredPosition = Vector2.zero;
 
             button = PanelButton(panel, "Button", square, font, view.button, view.buttonText, PanelButtonInset, out buttonLabel);
+            kitButton = PanelButton(panel, "KitButton", square, font, view.wall, view.text, PanelKitInset, out kitLabel);
             shopButton = PanelButton(panel, "ShopButton", square, font, view.wall, view.text, PanelShopInset, out shopLabel);
             panel.SetActive(false);
         }

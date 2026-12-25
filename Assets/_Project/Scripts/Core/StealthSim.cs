@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Hidden.Core
@@ -9,6 +10,8 @@ namespace Hidden.Core
         readonly StealthConfig config;
         readonly Officer[] officers;
         readonly WallCamera[] cameras;
+        readonly List<Flight> flights = new List<Flight>();
+        float bottleHearing;
 
         public Vec2 PlayerPosition { get; private set; }
         public Stance Stance { get; private set; }
@@ -18,6 +21,7 @@ namespace Hidden.Core
         public float Elapsed { get; private set; }
         public IReadOnlyList<Officer> Officers => officers;
         public IReadOnlyList<WallCamera> Cameras => cameras;
+        public IReadOnlyList<Flight> Flights => flights;
 
         public StealthSim(GeneratedLevel level, StealthConfig config)
         {
@@ -47,6 +51,9 @@ namespace Hidden.Core
             }
 
             Elapsed += dt;
+            // Before the officers, so a guard already turns on the tick he hears it.
+            for (int i = 0; i < flights.Count; i++)
+                if (flights[i].Tick(dt)) MakeNoise(flights[i].To, bottleHearing);
             for (int i = 0; i < officers.Length; i++) officers[i].Tick(PlayerPosition, rangeMultiplier, dt);
             for (int i = 0; i < cameras.Length; i++)
             {
@@ -59,6 +66,64 @@ namespace Hidden.Core
                 if (officers[i].Catches(PlayerPosition)) Outcome = Outcome.Caught;
                 else if (officers[i].Fired && Outcome == Outcome.Playing) Outcome = Outcome.Shot;
             }
+        }
+
+        // Sends every guard within the radius to look, walls or not; anything loud can call it.
+        public void MakeNoise(Vec2 at, float radius)
+        {
+            for (int i = 0; i < officers.Length; i++)
+                if (Vec2.Distance(at, officers[i].Pose.Position) <= radius) officers[i].Hear(at);
+        }
+
+        // Where a bottle would break; the aim is a share of the full throw, and longer than 1 counts as 1.
+        public Vec2 BottleLanding(Vec2 aim, BottleDef bottle)
+        {
+            float length = aim.Length;
+            if (length > 1f) aim = aim * (1f / length);
+            return Landing.Nearest(map, PlayerPosition + aim * bottle.throwCells);
+        }
+
+        public bool ThrowBottle(Vec2 aim, BottleDef bottle)
+        {
+            if (Outcome != Outcome.Playing) return false;
+            Vec2 to = BottleLanding(aim, bottle);
+            bottleHearing = bottle.hearCells;
+            float seconds = Math.Max(bottle.minSeconds, Vec2.Distance(PlayerPosition, to) / bottle.cellsPerSecond);
+            FreeFlight().Start(PlayerPosition, to, seconds);
+            return true;
+        }
+
+        Flight FreeFlight()
+        {
+            for (int i = 0; i < flights.Count; i++)
+                if (!flights[i].Flying) return flights[i];
+            flights.Add(new Flight());
+            return flights[flights.Count - 1];
+        }
+
+        // The nearest guard the electroshock reaches with a clear line, or -1.
+        public int ShockTarget(ShockDef shock)
+        {
+            int nearest = -1;
+            float reach = shock.rangeCells;
+            if (Outcome != Outcome.Playing) return nearest;
+            for (int i = 0; i < officers.Length; i++)
+            {
+                float distance = Vec2.Distance(PlayerPosition, officers[i].Pose.Position);
+                if (officers[i].Stopped || distance > reach || nearest >= 0 && distance == reach) continue;
+                if (!GridRay.HasLine(map, PlayerPosition, officers[i].Pose.Position)) continue;
+                nearest = i;
+                reach = distance;
+            }
+            return nearest;
+        }
+
+        // The guard it froze, or -1 when none was in reach.
+        public int Shock(ShockDef shock)
+        {
+            int target = ShockTarget(shock);
+            if (target >= 0) officers[target].Freeze(shock.seconds, PlayerPosition);
+            return target;
         }
 
         // Returns how far enemies can see the player now, as a fraction of their range.

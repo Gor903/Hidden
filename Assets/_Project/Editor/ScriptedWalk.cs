@@ -38,6 +38,21 @@ namespace Hidden.Editor
             return false;
         }
 
+        // Calls the first officer over and steps up to him once he aims, since he shoots from further than the electroshock reaches.
+        public static bool MeetOfficer(GameController controller, int shockSlot, int maxTicks, float dt)
+        {
+            StealthSim sim = controller.Sim;
+            Officer officer = sim.Officers[0];
+            officer.RaiseAlert(sim.PlayerPosition);
+            for (int i = 0; i < maxTicks && sim.Outcome == Outcome.Playing; i++)
+            {
+                if (controller.Run.ShockTarget(shockSlot) >= 0) return true;
+                Vec2 toOfficer = officer.Pose.Position - sim.PlayerPosition;
+                controller.Advance(officer.Aiming ? toOfficer * (RunPush / toOfficer.Length) : Vec2.Zero, dt);
+            }
+            return false;
+        }
+
         public static bool TryNearestShadow(GridMap map, Cell from, out Cell nearest)
         {
             nearest = from;

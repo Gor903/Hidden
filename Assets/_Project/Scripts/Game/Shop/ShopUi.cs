@@ -52,6 +52,14 @@ namespace Hidden.Game
             return text;
         }
 
+        // Every phone brings its own font, so words that only just fit here get smaller there instead of spilling over.
+        public static void ShrinkToFit(Text text)
+        {
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+        }
+
         public static Button Press(Image face, UnityEngine.Events.UnityAction pressed)
         {
             face.raycastTarget = true;
@@ -79,6 +87,8 @@ namespace Hidden.Game
         {
             Place(text.rectTransform, box);
             text.fontSize = Mathf.RoundToInt(fontSize);
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = text.fontSize / 2;
         }
 
         // Draws a sprite at one art unit's size with its own pivot on the point, measured from the parent's middle.
