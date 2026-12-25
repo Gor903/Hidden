@@ -235,6 +235,8 @@ namespace Hidden.Editor
                 Rp(-52, -46, 104, 80, 12, "#F1EFE8"), Poly("#F1EFE8", 25, -6, 35, -11, 25, 4),
                 Rp(-26.6f, -22.8f, 53.2f, 35, 2.8f, "#D9B98A"), Poly("#B8935F", -13.3f, -11.4f, 0, -0.2f, 13.3f, -11.4f),
             });
+            // The level's envelope, here on the prison's own texture so the home adds no other.
+            yield return new PartArt("sign_gift", KitShapes.All().First(p => p.Name == "ui_envelope").Shapes);
             yield return new PartArt("sign_alert", new[] { E(0, 0, 8, 8, "#E24B4A"), R(-1.2f, -5, 2.4f, 6, 0.6f, "#ffffff"), E(0, 3.8f, 1.4f, 1.4f, "#ffffff") });
         }
     }

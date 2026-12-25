@@ -105,8 +105,9 @@ namespace Hidden.Editor
             HomeScreen homeScreen;
             JobsScreen jobsScreen;
             LaundryScreen laundryScreen;
+            GiftScreen giftScreen;
             BuildUi(config, square, disc, heart, shopArt, prisonArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
-                out homeScreen, out jobsScreen, out laundryScreen);
+                out homeScreen, out jobsScreen, out laundryScreen, out giftScreen);
 
             // Asleep until the game opens it, so the level's own world is the only one drawn before that.
             var prison = Child(game, "Prison");
@@ -125,6 +126,7 @@ namespace Hidden.Editor
             Set(home, "screen", homeScreen);
             Set(home, "jobs", jobsScreen);
             Set(home, "laundry", laundryScreen);
+            Set(home, "gift", giftScreen);
             BuildEventSystem();
 
             Set(controller, "config", config);
@@ -150,7 +152,7 @@ namespace Hidden.Editor
 
         static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt,
             out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop,
-            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen)
+            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -269,6 +271,8 @@ namespace Hidden.Editor
             jobsScreen.gameObject.SetActive(false);
             laundryScreen = FullScreen<LaundryScreen>(canvasObject, "Laundry", config, square, font, shopArt, prisonArt);
             laundryScreen.gameObject.SetActive(false);
+            giftScreen = FullScreen<GiftScreen>(canvasObject, "Gift", config, square, font, shopArt, prisonArt);
+            giftScreen.gameObject.SetActive(false);
 
             kitScreen = FullScreen<KitScreen>(canvasObject, "KitScreen", config, square, font, shopArt);
             kitScreen.gameObject.SetActive(false);

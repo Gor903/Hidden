@@ -10,6 +10,7 @@ namespace Hidden.Core
         // From the corridor's column to the free place inside the door and to whoever lives there.
         const int SpotSteps = 2;
         const int PrisonerSteps = 3;
+        const int BedSteps = 5;
 
         readonly int column;
         readonly float halfWidth;
@@ -23,6 +24,8 @@ namespace Hidden.Core
         // Drawn corridor width over the sight map's single column.
         public float Widening => halfWidth * 2f;
         public Vec2 Home => Floor.Start.Center;
+        // The player's bed fills the whole outer wall of his cell, so its column says where it is.
+        public float BedX => column - BedSteps + 0.5f;
         public Vec2 PatrolTop { get; }
         public Vec2 PatrolBottom { get; }
 

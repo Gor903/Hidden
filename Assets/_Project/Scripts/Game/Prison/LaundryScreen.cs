@@ -305,6 +305,16 @@ namespace Hidden.Game
             ShowEnd();
         }
 
+        // The pay can differ from the one announced, when a new day began during the job.
+        public void ShowPaid(int payment)
+        {
+            if (payment == pay) return;
+            pay = payment;
+            payText.text = MoneyText.Gain(pay);
+            PlacePayBill();
+            ShowCounter();
+        }
+
         void PlacePayBill()
         {
             float unit = layout.Unit;

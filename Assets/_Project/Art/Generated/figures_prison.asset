@@ -91,3 +91,4 @@ MonoBehaviour:
   laundry_basket: {fileID: -63351115, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
   sign_letter: {fileID: 555713850, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
   sign_alert: {fileID: 206686108, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  sign_gift: {fileID: 907855868, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}

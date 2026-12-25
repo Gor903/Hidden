@@ -612,6 +612,24 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(Strings.Get(Strings.Key.JobsSubDay, controller.Save.Economy.jobsAtFullPayPerDay), home.Jobs.SubText);
         }
 
+        [Test]
+        public void ADayThatChangesDuringTheLaundry_ShowsThePayThatArrives()
+        {
+            var days = new FixedDay { Today = 4 };
+            Boot(Start, days);
+            int full = controller.Save.JobPay(JobCatalogue.Laundry);
+            for (int i = 0; i < controller.Save.Economy.jobsAtFullPayPerDay; i++) controller.Save.FinishJob(JobCatalogue.Laundry);
+            int money = controller.Save.Money;
+            home.Screen.JobsButton.onClick.Invoke();
+            home.Jobs.WorkButton(JobCatalogue.Laundry).onClick.Invoke();
+
+            days.Today = 5;
+            SortEverything();
+
+            Assert.AreEqual(money + full, controller.Save.Money);
+            Assert.AreEqual(Strings.Get(Strings.Key.LaundryDone, MoneyText.Of(full)), home.Laundry.SortedText);
+        }
+
         sealed class FixedDay : IDaySource
         {
             public int? Today { get; set; }

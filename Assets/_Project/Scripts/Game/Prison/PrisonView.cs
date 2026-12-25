@@ -36,12 +36,15 @@ namespace Hidden.Game
         Person guard;
         Person[] neighbours;
         SpriteRenderer[] letters;
+        SpriteRenderer gift;
         SightView sight;
         DressedArt dressed;
         Color neighbourRing;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
         public bool LetterShown(int room) => letters[room] != null && letters[room].enabled;
+
+        public bool GiftShown => gift != null && gift.enabled;
 
         public FigureClip PlayerClip => player.Animator.Clip;
 
@@ -52,6 +55,11 @@ namespace Hidden.Game
         {
             dressed = art.prisoner.Dress(look);
             player?.View.Dress(dressed);
+        }
+
+        public void ShowGift(bool shown)
+        {
+            if (gift != null) gift.enabled = shown;
         }
 
         public void Bind(PrisonSim sim)
@@ -147,6 +155,10 @@ namespace Hidden.Game
                     PrisonPlan.OnTheLeft(room) ? 1f : -1f);
                 letters[room].enabled = false;
             }
+
+            float side = PrisonPlan.Cells(PrisonPlan.GiftPixels);
+            gift = ViewUtil.Quad(transform, "Gift", prisonArt.sign_gift, spriteMaterial, Color.white, Centre(PrisonPlan.GiftX, PrisonPlan.GiftY), new Vector2(side, side), SortOrder.Envelope);
+            gift.enabled = false;
         }
 
         Person NewPerson(string name, DressedArt character, bool torch, float ringDiameter, Vec2 at, float facing)

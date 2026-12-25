@@ -15,6 +15,8 @@ namespace Hidden.Core
         public int kindsPerLevel;
         public int eachPerLevel;
         public GiftDef[] gift;
+        // What each of the seven daily gifts pays; apart from `gift`, which is what a new player starts with.
+        public int[] dailyGift;
         public PriceDef[] items;
         public BottleDef bottle;
         public SmokeDef smoke;
@@ -71,6 +73,10 @@ namespace Hidden.Core
                 if (!KitCatalogue.TryGet(given.id, out _)) problems.Add("gift: '" + given.id + "' cannot be given");
                 Above(problems, "gift: count of '" + given.id + "'", given.count);
             }
+
+            if (dailyGift == null || dailyGift.Length != GiftRecord.Round) problems.Add("dailyGift must list " + GiftRecord.Round + " amounts");
+            else
+                foreach (int amount in dailyGift) Above(problems, "dailyGift: every amount", amount);
 
             if (bottle == null) problems.Add("bottle is missing");
             else

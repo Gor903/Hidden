@@ -14,6 +14,8 @@ namespace Hidden.Core
         readonly GridPath.Scratch scratch;
         // The prisoner whose job was just left; he waits until the player has stepped away from him.
         int leftRoom = Nobody;
+        // The bed's screen was just closed; it opens again only after the player has stepped away.
+        bool leftBed;
 
         public PrisonMap Map { get; }
         public Letters Letters { get; }
@@ -25,6 +27,8 @@ namespace Hidden.Core
         public int LostRoom { get; private set; } = Nobody;
         // Who is giving the job while the state is AtPrisoner.
         public int JobRoom { get; private set; } = Nobody;
+        // Told from outside, because the walk knows nothing of money or days.
+        public bool GiftWaits { get; set; }
         public bool PlayerSafe => Map.RoomAt(PlayerPosition) != PrisonMap.Corridor;
 
         public PrisonSim(PrisonConfig config, StealthConfig stealth, ulong seed)
@@ -45,6 +49,7 @@ namespace Hidden.Core
             Stance = Stance.Still;
             State = PrisonState.Walking;
             JobRoom = leftRoom = Nobody;
+            leftBed = false;
             Guard = new Officer(Map.Sight, Patrol(), stealth.officer.View(), stealth);
         }
 
@@ -64,6 +69,7 @@ namespace Hidden.Core
             if (State != PrisonState.Walking) return;
             Letters.Tick(dt, room);
             Meet(room);
+            ReachBed(room);
         }
 
         void Move(Vec2 stick, float dt)
@@ -112,6 +118,25 @@ namespace Hidden.Core
                 JobRoom = room;
                 State = PrisonState.AtPrisoner;
             }
+        }
+
+        void ReachBed(int room)
+        {
+            bool near = room == 0 && PlayerPosition.X - Map.BedX <= config.bedReach;
+            if (!near) leftBed = false;
+            else if (GiftWaits && !leftBed)
+            {
+                Stance = Stance.Still;
+                State = PrisonState.AtBed;
+            }
+        }
+
+        // The gift's screen was closed, whether the gift was taken or not.
+        public void LeaveBed()
+        {
+            if (State != PrisonState.AtBed) return;
+            leftBed = true;
+            State = PrisonState.Walking;
         }
 
         // The popup was read.

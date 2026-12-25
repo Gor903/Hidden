@@ -13,6 +13,7 @@ namespace Hidden.Core
         const string MoneyPrefix = "money=";
         const string LevelsPrefix = "levels=";
         const string JobsPrefix = "jobs=";
+        const string GiftPrefix = "gift=";
         const char PartSeparator = '|';
         const char ItemSeparator = ',';
         const int MaxIdLength = 64;
@@ -38,6 +39,9 @@ namespace Hidden.Core
 
         // The job counts' part, null or empty before the first job; only carried too.
         public string Jobs { get; set; }
+
+        // The daily gift's part, null or empty before the first one; only carried too.
+        public string Gift { get; set; }
 
         public bool Owns(string id)
         {
@@ -88,6 +92,7 @@ namespace Hidden.Core
             if (Money != null && Money.Length <= MaxKeptLength) sections.Add(MoneyPrefix + Money);
             if (!string.IsNullOrEmpty(Levels) && Levels.Length <= MaxKeptLength) sections.Add(LevelsPrefix + Levels);
             if (!string.IsNullOrEmpty(Jobs) && Jobs.Length <= MaxKeptLength) sections.Add(JobsPrefix + Jobs);
+            if (!string.IsNullOrEmpty(Gift) && Gift.Length <= MaxKeptLength) sections.Add(GiftPrefix + Gift);
             sections.AddRange(kept);
             return string.Join(PartSeparator.ToString(), sections);
         }
@@ -109,6 +114,7 @@ namespace Hidden.Core
                 else if (section.StartsWith(MoneyPrefix, StringComparison.Ordinal)) wardrobe.ReadMoney(section.Substring(MoneyPrefix.Length));
                 else if (section.StartsWith(LevelsPrefix, StringComparison.Ordinal)) wardrobe.ReadLevels(section.Substring(LevelsPrefix.Length));
                 else if (section.StartsWith(JobsPrefix, StringComparison.Ordinal)) wardrobe.ReadJobs(section.Substring(JobsPrefix.Length));
+                else if (section.StartsWith(GiftPrefix, StringComparison.Ordinal)) wardrobe.ReadGift(section.Substring(GiftPrefix.Length));
                 else if (IsSection(section) && keptLength + section.Length <= MaxKeptLength)
                 {
                     keptLength += section.Length;
@@ -127,6 +133,8 @@ namespace Hidden.Core
         void ReadLevels(string text) => Levels = Levels == null ? text : Levels + ItemSeparator + text;
 
         void ReadJobs(string text) => Jobs = Jobs == null ? text : Jobs + ItemSeparator + text;
+
+        void ReadGift(string text) => Gift = Gift == null ? text : Gift + ItemSeparator + text;
 
         void ReadOwned(string ids)
         {

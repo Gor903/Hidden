@@ -267,6 +267,9 @@ MonoBehaviour:
       laundryWall: {r: 0.27450982, g: 0.3137255, b: 0.39607844, a: 1}
       beltTop: {r: 0.5529412, g: 0.5882353, b: 0.65882355, a: 1}
       barFill: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
+      giftBlanket: {r: 0.3647059, g: 0.47843137, b: 0.6, a: 1}
+      giftDimAlpha: 0.55
+      giftOkSeconds: 0.6
     frontFaceFraction: 0.22
     ringDiameter: 1.15
     cameraSize: 0.55
@@ -335,6 +338,8 @@ MonoBehaviour:
     patrolWaitSeconds: 1.5
     patrolStart: 0.5
     reachDistance: 1.2
+    bedReach: 1
+    giftGraceSeconds: 3
     firstLetterSeconds: 3
     letterMinSeconds: 6
     letterMaxSeconds: 14

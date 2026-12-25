@@ -134,6 +134,14 @@ namespace Hidden.Tests.Release
         }
 
         [Test]
+        public void VerifyCommitted_RejectsJavaMinification()
+        {
+            bool old = PlayerSettings.Android.minifyRelease;
+            ExpectProblem(() => PlayerSettings.Android.minifyRelease = true,
+                () => PlayerSettings.Android.minifyRelease = old, "minification");
+        }
+
+        [Test]
         public void VerifyCommitted_ReadsBackSdCardPermission()
         {
             bool old = PlayerSettings.Android.forceSDCardPermission;

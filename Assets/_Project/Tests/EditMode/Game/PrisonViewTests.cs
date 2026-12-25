@@ -189,5 +189,22 @@ namespace Hidden.Tests.Game
             Assert.AreNotEqual(level.anim.figureHeight, prison.anim.figureHeight, "the prison's figures are drawn larger");
             Assert.AreEqual(level.anim.breathUnits, prison.anim.breathUnits, Eps, "everything else is the level's");
         }
+
+        [Test]
+        public void TheEnvelope_ShowsOnlyWhenTold_AndLiesOnHisBed()
+        {
+            Assert.IsFalse(view.GiftShown, "hidden until told");
+
+            view.ShowGift(true);
+            Assert.IsTrue(view.GiftShown);
+
+            Vector3 at = host.transform.Find("Gift").position;
+            Bounds bed = host.transform.Find("Bed0").GetComponent<SpriteRenderer>().bounds;
+            Assert.That(at.x, Is.InRange(bed.min.x, bed.max.x), "across the bed");
+            Assert.That(at.y, Is.InRange(bed.min.y, bed.max.y), "along the bed");
+
+            view.ShowGift(false);
+            Assert.IsFalse(view.GiftShown);
+        }
     }
 }

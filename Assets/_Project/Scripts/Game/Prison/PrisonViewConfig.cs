@@ -24,5 +24,10 @@ namespace Hidden.Game
         public Color laundryWall = new Color32(0x46, 0x50, 0x65, 255);
         public Color beltTop = new Color32(0x8D, 0x96, 0xA8, 255);
         public Color barFill = new Color32(0xFF, 0xD9, 0x8A, 255);
+        public Color giftBlanket = new Color32(0x5D, 0x7A, 0x99, 255);
+        // How faint the cards of the gifts already taken are.
+        public float giftDimAlpha = 0.55f;
+        // After taking, OK ignores presses for this long, so a double tap cannot take and close in one go.
+        public float giftOkSeconds = 0.6f;
     }
 }

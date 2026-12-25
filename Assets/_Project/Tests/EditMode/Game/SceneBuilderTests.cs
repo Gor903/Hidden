@@ -164,6 +164,20 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void GameScene_TheGiftScreen_IsWiredToTheHome_StartsClosed_BetweenTheLaundryAndTheKitScreen()
+        {
+            var gift = AssertWired<GiftScreen>();
+            var home = AssertWired<HomeController>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+
+            Assert.AreSame(gift, home.Gift);
+            Assert.IsFalse(gift.gameObject.activeSelf);
+            Assert.AreEqual(canvas.transform, gift.transform.parent, "outside the safe area, so its header reaches the cutout");
+            Assert.AreEqual(AssertWired<LaundryScreen>().transform.GetSiblingIndex() + 1, gift.transform.GetSiblingIndex());
+            Assert.Less(gift.transform.GetSiblingIndex(), AssertWired<KitScreen>().transform.GetSiblingIndex());
+        }
+
+        [Test]
         public void GameScene_ThePrisonSleepsUntilTheGameOpensIt()
         {
             var home = AssertWired<HomeController>();

@@ -367,7 +367,7 @@ TextureImporter:
       name: inmate_nico_head
       rect:
         serializedVersion: 2
-        x: 178
+        x: 480
         y: 280
         width: 156
         height: 132
@@ -389,7 +389,7 @@ TextureImporter:
       name: inmate_nico_neck
       rect:
         serializedVersion: 2
-        x: 202
+        x: 502
         y: 230
         width: 48
         height: 42
@@ -411,7 +411,7 @@ TextureImporter:
       name: inmate_nico_nearHand
       rect:
         serializedVersion: 2
-        x: 1308
+        x: 1610
         y: 364
         width: 48
         height: 48
@@ -433,7 +433,7 @@ TextureImporter:
       name: inmate_nico_farHand
       rect:
         serializedVersion: 2
-        x: 1358
+        x: 1660
         y: 364
         width: 48
         height: 48
@@ -455,7 +455,7 @@ TextureImporter:
       name: inmate_tom_head
       rect:
         serializedVersion: 2
-        x: 830
+        x: 1060
         y: 438
         width: 156
         height: 144
@@ -477,7 +477,7 @@ TextureImporter:
       name: inmate_tom_neck
       rect:
         serializedVersion: 2
-        x: 252
+        x: 552
         y: 230
         width: 48
         height: 42
@@ -499,7 +499,7 @@ TextureImporter:
       name: inmate_tom_nearHand
       rect:
         serializedVersion: 2
-        x: 1408
+        x: 1710
         y: 364
         width: 48
         height: 48
@@ -521,7 +521,7 @@ TextureImporter:
       name: inmate_tom_farHand
       rect:
         serializedVersion: 2
-        x: 1458
+        x: 1760
         y: 364
         width: 48
         height: 48
@@ -543,7 +543,7 @@ TextureImporter:
       name: inmate_slick_head
       rect:
         serializedVersion: 2
-        x: 336
+        x: 638
         y: 280
         width: 156
         height: 132
@@ -565,7 +565,7 @@ TextureImporter:
       name: inmate_slick_neck
       rect:
         serializedVersion: 2
-        x: 302
+        x: 602
         y: 230
         width: 48
         height: 42
@@ -587,7 +587,7 @@ TextureImporter:
       name: inmate_slick_nearHand
       rect:
         serializedVersion: 2
-        x: 1508
+        x: 1810
         y: 364
         width: 48
         height: 48
@@ -609,7 +609,7 @@ TextureImporter:
       name: inmate_slick_farHand
       rect:
         serializedVersion: 2
-        x: 1558
+        x: 1860
         y: 364
         width: 48
         height: 48
@@ -631,7 +631,7 @@ TextureImporter:
       name: inmate_doc_head
       rect:
         serializedVersion: 2
-        x: 494
+        x: 796
         y: 280
         width: 156
         height: 132
@@ -653,7 +653,7 @@ TextureImporter:
       name: inmate_doc_neck
       rect:
         serializedVersion: 2
-        x: 352
+        x: 652
         y: 230
         width: 48
         height: 42
@@ -675,7 +675,7 @@ TextureImporter:
       name: inmate_doc_nearHand
       rect:
         serializedVersion: 2
-        x: 1608
+        x: 1910
         y: 364
         width: 48
         height: 48
@@ -697,7 +697,7 @@ TextureImporter:
       name: inmate_doc_farHand
       rect:
         serializedVersion: 2
-        x: 1658
+        x: 1960
         y: 364
         width: 48
         height: 48
@@ -719,7 +719,7 @@ TextureImporter:
       name: inmate_sam_head
       rect:
         serializedVersion: 2
-        x: 1498
+        x: 1728
         y: 444
         width: 156
         height: 138
@@ -741,7 +741,7 @@ TextureImporter:
       name: inmate_sam_neck
       rect:
         serializedVersion: 2
-        x: 402
+        x: 702
         y: 230
         width: 48
         height: 42
@@ -763,8 +763,8 @@ TextureImporter:
       name: inmate_sam_nearHand
       rect:
         serializedVersion: 2
-        x: 1708
-        y: 364
+        x: 2
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -785,8 +785,8 @@ TextureImporter:
       name: inmate_sam_farHand
       rect:
         serializedVersion: 2
-        x: 1758
-        y: 364
+        x: 52
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -807,7 +807,7 @@ TextureImporter:
       name: inmate_red_head
       rect:
         serializedVersion: 2
-        x: 464
+        x: 694
         y: 426
         width: 156
         height: 156
@@ -829,7 +829,7 @@ TextureImporter:
       name: inmate_red_neck
       rect:
         serializedVersion: 2
-        x: 452
+        x: 752
         y: 230
         width: 48
         height: 42
@@ -851,8 +851,8 @@ TextureImporter:
       name: inmate_red_nearHand
       rect:
         serializedVersion: 2
-        x: 1808
-        y: 364
+        x: 102
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -873,8 +873,8 @@ TextureImporter:
       name: inmate_red_farHand
       rect:
         serializedVersion: 2
-        x: 1858
-        y: 364
+        x: 152
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -917,7 +917,7 @@ TextureImporter:
       name: inmate_rookie_neck
       rect:
         serializedVersion: 2
-        x: 502
+        x: 802
         y: 230
         width: 48
         height: 42
@@ -939,8 +939,8 @@ TextureImporter:
       name: inmate_rookie_nearHand
       rect:
         serializedVersion: 2
-        x: 1908
-        y: 364
+        x: 202
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -961,8 +961,8 @@ TextureImporter:
       name: inmate_rookie_farHand
       rect:
         serializedVersion: 2
-        x: 1958
-        y: 364
+        x: 252
+        y: 224
         width: 48
         height: 48
       alignment: 9
@@ -1005,7 +1005,7 @@ TextureImporter:
       name: inmate_chef_neck
       rect:
         serializedVersion: 2
-        x: 552
+        x: 852
         y: 230
         width: 48
         height: 42
@@ -1027,7 +1027,7 @@ TextureImporter:
       name: inmate_chef_nearHand
       rect:
         serializedVersion: 2
-        x: 2
+        x: 302
         y: 224
         width: 48
         height: 48
@@ -1049,7 +1049,7 @@ TextureImporter:
       name: inmate_chef_farHand
       rect:
         serializedVersion: 2
-        x: 52
+        x: 352
         y: 224
         width: 48
         height: 48
@@ -1071,7 +1071,7 @@ TextureImporter:
       name: inmate_ed_head
       rect:
         serializedVersion: 2
-        x: 652
+        x: 954
         y: 280
         width: 156
         height: 132
@@ -1093,7 +1093,7 @@ TextureImporter:
       name: inmate_ed_neck
       rect:
         serializedVersion: 2
-        x: 602
+        x: 902
         y: 230
         width: 48
         height: 42
@@ -1115,7 +1115,7 @@ TextureImporter:
       name: inmate_ed_nearHand
       rect:
         serializedVersion: 2
-        x: 102
+        x: 402
         y: 224
         width: 48
         height: 48
@@ -1137,7 +1137,7 @@ TextureImporter:
       name: inmate_ed_farHand
       rect:
         serializedVersion: 2
-        x: 152
+        x: 452
         y: 224
         width: 48
         height: 48
@@ -1225,7 +1225,7 @@ TextureImporter:
       name: inmate_doc_prop
       rect:
         serializedVersion: 2
-        x: 622
+        x: 852
         y: 426
         width: 156
         height: 156
@@ -1247,8 +1247,8 @@ TextureImporter:
       name: inmate_sam_prop
       rect:
         serializedVersion: 2
-        x: 1656
-        y: 444
+        x: 2
+        y: 274
         width: 300
         height: 138
       alignment: 9
@@ -1313,7 +1313,7 @@ TextureImporter:
       name: inmate_chef_prop
       rect:
         serializedVersion: 2
-        x: 988
+        x: 1218
         y: 438
         width: 192
         height: 144
@@ -1335,7 +1335,7 @@ TextureImporter:
       name: inmate_ed_prop
       rect:
         serializedVersion: 2
-        x: 1064
+        x: 1366
         y: 298
         width: 144
         height: 114
@@ -1489,7 +1489,7 @@ TextureImporter:
       name: job_workshop
       rect:
         serializedVersion: 2
-        x: 810
+        x: 1112
         y: 280
         width: 252
         height: 132
@@ -1731,7 +1731,7 @@ TextureImporter:
       name: sign_alert
       rect:
         serializedVersion: 2
-        x: 1210
+        x: 1512
         y: 316
         width: 96
         height: 96
@@ -1819,7 +1819,7 @@ TextureImporter:
       name: officer_farArm
       rect:
         serializedVersion: 2
-        x: 780
+        x: 1010
         y: 426
         width: 48
         height: 156
@@ -1841,7 +1841,7 @@ TextureImporter:
       name: officer_nearShoe
       rect:
         serializedVersion: 2
-        x: 652
+        x: 952
         y: 242
         width: 66
         height: 30
@@ -1863,7 +1863,7 @@ TextureImporter:
       name: officer_farShoe
       rect:
         serializedVersion: 2
-        x: 720
+        x: 1020
         y: 242
         width: 66
         height: 30
@@ -1885,7 +1885,7 @@ TextureImporter:
       name: officer_nearShoeFront
       rect:
         serializedVersion: 2
-        x: 788
+        x: 1088
         y: 242
         width: 60
         height: 30
@@ -1907,7 +1907,7 @@ TextureImporter:
       name: officer_farShoeFront
       rect:
         serializedVersion: 2
-        x: 850
+        x: 1150
         y: 242
         width: 60
         height: 30
@@ -1995,7 +1995,7 @@ TextureImporter:
       name: officer_headSide
       rect:
         serializedVersion: 2
-        x: 2
+        x: 304
         y: 274
         width: 174
         height: 138
@@ -2017,7 +2017,7 @@ TextureImporter:
       name: officer_headFront
       rect:
         serializedVersion: 2
-        x: 1182
+        x: 1412
         y: 438
         width: 156
         height: 144
@@ -2039,7 +2039,7 @@ TextureImporter:
       name: officer_headBack
       rect:
         serializedVersion: 2
-        x: 1340
+        x: 1570
         y: 438
         width: 156
         height: 144
@@ -2053,6 +2053,28 @@ TextureImporter:
       bones: []
       spriteID: 33d9eb65ab06905c96a672a85dee6d22
       internalID: 1988295029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sign_gift
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 420
+        width: 228
+        height: 162
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a12f3a3c162c447bd147c8cc7579a2
+      internalID: 907855868
       vertices: []
       indices: 
       edges: []
@@ -2147,6 +2169,7 @@ TextureImporter:
       officer_torsoFront: 993857579
       officer_torsoSide: 1205538912
       sign_alert: 206686108
+      sign_gift: 907855868
       sign_letter: 555713850
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
