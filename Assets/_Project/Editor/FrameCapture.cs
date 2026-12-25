@@ -48,9 +48,31 @@ namespace Hidden.Editor
         const float ThumbRowFraction = 0.25f;
         const float ThumbColumnFraction = 0.3f;
         const float DragPush = 0.6f;
+        const int FacingTicks = 30;
+        const int MaxFacingSeeds = 12;
+        const float FacingMinMoved = 0.3f;
+        const int ZoomPixels = 720;
+        const float ZoomHalfHeight = 0.9f;
+        const float ZoomRise = 0.5f;
+        const string ZoomSuffix = "-zoom";
         static readonly float[] StandInDistances = { 1.5f, 1f, 2f, 2.5f, 0.8f };
         static readonly float[] StandInSides = { 1f, -1f };
+        static readonly float[] BackAway = { 0f, 1f };
         static readonly Vec2 DragDirection = new Vec2(0.6f, 0.8f);
+
+        // The look of the worn pictures and the dressed sheet: his tone, clothes, cap and every extra.
+        static readonly string[] DressedIds =
+        {
+            "skin_tone_4", "outfit_guard", "cap_red", "extra_gold_chain", "extra_gold_bracelet", "extra_prayer_beads", "extra_gold_earring", "extra_sunglasses",
+        };
+
+        static readonly string[] NinjaIds =
+        {
+            "skin_tone_5", "outfit_ninja", "extra_gold_chain", "extra_gold_bracelet", "extra_prayer_beads", "extra_gold_earring", "extra_sunglasses",
+        };
+
+        // What the shop pictures have been bought, so the fifth shows the Take off button and the On tags.
+        const string BoughtSave = "1|owned=skin_tone_3,outfit_gold,cap_gold,extra_sunglasses|worn=skin_tone_3,outfit_gold,cap_gold,extra_sunglasses";
 
         [MenuItem("Hidden/Capture Frames")]
         public static void CICapture()
@@ -137,7 +159,141 @@ namespace Hidden.Editor
             Save(directory, "13-down", Width, Height, canvas, camera);
 
             CaptureLives(directory, controller, canvas, camera);
+            CaptureShop(directory, controller, canvas, camera);
+            CaptureWorn(directory, controller, canvas, camera);
+            // Last, because the sheets switch the game and its canvas off.
             CaptureSheets(directory, controller, canvas, camera);
+        }
+
+        static Look Dressed(params string[] ids)
+        {
+            Look look = Look.Default;
+            foreach (string id in ids)
+            {
+                if (!Catalogue.TryGet(id, out ItemDef item)) throw new InvalidOperationException("The catalogue has no " + id + ".");
+                look = look.With(item);
+            }
+            return look;
+        }
+
+        // The shop opened on a fresh model that saves nowhere, then the picks of the concept.
+        static ShopModel OpenShop(GameController controller, string saved)
+        {
+            var model = new ShopModel(new MemoryWardrobeStore { Text = saved }, new EditorPurchaseService());
+            controller.Shop.Bind(model);
+            controller.Shop.Open();
+            return model;
+        }
+
+        static void CaptureShop(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            ShopScreen shop = controller.Shop;
+
+            ShopModel model = OpenShop(controller, null);
+            model.Tap("skin_tone_4");
+            Save(directory, "20-shop-skin", Width, TallHeight, canvas, camera, shop);
+
+            model = OpenShop(controller, null);
+            model.SelectTab(ItemSlot.Outfit);
+            model.Tap("outfit_ninja");
+            Save(directory, "21-shop-clothes", Width, TallHeight, canvas, camera, shop);
+
+            model = OpenShop(controller, null);
+            model.Tap("skin_tone_5");
+            model.Tap("outfit_guard");
+            model.Tap("cap_red");
+            Save(directory, "22-shop-caps", Width, TallHeight, canvas, camera, shop);
+
+            model = OpenShop(controller, null);
+            model.Tap("skin_tone_2");
+            model.Tap("extra_gold_chain");
+            Save(directory, "23-shop-extras", Width, TallHeight, canvas, camera, shop);
+
+            // The chain is bought through the fake store, so the message and the button are the real ones.
+            model = OpenShop(controller, BoughtSave);
+            model.SelectTab(ItemSlot.Extra);
+            model.Tap("extra_gold_chain");
+            model.Press();
+            Save(directory, "24-shop-bought", Width, TallHeight, canvas, camera, shop);
+            Save(directory, "25-shop-9x16", Width, Height, canvas, camera, shop);
+
+            shop.Close();
+        }
+
+        // He wears everything, walking to each of the four views, then shocked, lying down and behind the panel.
+        static void CaptureWorn(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            var actors = Object.FindAnyObjectByType<ActorLayer>();
+            actors.Wear(Dressed(DressedIds));
+            controller.UseFixedScreen(Width, Height);
+
+            string[] names = { "26-worn-front", "27-worn-left", "28-worn-right", "29-worn-back" };
+            Vec2[] headings = { new Vec2(0f, -1f), new Vec2(-1f, 0f), new Vec2(1f, 0f), new Vec2(0f, 1f) };
+            for (int i = 0; i < names.Length; i++)
+            {
+                FaceByWalking(controller, headings[i]);
+                SaveWithZoom(directory, names[i], actors, canvas, camera);
+            }
+
+            controller.StartAttempt(Seed);
+            Shoot(controller);
+            while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, ShockTicks);
+            SaveWithZoom(directory, "30-worn-shock", actors, canvas, camera);
+
+            controller.StartAttempt(Seed, 1);
+            Shoot(controller);
+            while (controller.Sim.Outcome == Outcome.Playing) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, TracerTicks + FallTicks);
+            SaveWithZoom(directory, "31-worn-down", actors, canvas, camera);
+
+            for (int i = 0; i < MaxPanelTicks && !controller.Hud.CaughtPanel.activeSelf; i++) controller.Advance(Vec2.Zero, Tick);
+            if (!controller.Hud.CaughtPanel.activeSelf) throw new InvalidOperationException("The shot panel never showed.");
+            Save(directory, "34-panel-shop", Width, Height, canvas, camera);
+
+            actors.Wear(Look.Default);
+        }
+
+        // Pushes the stick along one heading until he has really moved, since only a walk turns him to a side; at a wall he first backs away, then the next seed.
+        static void FaceByWalking(GameController controller, Vec2 heading)
+        {
+            MoveConfig move = new StealthConfig().move;
+            float push = (move.walkFrom + move.runFrom) / 2f;
+            for (ulong seed = Seed; seed < Seed + MaxFacingSeeds; seed++)
+            {
+                foreach (float backAway in BackAway)
+                {
+                    controller.StartAttempt(seed);
+                    for (int i = 0; i < FacingTicks && backAway != 0f; i++) controller.Advance(heading * (-push), Tick);
+                    Vec2 start = controller.Sim.PlayerPosition;
+                    for (int i = 0; i < FacingTicks; i++) controller.Advance(heading * push, Tick);
+                    if (controller.Sim.Outcome == Outcome.Playing && Vec2.Distance(start, controller.Sim.PlayerPosition) >= FacingMinMoved) return;
+                }
+            }
+            throw new InvalidOperationException("No seed lets him walk toward " + heading + ".");
+        }
+
+        static void SaveWithZoom(string directory, string name, ActorLayer actors, Canvas canvas, Camera camera)
+        {
+            Save(directory, name, Width, Height, canvas, camera);
+
+            // The camera moves in close, so the crop has the picture's own pixels and is not a resize.
+            Vector3 feet = actors.transform.Find("Player").position;
+            Vector3 position = camera.transform.position;
+            float size = camera.orthographicSize;
+            camera.transform.position = new Vector3(feet.x, feet.y + ZoomRise, position.z);
+            camera.orthographicSize = ZoomHalfHeight;
+            canvas.gameObject.SetActive(false);
+            try
+            {
+                Save(directory, name + ZoomSuffix, ZoomPixels, ZoomPixels, canvas, camera);
+            }
+            finally
+            {
+                canvas.gameObject.SetActive(true);
+                camera.transform.position = position;
+                camera.orthographicSize = size;
+            }
         }
 
         // Two lives lost to the taser's shock and the last one to the gun, frame by frame and as a sequence for the preview GIF.
@@ -271,11 +427,12 @@ namespace Hidden.Editor
             controller.gameObject.SetActive(false);
             canvas.gameObject.SetActive(false);
 
-            string[] names = { "10-sheet-prisoner", "11-sheet-officer", "12-sheet-camera" };
-            AnimationSheet.Who[] who = { AnimationSheet.Who.Prisoner, AnimationSheet.Who.Officer, AnimationSheet.Who.Camera };
+            string[] names = { "10-sheet-prisoner", "11-sheet-officer", "12-sheet-camera", "32-sheet-dressed", "33-sheet-ninja" };
+            AnimationSheet.Who[] who = { AnimationSheet.Who.Prisoner, AnimationSheet.Who.Officer, AnimationSheet.Who.Camera, AnimationSheet.Who.Prisoner, AnimationSheet.Who.Prisoner };
+            Look[] looks = { Look.Default, Look.Default, Look.Default, Dressed(DressedIds), Dressed(NinjaIds) };
             for (int i = 0; i < names.Length; i++)
             {
-                GameObject sheet = AnimationSheet.Build(who[i], art, config.view, disc, square, material, camera);
+                GameObject sheet = AnimationSheet.Build(who[i], art, config.view, disc, square, material, camera, looks[i]);
                 try
                 {
                     Save(directory, names[i], AnimationSheet.WidthPixels, AnimationSheet.HeightPixels(who[i]), canvas, camera);
@@ -307,7 +464,7 @@ namespace Hidden.Editor
             return fallback;
         }
 
-        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera)
+        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null)
         {
             // Mirrors the scaler's match-both-axes rule at the reference size, since the scaler cannot run here.
             canvas.scaleFactor = Mathf.Pow(2f, 0.5f * (Mathf.Log(width / 1080f, 2f) + Mathf.Log(height / 1920f, 2f)));
@@ -323,6 +480,8 @@ namespace Hidden.Editor
                 // The first pass lets the canvas size itself to the target; the second is the one kept.
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
+                // The shop lays itself out in Update, which edit mode never runs.
+                if (shop != null && shop.IsOpen) shop.Relayout();
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 

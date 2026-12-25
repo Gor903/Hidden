@@ -21,9 +21,15 @@ namespace Hidden.Editor
 
         public static Rgba Hex(string rrggbb) => new Rgba(
             Convert.ToByte(rrggbb.Substring(1, 2), 16), Convert.ToByte(rrggbb.Substring(3, 2), 16), Convert.ToByte(rrggbb.Substring(5, 2), 16), 255);
+
+        // A see-through layer over a flat colour is just another flat colour, so no shape needs alpha.
+        public static Rgba Mix(Rgba under, Rgba over, float amount) => new Rgba(
+            Mix(under.R, over.R, amount), Mix(under.G, over.G, amount), Mix(under.B, over.B, amount), 255);
+
+        static byte Mix(byte a, byte b, float t) => (byte)Math.Round(a + (b - a) * t);
     }
 
-    // A filled rounded rectangle or ellipse in art units, y down; an ellipse can be cut off below MaxY.
+    // A filled rounded rectangle, ellipse or polygon in art units, y down; an ellipse can be cut off below MaxY, and a mask limits any shape to the inside of another.
     public readonly struct Shape
     {
         public readonly bool Ellipse;
@@ -34,6 +40,8 @@ namespace Hidden.Editor
         public readonly float Radius;
         public readonly float MaxY;
         public readonly Rgba Color;
+        readonly float[] points;
+        readonly Shape[] mask;
 
         public Shape(bool ellipse, float x0, float y0, float x1, float y1, float radius, float maxY, Rgba color)
         {
@@ -45,13 +53,42 @@ namespace Hidden.Editor
             Radius = radius;
             MaxY = maxY;
             Color = color;
+            points = null;
+            mask = null;
         }
+
+        Shape(in Shape from, float[] points, Shape[] mask)
+        {
+            this = from;
+            this.points = points;
+            this.mask = mask;
+        }
+
+        // Corners as x, y pairs; the even-odd rule decides what is inside.
+        public static Shape Polygon(Rgba color, float[] points)
+        {
+            float x0 = points[0];
+            float y0 = points[1];
+            float x1 = x0;
+            float y1 = y0;
+            for (int i = 2; i < points.Length; i += 2)
+            {
+                x0 = Math.Min(x0, points[i]);
+                x1 = Math.Max(x1, points[i]);
+                y0 = Math.Min(y0, points[i + 1]);
+                y1 = Math.Max(y1, points[i + 1]);
+            }
+            return new Shape(new Shape(false, x0, y0, x1, y1, 0f, float.PositiveInfinity, color), points, null);
+        }
+
+        public Shape Inside(Shape outline) => new Shape(this, points, new[] { outline });
 
         public float VisibleY1 => Math.Min(Y1, MaxY);
 
         public bool Contains(float x, float y)
         {
             if (y >= MaxY) return false;
+            if (mask != null && !mask[0].Contains(x, y)) return false;
             if (Ellipse)
             {
                 float rx = (X1 - X0) * 0.5f;
@@ -61,11 +98,24 @@ namespace Hidden.Editor
                 return dx * dx + dy * dy <= 1f;
             }
             if (x < X0 || x > X1 || y < Y0 || y > Y1) return false;
+            if (points != null) return InPolygon(x, y);
             float r = Math.Min(Radius, Math.Min(X1 - X0, Y1 - Y0) * 0.5f);
             if (r <= 0f) return true;
             float cx = x < X0 + r ? X0 + r : x > X1 - r ? X1 - r : x;
             float cy = y < Y0 + r ? Y0 + r : y > Y1 - r ? Y1 - r : y;
             return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+        }
+
+        bool InPolygon(float x, float y)
+        {
+            bool inside = false;
+            for (int i = 0, j = points.Length - 2; i < points.Length; j = i, i += 2)
+            {
+                float yi = points[i + 1];
+                float yj = points[j + 1];
+                if (yi > y != yj > y && x < (points[j] - points[i]) * (y - yi) / (yj - yi) + points[i]) inside = !inside;
+            }
+            return inside;
         }
     }
 
@@ -84,12 +134,12 @@ namespace Hidden.Editor
         }
 
         // Row 0 is the top. Each pixel averages its samples, and the last shape holding a sample decides that sample's colour.
-        public static Rgba[] Render(IReadOnlyList<Shape> shapes, int x0, int y0, int x1, int y1)
+        public static Rgba[] Render(IReadOnlyList<Shape> shapes, int x0, int y0, int x1, int y1, int pixelsPerUnit = PixelsPerUnit)
         {
-            int width = (x1 - x0) * PixelsPerUnit;
-            int height = (y1 - y0) * PixelsPerUnit;
+            int width = (x1 - x0) * pixelsPerUnit;
+            int height = (y1 - y0) * pixelsPerUnit;
             var pixels = new Rgba[width * height];
-            float step = 1f / (PixelsPerUnit * SamplesPerAxis);
+            float step = 1f / (pixelsPerUnit * SamplesPerAxis);
             for (int py = 0; py < height; py++)
             {
                 for (int px = 0; px < width; px++)

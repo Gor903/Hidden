@@ -162,6 +162,15 @@ MonoBehaviour:
       ledSuspiciousSeconds: 0.6
       ledAlarmSeconds: 0.2
       ledOffBrightness: 0.4
+    shop:
+      messageSeconds: 2.5
+      muted: {r: 0.7647059, g: 0.7882353, b: 0.83137256, a: 1}
+      price: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
+      stageWall: {r: 0.27450982, g: 0.3137255, b: 0.39607844, a: 1}
+      stageFloor: {r: 0.13333334, g: 0.16862746, b: 0.23137255, a: 1}
+      beam: {r: 1, g: 0.961, b: 0.69, a: 0.039}
+      spot: {r: 0.765, g: 0.424, b: 0.01, a: 0.384}
+      footShadow: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
     frontFaceFraction: 0.22
     ringDiameter: 1.15
     cameraSize: 0.55

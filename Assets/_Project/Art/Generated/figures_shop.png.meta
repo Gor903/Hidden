@@ -1,0 +1,3717 @@
+fileFormatVersion: 2
+guid: 4f6d0323a07dd51309ff312acd2d4e7e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3145215375449137083
+    second: figures_shop_0
+  - first:
+      213: -8783677073069896110
+    second: figures_shop_1
+  - first:
+      213: 2208203763214018402
+    second: figures_shop_2
+  - first:
+      213: 4722953006370926669
+    second: figures_shop_3
+  - first:
+      213: -6270870391901741831
+    second: figures_shop_4
+  - first:
+      213: -4709537854693912452
+    second: figures_shop_5
+  - first:
+      213: -5975611757048560858
+    second: figures_shop_6
+  - first:
+      213: -3263646839431683516
+    second: figures_shop_7
+  - first:
+      213: 2194712120299282933
+    second: figures_shop_8
+  - first:
+      213: 1200071310990403127
+    second: figures_shop_9
+  - first:
+      213: -3264579869559060383
+    second: figures_shop_10
+  - first:
+      213: 7123844362161238471
+    second: figures_shop_11
+  - first:
+      213: -2838380763595362582
+    second: figures_shop_12
+  - first:
+      213: -854030349014318977
+    second: figures_shop_13
+  - first:
+      213: -269311151832810098
+    second: figures_shop_14
+  - first:
+      213: 1383332420672088174
+    second: figures_shop_15
+  - first:
+      213: 7666844708835007489
+    second: figures_shop_16
+  - first:
+      213: 2538041015661192675
+    second: figures_shop_17
+  - first:
+      213: 5674552133638432376
+    second: figures_shop_18
+  - first:
+      213: -6311893768995977868
+    second: figures_shop_19
+  - first:
+      213: -4285177762533540350
+    second: figures_shop_20
+  - first:
+      213: -6960556805561981746
+    second: figures_shop_21
+  - first:
+      213: -6339936890202804106
+    second: figures_shop_22
+  - first:
+      213: -4987134303155255462
+    second: figures_shop_23
+  - first:
+      213: -4962818138854469894
+    second: figures_shop_24
+  - first:
+      213: -7372339957319505689
+    second: figures_shop_25
+  - first:
+      213: 8574275399253538479
+    second: figures_shop_26
+  - first:
+      213: -5115166696129497818
+    second: figures_shop_27
+  - first:
+      213: -5359806006131884085
+    second: figures_shop_28
+  - first:
+      213: 1440686732982587328
+    second: figures_shop_29
+  - first:
+      213: 266690431179318943
+    second: figures_shop_30
+  - first:
+      213: -1598542025845966418
+    second: figures_shop_31
+  - first:
+      213: 5534811837383599188
+    second: figures_shop_32
+  - first:
+      213: 3617157021498873674
+    second: figures_shop_33
+  - first:
+      213: -585034258098261863
+    second: figures_shop_34
+  - first:
+      213: -1018742378267854543
+    second: figures_shop_35
+  - first:
+      213: -3288355409940520433
+    second: figures_shop_36
+  - first:
+      213: -322709749575866292
+    second: figures_shop_37
+  - first:
+      213: 7397408424503654791
+    second: figures_shop_38
+  - first:
+      213: 4157879472024535365
+    second: figures_shop_39
+  - first:
+      213: 5116280686190606983
+    second: figures_shop_40
+  - first:
+      213: 4596410335066502305
+    second: figures_shop_41
+  - first:
+      213: -2132847589115913074
+    second: figures_shop_42
+  - first:
+      213: 5760392813874169484
+    second: figures_shop_43
+  - first:
+      213: 8191809000226454722
+    second: figures_shop_44
+  - first:
+      213: 4882579262907656690
+    second: figures_shop_45
+  - first:
+      213: 387538665057996298
+    second: figures_shop_46
+  - first:
+      213: 8232969426888491838
+    second: figures_shop_47
+  - first:
+      213: 2822305395279013305
+    second: figures_shop_48
+  - first:
+      213: 3480974901219592543
+    second: figures_shop_49
+  - first:
+      213: -2619798192542308264
+    second: figures_shop_50
+  - first:
+      213: 6419537301018980809
+    second: figures_shop_51
+  - first:
+      213: -6054238297807972002
+    second: figures_shop_52
+  - first:
+      213: 7543269111819070873
+    second: figures_shop_53
+  - first:
+      213: -6391833478222730999
+    second: figures_shop_54
+  - first:
+      213: -1639194062185387282
+    second: figures_shop_55
+  - first:
+      213: -3765748870387214733
+    second: figures_shop_56
+  - first:
+      213: -1559761342597560536
+    second: figures_shop_57
+  - first:
+      213: -505413415375424529
+    second: figures_shop_58
+  - first:
+      213: -8950792865387190699
+    second: figures_shop_59
+  - first:
+      213: -478986453672527133
+    second: figures_shop_60
+  - first:
+      213: -5327481883931170602
+    second: figures_shop_61
+  - first:
+      213: 7351496769198546480
+    second: figures_shop_62
+  - first:
+      213: 8260855769016929291
+    second: figures_shop_63
+  - first:
+      213: -6952709162690689291
+    second: figures_shop_64
+  - first:
+      213: 3825907100052736466
+    second: figures_shop_65
+  - first:
+      213: -3526832045389814641
+    second: figures_shop_66
+  - first:
+      213: 2164435704394322207
+    second: figures_shop_67
+  - first:
+      213: -6130796562224841706
+    second: figures_shop_68
+  - first:
+      213: 5434244453890895507
+    second: figures_shop_69
+  - first:
+      213: -9004773458458454971
+    second: figures_shop_70
+  - first:
+      213: 8023995207429175503
+    second: figures_shop_71
+  - first:
+      213: 4911142557201618869
+    second: figures_shop_72
+  - first:
+      213: 4166147159538870307
+    second: figures_shop_73
+  - first:
+      213: 1883356960183594396
+    second: figures_shop_74
+  - first:
+      213: -202529733282591340
+    second: figures_shop_75
+  - first:
+      213: 2238909796943478042
+    second: figures_shop_76
+  - first:
+      213: 654201414673107078
+    second: figures_shop_77
+  - first:
+      213: 4061097919245818706
+    second: figures_shop_78
+  - first:
+      213: -5069843405071373092
+    second: figures_shop_79
+  - first:
+      213: 4888316764566324430
+    second: figures_shop_80
+  - first:
+      213: -6518453227002452544
+    second: figures_shop_81
+  - first:
+      213: 3710340087167197218
+    second: figures_shop_82
+  - first:
+      213: 490827816590270098
+    second: figures_shop_83
+  - first:
+      213: -5256474065665922309
+    second: figures_shop_84
+  - first:
+      213: -7997841558722795626
+    second: figures_shop_85
+  - first:
+      213: -5222435705306154610
+    second: figures_shop_86
+  - first:
+      213: 2975190448198267839
+    second: figures_shop_87
+  - first:
+      213: 7606215149169707185
+    second: figures_shop_88
+  - first:
+      213: 1030636426506763206
+    second: figures_shop_89
+  - first:
+      213: 3260218197558867293
+    second: figures_shop_90
+  - first:
+      213: 7375826515047759589
+    second: figures_shop_91
+  - first:
+      213: 8004026648747566597
+    second: figures_shop_92
+  - first:
+      213: 1463392803493238998
+    second: figures_shop_93
+  - first:
+      213: -4654738795217588907
+    second: figures_shop_94
+  - first:
+      213: -8077739456777103532
+    second: figures_shop_95
+  - first:
+      213: 4866780113479463673
+    second: figures_shop_96
+  - first:
+      213: 4480740607539353654
+    second: figures_shop_97
+  - first:
+      213: 9073530044380750220
+    second: figures_shop_98
+  - first:
+      213: -1921397165924948862
+    second: figures_shop_99
+  - first:
+      213: 2482230073440154197
+    second: figures_shop_100
+  - first:
+      213: 148343621036257905
+    second: figures_shop_101
+  - first:
+      213: 8816741341250671142
+    second: figures_shop_102
+  - first:
+      213: -3408438251326025546
+    second: figures_shop_103
+  - first:
+      213: 6228772168066178950
+    second: figures_shop_104
+  - first:
+      213: -7108642905637217542
+    second: figures_shop_105
+  - first:
+      213: -3023719263458861771
+    second: figures_shop_106
+  - first:
+      213: 623703226426891172
+    second: figures_shop_107
+  - first:
+      213: -6561703722528355443
+    second: figures_shop_108
+  - first:
+      213: 3807266686886586435
+    second: figures_shop_109
+  - first:
+      213: 6200839014201173738
+    second: figures_shop_110
+  - first:
+      213: -6590406740209676872
+    second: figures_shop_111
+  - first:
+      213: 6229695641559668258
+    second: figures_shop_112
+  - first:
+      213: 8205354079574127201
+    second: figures_shop_113
+  - first:
+      213: 8550145478147391283
+    second: figures_shop_114
+  - first:
+      213: -4893990264800283796
+    second: figures_shop_115
+  - first:
+      213: -6843151153482284849
+    second: figures_shop_116
+  - first:
+      213: 5593083376028318146
+    second: figures_shop_117
+  - first:
+      213: -5325409866975126918
+    second: figures_shop_118
+  - first:
+      213: -6487101420639150351
+    second: figures_shop_119
+  - first:
+      213: 4036661767066632664
+    second: figures_shop_120
+  - first:
+      213: -1539131975933869521
+    second: figures_shop_121
+  - first:
+      213: -6116916289124133391
+    second: figures_shop_122
+  - first:
+      213: -2243716926616043322
+    second: figures_shop_123
+  - first:
+      213: 748771175474013235
+    second: figures_shop_124
+  - first:
+      213: -9157546821023634849
+    second: figures_shop_125
+  - first:
+      213: -3485699174296591863
+    second: figures_shop_126
+  - first:
+      213: -8360438967511312927
+    second: figures_shop_127
+  - first:
+      213: 7514557219394272790
+    second: figures_shop_128
+  - first:
+      213: -838843566020174304
+    second: figures_shop_129
+  - first:
+      213: 2488656854764198952
+    second: figures_shop_130
+  - first:
+      213: 8560853215504820228
+    second: figures_shop_131
+  - first:
+      213: 2196756267711812036
+    second: figures_shop_132
+  - first:
+      213: -1705747712316688471
+    second: figures_shop_133
+  - first:
+      213: 5024040851929183908
+    second: figures_shop_134
+  - first:
+      213: -7815486065543933334
+    second: figures_shop_135
+  - first:
+      213: 4447786521750273550
+    second: figures_shop_136
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 8
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: skin_tone_1_nearHand
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adebe1a2510ac2bcd822cb443e85fc99
+      internalID: 524484029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_farHand
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7713a3c75de0e477d505bef834460c25
+      internalID: -1622158308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_neckSide
+      rect:
+        serializedVersion: 2
+        x: 1914
+        y: 640
+        width: 56
+        height: 48
+      alignment: 9
+      pivot: {x: 0.71428573, y: -4.1666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2d953f3d3b471e7e8b30c9988d05907
+      internalID: 1329100079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_neckFront
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 632
+        width: 64
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eba900c138e9d4398b4c294df799e60a
+      internalID: 1169067770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_headSide
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 1168
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f15dc771caf18979ee87b3c7095cf6
+      internalID: -45250489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_headFront
+      rect:
+        serializedVersion: 2
+        x: 1662
+        y: 1168
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cb595467c93638e3104027101a2adf0
+      internalID: 1780890424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_headBack
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 571fa199d42c6bea174bb254f1cadaa8
+      internalID: 1468222150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_hoodSide
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1338
+        width: 240
+        height: 176
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5d38d8eeee830cbf42cf05ec1daeca6
+      internalID: 137089799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_hoodFront
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 358d3f30c3777cd3c268eeeb5a3458c4
+      internalID: -1260082334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_1_hoodBack
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54ae554fe66f013537899209fe82800e
+      internalID: -741164033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6d526b8879a1ab6b6fe82139297adf
+      internalID: 1043947129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_farHand
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4db82124c45978ab16022ab9fb944a81
+      internalID: -34522678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_neckSide
+      rect:
+        serializedVersion: 2
+        x: 1972
+        y: 640
+        width: 56
+        height: 48
+      alignment: 9
+      pivot: {x: 0.71428573, y: -4.1666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8a057e8d4c2a265b7d8885730cb388
+      internalID: -1392091965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_neckFront
+      rect:
+        serializedVersion: 2
+        x: 1650
+        y: 632
+        width: 64
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ef8d8699c2751fc7cda47929e486487
+      internalID: 1821011449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_headSide
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 990
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7e8bf530cfcaa3a250631a7b9ba62fa
+      internalID: 2107728026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_headFront
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60735954a3609b5a02f89b0bbc722b27
+      internalID: -1319272897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_headBack
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdbfeefc207d65f7ee109cc1708e2ef1
+      internalID: -1342542128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_hoodSide
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 1338
+        width: 240
+        height: 176
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26facc25bc5a41163c34efeb87b79019
+      internalID: -1788452258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_hoodFront
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 546eb2f68a2daddc4315e0ee0803eb74
+      internalID: -2092836947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_2_hoodBack
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27fdcc3a19876d8f45e847faf1683e30
+      internalID: 2115664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 165d27cf9991f43c1bb0c572f6c02daf
+      internalID: 83309886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_farHand
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db966757a141aaa1661f29e6cd24169e
+      internalID: -1909008239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_neckSide
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 534
+        width: 56
+        height: 48
+      alignment: 9
+      pivot: {x: 0.71428573, y: -4.1666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b3fc56d4e8535601a0fd41bfc37aeaf
+      internalID: 372951957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_neckFront
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 632
+        width: 64
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a4109d9c8c8a3c2458af93b63449c52
+      internalID: -173279341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_headSide
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 990
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaf615f360c0030ec3c5c70f6d8bfffd
+      internalID: -493803106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_headFront
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709dd4e3953a8bad17a6a79f327512b0
+      internalID: 706009164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_headBack
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb23b10218aacb8c4c33b75d0b37b06e
+      internalID: 132510090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_hoodSide
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 1338
+        width: 240
+        height: 176
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f969d2a0f2661c47818cd36956703f15
+      internalID: -591805983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_hoodFront
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38418e05419776e4d3a2cb95dd308e45
+      internalID: -132562945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_3_hoodBack
+      rect:
+        serializedVersion: 2
+        x: 1618
+        y: 1338
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbcc56e9dd0f79626fa0dcfb5527627e
+      internalID: -2127963083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1270
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de55e3f6a4c81bcfd16fd0713369b170
+      internalID: -566190335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_farHand
+      rect:
+        serializedVersion: 2
+        x: 1336
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 062064d5c6eb91347955161516e9f658
+      internalID: -1559740946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_neckSide
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 534
+        width: 56
+        height: 48
+      alignment: 9
+      pivot: {x: 0.71428573, y: -4.1666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 247acc46880ce42dec86bc9745c05c16
+      internalID: 270426432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_neckFront
+      rect:
+        serializedVersion: 2
+        x: 1782
+        y: 632
+        width: 64
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ec3327ee50c3b51a9bb0fc6e7f8da4e
+      internalID: -1667956309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_headSide
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 990
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e4d8413933321cddb26dd3ff4d0b3d8
+      internalID: -1336209841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_headFront
+      rect:
+        serializedVersion: 2
+        x: 1586
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e8b8230f8429b1dd6817df77082cc8b
+      internalID: 656975985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_headBack
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 990
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e81a58027e5a5c025dbde38ea24ac4c6
+      internalID: 777253122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_hoodSide
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 1338
+        width: 240
+        height: 176
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5529755f55ae615ede0df7ca7ebc7f0
+      internalID: 434704271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_hoodFront
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1160
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af002f3b9bc3d741226495010bf2dd9b
+      internalID: -538218375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_4_hoodBack
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 1160
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 987687ed482921c0bec16e2d671ab251
+      internalID: -2075857368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d71ba480a0e9926966da13899e120998
+      internalID: 1242406516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_farHand
+      rect:
+        serializedVersion: 2
+        x: 1468
+        y: 624
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 808a8bdf62319e2bce309770f0434285
+      internalID: -1482322851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_neckSide
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 534
+        width: 56
+        height: 48
+      alignment: 9
+      pivot: {x: 0.71428573, y: -4.1666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7525724f84b27101541ab5c5cb1935d2
+      internalID: 1843587622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_neckFront
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 632
+        width: 64
+        height: 56
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de17b287ab8d74988a85f2e92ead1a4d
+      internalID: 414174673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_headSide
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 820
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.0952381}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d7fc49318287bbce7bf8578ecb62fa9
+      internalID: 1972988423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_headFront
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 820
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deb2afe0f9ac69479deb6ab96bb39712
+      internalID: -775514323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_headBack
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 820
+        width: 208
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c356668efb7fcb3d1cda341ec47a18e
+      internalID: 519446454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_hoodSide
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 1160
+        width: 240
+        height: 176
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eed3071655fd1585d1e1735593b79107
+      internalID: 448498315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_hoodFront
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 1160
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 278e390dc36c068921d1f8b568868978
+      internalID: -180574726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skin_tone_5_hoodBack
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 1160
+        width: 176
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f59c6fd73d515c5b508dc85cadb62490
+      internalID: -227663205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9fd2ea7b9c4fbf6716068bb639a5379
+      internalID: 1476357425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_farLeg
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd2aa98983be9a07e0cebb73374c99aa
+      internalID: -535619042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_nearArm
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d48b414792187f1c1e00b963f909c571
+      internalID: 1824157234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_farArm
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 085675c239d8bdf86e1d1e20e6d8c74e
+      internalID: 846511027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33303c95c436f80da08249aaadd0308f
+      internalID: 582898507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_farShoe
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afc517e016e185662129188e9e361ace
+      internalID: 1706980488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cacaf71f336f69bc8090f254bf76cb9c
+      internalID: -750073548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbfd020e29d26ad5f2b19b3916e28387
+      internalID: -2099066252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 1576
+        y: 1814
+        width: 128
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ab228979826fc4a171ccd4b62de55a9
+      internalID: 1167614692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 1706
+        y: 1814
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8e2676bfa77e763219f3154836d0116
+      internalID: -1855036295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_classic_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e9c6251361610fd59a137783ebc1885
+      internalID: -227174925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48b6114f159817a7a6f3921f242ddfd5
+      internalID: 700369933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_farLeg
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1039c704002e52735fa9a94f58c50b4
+      internalID: -637882621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_nearArm
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1df963ad8e2598f8416ddea7bc47d496
+      internalID: 355381738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_farArm
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfdabd3d58deb9efb116ec8b9b6f1da3
+      internalID: -516684180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55b0c406b449baa4fd1d698599f65d05
+      internalID: -1024396624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_farShoe
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 055380eae6adcd1e6dcd2ffe06f38407
+      internalID: -1287895664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5021219726236266fec47304dfaff66
+      internalID: 411096945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1246
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53640abc2fd2cd4b8f429e598a3bac01
+      internalID: -562774469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 1516
+        width: 128
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc6f8d630d6f368ac37331e10adcf890
+      internalID: -3428945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ea293a62e78620d9d43bfcb1a041ee1
+      internalID: 390214151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_stripes_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81a8a090ba3b7c299f12d83c3c7aa226
+      internalID: 100271221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 1018
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217708fd83353b88cc429c71940c8f63
+      internalID: -1016772505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_farLeg
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee622189a92445d62f1baddbab81f4fb
+      internalID: -248717140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_nearArm
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebd67889465d883e8c944cbd8a620b6e
+      internalID: 714039362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_farArm
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7282a0c00ca34c87c3413b1780ce963
+      internalID: -843523752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 1328
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93aa937acdaf2206b84f6942caf8a183
+      internalID: 1472332602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_farShoe
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322977084c494f1726d812ccf0dcdb28
+      internalID: -1600903154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f9edaf996e48c1371b7bbc6ebc615fa
+      internalID: -75043983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1590
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47b4b365f18a137dfceeb9d5fd9423c3
+      internalID: 279208175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 1516
+        width: 128
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 588db014436491418b3dcf7b28c4ed83
+      internalID: 154511671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60c78ddc1432ea4395e0b84a460943de
+      internalID: 247764790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_guard_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 548e987fe4a2ca1a22df08917811be00
+      internalID: 53133866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20801c0f0ba684690bfd829eefea6a48
+      internalID: 509199380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_farLeg
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14c13dfe717ad9a77cf7325ca6bb0160
+      internalID: -617660613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_nearArm
+      rect:
+        serializedVersion: 2
+        x: 1638
+        y: 1540
+        width: 64
+        height: 208
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7b79af6fb63806cd975a93f32604281
+      internalID: 245113569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_farArm
+      rect:
+        serializedVersion: 2
+        x: 1704
+        y: 1540
+        width: 64
+        height: 208
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21680a0d6f9494d1d2bcee4d2dbfe36a
+      internalID: -930078945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 1672
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51bd7e0d109bc042403384bdd67036be
+      internalID: -431485143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_farShoe
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 542
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0ecb861fae8b073ff77b15cbace32c4
+      internalID: -1385519773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1852
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3de667ff192f1056427af094e3c4a692
+      internalID: -406579716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 1934
+        y: 542
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f7205a6004d659c215eb0426d2ad7ae
+      internalID: 48947161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 1774
+        width: 136
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5294118, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72a40916b45212297d16580c493936f3
+      internalID: 717584751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1750
+        width: 176
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16216215}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f12fa0613470f61382c6299ec246efa1
+      internalID: 308076532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_ninja_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 1774
+        width: 176
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8ad1a1cf8e55e51ece1492f932ec813
+      internalID: 281407638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 1282
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4066ae015920665467fc8aa9eb62f90
+      internalID: -1938744987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_farLeg
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 1806
+        width: 64
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a0f638d1695678e0c5e085621893d2
+      internalID: -2051847219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_nearArm
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3d18594ded95e719bde95601fea2b8a
+      internalID: -1842987339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_farArm
+      rect:
+        serializedVersion: 2
+        x: 1418
+        y: 1160
+        width: 64
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e182b4acba883bca54b00da40fe1d190
+      internalID: 290793452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 492
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f298e5f5eb053cf1eefb3e0a6a963cc
+      internalID: -1044185934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_farShoe
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 492
+        width: 88
+        height: 40
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df6e10c33fd6c7a7c76ea5f218adc3ae
+      internalID: 1896268487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 492
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfd87c51fa3b301b32c75a88733e07e9
+      internalID: 1163435022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 492
+        width: 80
+        height: 40
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd608347725685ca6aa2f372b86af4e
+      internalID: -733385254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 1516
+        width: 128
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 086c4b49fc8d2f8efa2e8ad36c5399a5
+      internalID: -1933599238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 1282
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6de303070ecc00183ed9ba1fb4708e4e
+      internalID: -1084243254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: outfit_gold_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 1516
+        width: 176
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10344828}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7451ca02e30a919d18bea7267b9be03
+      internalID: -1702263902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_red_front
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 698
+        width: 208
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2288670560e06bb1bee3b163280397a8
+      internalID: 231704121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_red_back
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 714
+        width: 184
+        height: 104
+      alignment: 9
+      pivot: {x: 0.5217391, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c2c05d5eda2865f4a99a7f147159aa7
+      internalID: -948987954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_red_side
+      rect:
+        serializedVersion: 2
+        x: 1626
+        y: 714
+        width: 248
+        height: 104
+      alignment: 9
+      pivot: {x: 0.61290324, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92fa380fcde3697035bc204bffe4c4ab
+      internalID: -1879739695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_black_front
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 698
+        width: 208
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d62480e2096f91fb040c025c955fc4c1
+      internalID: 942438552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_black_back
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 584
+        width: 184
+        height: 104
+      alignment: 9
+      pivot: {x: 0.5217391, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 954566700e03b07fa9d52a82a1b85ad8
+      internalID: -158486811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_black_side
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 584
+        width: 248
+        height: 104
+      alignment: 9
+      pivot: {x: 0.61290324, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a90ffd968a8aba9b638c68f03eac6901
+      internalID: -1730357289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_beanie_front
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 836
+        width: 192
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15e379c71e4946950337ad48f2eb7733
+      internalID: -1485412765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_beanie_back
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 836
+        width: 192
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39016bf0d6b74eb5b76b20f3ec765433
+      internalID: 1863336411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_beanie_side
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 836
+        width: 192
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15b4e07fbd9a93b5852fe720e311c5ae
+      internalID: 632467424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_bucket_front
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 698
+        width: 224
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b9f362579c1ac6669fc197c1220bb49
+      internalID: 886671080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_bucket_back
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 698
+        width: 224
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8af2408ee6a890fca60374aa622d2d27
+      internalID: -711673134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_bucket_side
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 690
+        width: 224
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3185f7a3bf25b9ebe91404938c0b33e8
+      internalID: 479218258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_gold_front
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 698
+        width: 208
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76ef916bca390268912d2b6abf9b4399
+      internalID: -1195068687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_gold_back
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 584
+        width: 184
+        height: 104
+      alignment: 9
+      pivot: {x: 0.5217391, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfc2428e91957e732381acc54dfb369d
+      internalID: 1254365982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cap_gold_side
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 584
+        width: 248
+        height: 104
+      alignment: 9
+      pivot: {x: 0.61290324, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11ed1a476f347a4de3cd625e89b3206c
+      internalID: -322564667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_chain_front
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 852
+        width: 144
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5426dac5e4811beb65809ba23536c978
+      internalID: -2115958270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_chain_side
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 836
+        width: 112
+        height: 152
+      alignment: 9
+      pivot: {x: 0.71428573, y: -0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 893aa0433ff277a01f2dabe9a46d264d
+      internalID: -231927828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_chain_back
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 534
+        width: 112
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: -3.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20d53a5551c9f17882bf4ed7d07c6970
+      internalID: 1697105634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_bracelet_any
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 500
+        width: 80
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 4.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77e7890086d7e21ad870cb02d497723e
+      internalID: 5459791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_prayer_beads_any
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 836
+        width: 80
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.8947368}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d15a5ac8ba54b811732deaca676fe2f
+      internalID: 1719161696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_earring_front
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 492
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: -1.3333334, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2304532f612bcc9242313f1839597e2e
+      internalID: 2052428987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_earring_side
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 534
+        width: 40
+        height: 48
+      alignment: 9
+      pivot: {x: -0.8, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12b5e66f18685ab6422b73f73eb827ed
+      internalID: -1475101605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_gold_earring_back
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 492
+        width: 48
+        height: 40
+      alignment: 9
+      pivot: {x: 2.3333333, y: -0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e935353c6172fa022bc2b5a2ffebb64
+      internalID: 1152020497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_sunglasses_front
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 534
+        width: 160
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d672775d4b204b9563e9dad09b33e69e
+      internalID: 441827930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_sunglasses_side
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 534
+        width: 144
+        height: 48
+      alignment: 9
+      pivot: {x: 0.6111111, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 590d6b3164e8859096fc3dd84c363e33
+      internalID: 1723645534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_none
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 690
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff3544e9b2a4fb01278c396a2cf91f99
+      internalID: -1175357376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_bracelet
+      rect:
+        serializedVersion: 2
+        x: 1378
+        y: 836
+        width: 208
+        height: 152
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5bc8dffe0c60d4c9cbfe16b135af5d05
+      internalID: -2092409762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_beads
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 1806
+        width: 160
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89dc7f48371fc2788de59a5f37e4b5da
+      internalID: 312535768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: icon_earring
+      rect:
+        serializedVersion: 2
+        x: 1588
+        y: 844
+        width: 144
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2d38491afdd3a18108b2eee8ac80fc9
+      internalID: 83082588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_back
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 844
+        width: 152
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5263158, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d22c7302a3b423962946604c818eaed
+      internalID: -1097011474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_turn
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 624
+        width: 48
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fabc22660de46225423736db6ce5a43
+      internalID: 1638053260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stage_window
+      rect:
+        serializedVersion: 2
+        x: 1770
+        y: 1556
+        width: 248
+        height: 192
+      alignment: 9
+      pivot: {x: 0.48387095, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96ab730acda21d1c6c7fd45894b3df5d
+      internalID: 388593758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_disc
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 1790
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4764c7d69433ce931b1614793a92ec32
+      internalID: 1430938171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7fd5ae05e34938992acff267939257cb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cap_beanie_back: 1863336411
+      cap_beanie_front: -1485412765
+      cap_beanie_side: 632467424
+      cap_black_back: -158486811
+      cap_black_front: 942438552
+      cap_black_side: -1730357289
+      cap_bucket_back: -711673134
+      cap_bucket_front: 886671080
+      cap_bucket_side: 479218258
+      cap_gold_back: 1254365982
+      cap_gold_front: -1195068687
+      cap_gold_side: -322564667
+      cap_red_back: -948987954
+      cap_red_front: 231704121
+      cap_red_side: -1879739695
+      extra_gold_bracelet_any: 5459791
+      extra_gold_chain_back: 1697105634
+      extra_gold_chain_front: -2115958270
+      extra_gold_chain_side: -231927828
+      extra_gold_earring_back: 1152020497
+      extra_gold_earring_front: 2052428987
+      extra_gold_earring_side: -1475101605
+      extra_prayer_beads_any: 1719161696
+      extra_sunglasses_front: 441827930
+      extra_sunglasses_side: 1723645534
+      icon_beads: 312535768
+      icon_bracelet: -2092409762
+      icon_earring: 83082588
+      icon_none: -1175357376
+      outfit_classic_farArm: 846511027
+      outfit_classic_farLeg: -535619042
+      outfit_classic_farShoe: 1706980488
+      outfit_classic_farShoeFront: -2099066252
+      outfit_classic_nearArm: 1824157234
+      outfit_classic_nearLeg: 1476357425
+      outfit_classic_nearShoe: 582898507
+      outfit_classic_nearShoeFront: -750073548
+      outfit_classic_torsoBack: -227174925
+      outfit_classic_torsoFront: -1855036295
+      outfit_classic_torsoSide: 1167614692
+      outfit_gold_farArm: 290793452
+      outfit_gold_farLeg: -2051847219
+      outfit_gold_farShoe: 1896268487
+      outfit_gold_farShoeFront: -733385254
+      outfit_gold_nearArm: -1842987339
+      outfit_gold_nearLeg: -1938744987
+      outfit_gold_nearShoe: -1044185934
+      outfit_gold_nearShoeFront: 1163435022
+      outfit_gold_torsoBack: -1702263902
+      outfit_gold_torsoFront: -1084243254
+      outfit_gold_torsoSide: -1933599238
+      outfit_guard_farArm: -843523752
+      outfit_guard_farLeg: -248717140
+      outfit_guard_farShoe: -1600903154
+      outfit_guard_farShoeFront: 279208175
+      outfit_guard_nearArm: 714039362
+      outfit_guard_nearLeg: -1016772505
+      outfit_guard_nearShoe: 1472332602
+      outfit_guard_nearShoeFront: -75043983
+      outfit_guard_torsoBack: 53133866
+      outfit_guard_torsoFront: 247764790
+      outfit_guard_torsoSide: 154511671
+      outfit_ninja_farArm: -930078945
+      outfit_ninja_farLeg: -617660613
+      outfit_ninja_farShoe: -1385519773
+      outfit_ninja_farShoeFront: 48947161
+      outfit_ninja_nearArm: 245113569
+      outfit_ninja_nearLeg: 509199380
+      outfit_ninja_nearShoe: -431485143
+      outfit_ninja_nearShoeFront: -406579716
+      outfit_ninja_torsoBack: 281407638
+      outfit_ninja_torsoFront: 308076532
+      outfit_ninja_torsoSide: 717584751
+      outfit_stripes_farArm: -516684180
+      outfit_stripes_farLeg: -637882621
+      outfit_stripes_farShoe: -1287895664
+      outfit_stripes_farShoeFront: -562774469
+      outfit_stripes_nearArm: 355381738
+      outfit_stripes_nearLeg: 700369933
+      outfit_stripes_nearShoe: -1024396624
+      outfit_stripes_nearShoeFront: 411096945
+      outfit_stripes_torsoBack: 100271221
+      outfit_stripes_torsoFront: 390214151
+      outfit_stripes_torsoSide: -3428945
+      skin_tone_1_farHand: -1622158308
+      skin_tone_1_headBack: 1468222150
+      skin_tone_1_headFront: 1780890424
+      skin_tone_1_headSide: -45250489
+      skin_tone_1_hoodBack: -741164033
+      skin_tone_1_hoodFront: -1260082334
+      skin_tone_1_hoodSide: 137089799
+      skin_tone_1_nearHand: 524484029
+      skin_tone_1_neckFront: 1169067770
+      skin_tone_1_neckSide: 1329100079
+      skin_tone_2_farHand: -34522678
+      skin_tone_2_headBack: -1342542128
+      skin_tone_2_headFront: -1319272897
+      skin_tone_2_headSide: 2107728026
+      skin_tone_2_hoodBack: 2115664
+      skin_tone_2_hoodFront: -2092836947
+      skin_tone_2_hoodSide: -1788452258
+      skin_tone_2_nearHand: 1043947129
+      skin_tone_2_neckFront: 1821011449
+      skin_tone_2_neckSide: -1392091965
+      skin_tone_3_farHand: -1909008239
+      skin_tone_3_headBack: 132510090
+      skin_tone_3_headFront: 706009164
+      skin_tone_3_headSide: -493803106
+      skin_tone_3_hoodBack: -2127963083
+      skin_tone_3_hoodFront: -132562945
+      skin_tone_3_hoodSide: -591805983
+      skin_tone_3_nearHand: 83309886
+      skin_tone_3_neckFront: -173279341
+      skin_tone_3_neckSide: 372951957
+      skin_tone_4_farHand: -1559740946
+      skin_tone_4_headBack: 777253122
+      skin_tone_4_headFront: 656975985
+      skin_tone_4_headSide: -1336209841
+      skin_tone_4_hoodBack: -2075857368
+      skin_tone_4_hoodFront: -538218375
+      skin_tone_4_hoodSide: 434704271
+      skin_tone_4_nearHand: -566190335
+      skin_tone_4_neckFront: -1667956309
+      skin_tone_4_neckSide: 270426432
+      skin_tone_5_farHand: -1482322851
+      skin_tone_5_headBack: 519446454
+      skin_tone_5_headFront: -775514323
+      skin_tone_5_headSide: 1972988423
+      skin_tone_5_hoodBack: -227663205
+      skin_tone_5_hoodFront: -180574726
+      skin_tone_5_hoodSide: 448498315
+      skin_tone_5_nearHand: 1242406516
+      skin_tone_5_neckFront: 414174673
+      skin_tone_5_neckSide: 1843587622
+      stage_window: 388593758
+      ui_back: -1097011474
+      ui_disc: 1430938171
+      ui_turn: 1638053260
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

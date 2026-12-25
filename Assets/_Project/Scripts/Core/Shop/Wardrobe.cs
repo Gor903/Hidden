@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Hidden.Core
+{
+    // What the player owns and wears, and its save text; a damaged or edited save can never put on something not owned.
+    public sealed class Wardrobe
+    {
+        const int Version = 1;
+        const string OwnedPrefix = "owned=";
+        const string WornPrefix = "worn=";
+        const char PartSeparator = '|';
+        const char ItemSeparator = ',';
+        const int MaxIdLength = 64;
+        // Bounds on what this build cannot check, so a damaged or hostile save stays small; items it knows are never cut.
+        const int MaxUnknownOwned = 256;
+        const int MaxKeptLength = 4096;
+
+        // Paid items only, in the order they were got; ids this build does not know stay so a newer save is not lost.
+        readonly List<string> owned = new List<string>();
+        // Sections this build does not know, written back untouched so going back to an older build loses nothing.
+        readonly List<string> kept = new List<string>();
+        int unknownOwned;
+        // The higher of the save's and this build's, so a newer build still sees its own number.
+        int version = Version;
+
+        public Look Worn { get; private set; } = Look.Default;
+
+        public bool Owns(string id)
+        {
+            if (id == null) return false;
+            if (Catalogue.TryGet(id, out ItemDef item) && item.Free) return true;
+            return owned.Contains(id);
+        }
+
+        // True when the item is new to the wardrobe.
+        public bool Grant(string id)
+        {
+            if (!Catalogue.TryGet(id, out ItemDef item) || item.Free || owned.Contains(id)) return false;
+            owned.Add(id);
+            return true;
+        }
+
+        public bool Wear(string id)
+        {
+            if (!Catalogue.TryGet(id, out ItemDef item) || !Owns(id)) return false;
+            Worn = Worn.With(item);
+            return true;
+        }
+
+        // False when nothing changed: a skin cannot come off, and a plain outfit or no cap is already what is left.
+        public bool TakeOff(string id)
+        {
+            if (!Catalogue.TryGet(id, out ItemDef item)) return false;
+            Look next = Worn.Without(item);
+            if (next.Equals(Worn)) return false;
+            Worn = next;
+            return true;
+        }
+
+        public string Save()
+        {
+            var worn = new List<string>();
+            AddPaid(worn, Worn.Skin);
+            AddPaid(worn, Worn.Outfit);
+            AddPaid(worn, Worn.Cap);
+            foreach (ItemDef extra in Worn.Extras) AddPaid(worn, extra);
+            var sections = new List<string>
+            {
+                version.ToString(CultureInfo.InvariantCulture),
+                OwnedPrefix + string.Join(ItemSeparator.ToString(), owned),
+                WornPrefix + string.Join(ItemSeparator.ToString(), worn),
+            };
+            sections.AddRange(kept);
+            return string.Join(PartSeparator.ToString(), sections);
+        }
+
+        // Never throws: each section is read on its own, so damage to one never costs the purchases in another.
+        public static Wardrobe Load(string text)
+        {
+            var wardrobe = new Wardrobe();
+            if (string.IsNullOrEmpty(text)) return wardrobe;
+            string[] sections = text.Split(PartSeparator);
+            wardrobe.version = Math.Max(Version, VersionIn(sections[0]));
+
+            var worn = new List<string>();
+            int keptLength = 0;
+            foreach (string section in sections)
+            {
+                if (section.StartsWith(OwnedPrefix, StringComparison.Ordinal)) wardrobe.ReadOwned(section.Substring(OwnedPrefix.Length));
+                else if (section.StartsWith(WornPrefix, StringComparison.Ordinal)) worn.Add(section.Substring(WornPrefix.Length));
+                else if (IsSection(section) && keptLength + section.Length <= MaxKeptLength)
+                {
+                    keptLength += section.Length;
+                    wardrobe.kept.Add(section);
+                }
+            }
+
+            // Last, because what is worn is checked against everything owned.
+            wardrobe.ReadWorn(string.Join(ItemSeparator.ToString(), worn));
+            return wardrobe;
+        }
+
+        void ReadOwned(string ids)
+        {
+            foreach (string id in ids.Split(ItemSeparator))
+            {
+                bool known = Catalogue.TryGet(id, out ItemDef item);
+                if (!IsValidId(id) || known && item.Free || !known && unknownOwned >= MaxUnknownOwned || owned.Contains(id)) continue;
+                owned.Add(id);
+                if (!known) unknownOwned++;
+            }
+        }
+
+        void ReadWorn(string ids)
+        {
+            var taken = new HashSet<ItemSlot>();
+            foreach (string id in ids.Split(ItemSeparator))
+            {
+                if (!Catalogue.TryGet(id, out ItemDef item) || !Owns(id)) continue;
+                if (item.Slot != ItemSlot.Extra && !taken.Add(item.Slot)) continue;
+                Worn = Worn.With(item);
+            }
+        }
+
+        // Zero when it is not a version number.
+        static int VersionIn(string text) =>
+            int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number : 0;
+
+        // A name and "=" as in the sections above; a piece cut off before that says nothing worth keeping.
+        static bool IsSection(string text)
+        {
+            int nameEnd = text.IndexOf('=');
+            return nameEnd > 0 && IsValidId(text.Substring(0, nameEnd));
+        }
+
+        static void AddPaid(List<string> into, ItemDef item)
+        {
+            if (!item.Free) into.Add(item.Id);
+        }
+
+        static bool IsValidId(string id)
+        {
+            if (id.Length == 0 || id.Length > MaxIdLength) return false;
+            foreach (char c in id)
+                if (!(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_')) return false;
+            return true;
+        }
+    }
+}

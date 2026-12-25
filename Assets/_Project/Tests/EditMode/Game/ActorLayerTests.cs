@@ -708,5 +708,173 @@ namespace Hidden.Tests.Game
             Assert.AreEqual("badgeAlert", Badge(camera).sprite.name);
             Assert.Less(LedRedness(camera), AmberRatio);
         }
+
+        static readonly string[] EveryLayer = System.Enum.GetNames(typeof(WearLayer));
+
+        // One item for every layer that is not skin.
+        static readonly string[] AllWorn =
+        {
+            "skin_tone_4", "outfit_guard", "cap_gold", "extra_gold_chain", "extra_gold_bracelet", "extra_prayer_beads", "extra_gold_earring", "extra_sunglasses",
+        };
+
+        static Look LookOf(params string[] ids)
+        {
+            Look look = Look.Default;
+            foreach (string id in ids)
+            {
+                Assert.IsTrue(Catalogue.TryGet(id, out ItemDef item), id);
+                look = look.With(item);
+            }
+            return look;
+        }
+
+        SpriteRenderer Worn(string layer)
+        {
+            Transform found = actors.transform.Find("Player/Figure/" + layer);
+            Assert.IsNotNull(found, "the player has no layer " + layer);
+            return found.GetComponent<SpriteRenderer>();
+        }
+
+        void AssertShows(string layer, string sprite)
+        {
+            Assert.IsTrue(Worn(layer).enabled, layer + " is not shown");
+            Assert.AreEqual(sprite, Worn(layer).sprite.name);
+        }
+
+        [Test]
+        public void Wear_ChangesTheLookAtOnce()
+        {
+            Assert.AreEqual("outfit_classic_torsoBack", Drawn("Player/Figure/Torso").sprite.name, "the player starts with his back to the viewer");
+            AssertShows("Neck", "skin_tone_1_neckFront");
+            Assert.IsFalse(Worn("Crown").enabled, "no cap to begin with");
+
+            // No tick in between: the figure behind the shop must be right before the next frame.
+            actors.Wear(LookOf(AllWorn));
+
+            Assert.AreEqual("outfit_guard_torsoBack", Drawn("Player/Figure/Torso").sprite.name);
+            Assert.AreEqual("skin_tone_4_headBack", Drawn("Player/Figure/Head").sprite.name);
+            AssertShows("NearHand", "skin_tone_4_nearHand");
+            AssertShows("Crown", "cap_gold_back");
+            AssertShows("Chest", "extra_gold_chain_back");
+            AssertShows("RightWrist", "extra_gold_bracelet_any");
+            AssertShows("LeftHand", "extra_prayer_beads_any");
+            AssertShows("LeftEar", "extra_gold_earring_back");
+            Assert.IsFalse(Worn("Face").enabled, "sunglasses are out of sight from behind");
+            Assert.AreEqual(Drawn("Player/Figure/Head").transform.localPosition, Worn("Crown").transform.localPosition);
+
+            actors.Wear(LookOf("outfit_ninja"));
+
+            Assert.AreEqual("skin_tone_1_hoodBack", Drawn("Player/Figure/Head").sprite.name);
+            foreach (string layer in EveryLayer) Assert.IsFalse(Worn(layer).enabled, layer + " shows on a bare ninja");
+        }
+
+        [Test]
+        public void WornLayers_FollowTheirBodyPart()
+        {
+            actors.Wear(LookOf(AllWorn));
+            var drawn = new HashSet<string>();
+            foreach (Vec2 stick in new[] { new Vec2(1f, 0f), new Vec2(-1f, 0f), new Vec2(0f, 1f), new Vec2(0f, -1f) })
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    controller.Advance(stick, Tick);
+                    Transform torso = Drawn("Player/Figure/Torso").transform;
+                    Transform head = Drawn("Player/Figure/Head").transform;
+                    Assert.AreEqual(torso.localPosition, Worn("Chest").transform.localPosition);
+                    Assert.AreEqual(torso.localRotation, Worn("Chest").transform.localRotation);
+                    Assert.AreEqual(torso.localScale, Worn("Chest").transform.localScale);
+                    Assert.AreEqual(head.localPosition, Worn("Crown").transform.localPosition);
+                    Assert.Greater(Worn("Crown").sortingOrder, Drawn("Player/Figure/Head").sortingOrder);
+                    Assert.Less(Worn("Neck").sortingOrder, Drawn("Player/Figure/Torso").sortingOrder);
+                    drawn.Add(Worn("Crown").sprite.name);
+                }
+            }
+            Assert.AreEqual(3, drawn.Count, "the walk should show the cap from the side, the front and the back");
+        }
+
+        [Test]
+        public void TheLook_SurvivesALostLifeAndARestart()
+        {
+            actors.Wear(LookOf("outfit_gold", "cap_red"));
+            LetHimShoot();
+            WaitOutTheStun();
+            Assert.AreEqual(2, controller.Run.Lives);
+            StringAssert.StartsWith("outfit_gold_torso", Drawn("Player/Figure/Torso").sprite.name);
+            StringAssert.StartsWith("cap_red_", Worn("Crown").sprite.name);
+
+            controller.Restart();
+
+            StringAssert.StartsWith("outfit_gold_torso", Drawn("Player/Figure/Torso").sprite.name);
+            StringAssert.StartsWith("cap_red_", Worn("Crown").sprite.name);
+            Assert.IsTrue(Worn("Crown").enabled);
+        }
+
+        [Test]
+        public void WornLayers_DarkenWhenHidden()
+        {
+            actors.Wear(LookOf(AllWorn));
+            HideInShadow();
+            Color dark = Drawn("Player/Figure/Torso").color;
+            Assert.Less(dark.r, 0.9f, "the setup must really hide the player");
+            foreach (string layer in EveryLayer) Assert.AreEqual(dark, Worn(layer).color, layer);
+
+            actors.Wear(LookOf("outfit_ninja", "cap_black"));
+
+            Assert.AreEqual(dark, Drawn("Player/Figure/Torso").color, "a new look stays in the shadow");
+            Assert.AreEqual(dark, Worn("Crown").color);
+        }
+
+        [Test]
+        public void TheOfficer_HasNoWornLayers()
+        {
+            actors.Wear(LookOf(AllWorn));
+            controller.Advance(Vec2.Zero, Tick);
+
+            foreach (string layer in EveryLayer)
+            {
+                Assert.IsNotNull(Worn(layer));
+                Assert.IsNull(actors.transform.Find("Officer0/Figure/" + layer), layer);
+            }
+        }
+
+        [Test]
+        public void Refresh_AllocatesNothing_FullyDressed()
+        {
+            actors.Wear(LookOf(AllWorn));
+            foreach (string layer in new[] { "Neck", "NearHand", "FarHand", "Chest", "RightWrist", "LeftHand", "LeftEar", "Crown" })
+                Assert.IsTrue(Worn(layer).enabled, layer + " is not worn, so the count would prove nothing");
+            StealthSim sim = controller.Sim;
+            for (int i = 0; i < WarmUp; i++) controller.Advance(Vec2.Zero, Tick);
+            var sticks = new[] { new Vec2(1f, 0f), new Vec2(0f, 1f), new Vec2(-1f, 0f), new Vec2(0f, -1f) };
+            for (int i = 0; i < Measured; i++) Step(sim, sticks, i);
+
+            // Walking in a square turns him through every view, so the sprite swaps are counted too.
+            long bytes = Allocations.During(() =>
+            {
+                for (int i = 0; i < Measured; i++) Step(sim, sticks, i);
+            });
+
+            Assert.AreEqual(Outcome.Playing, sim.Outcome, "the walk should not end the attempt");
+            Assert.AreEqual(0L, bytes);
+        }
+
+        void Step(StealthSim sim, Vec2[] sticks, int i)
+        {
+            sim.Tick(sticks[i / 10 % sticks.Length], Tick);
+            actors.Refresh(sim, Tick);
+        }
+
+        [Test]
+        public void TheStain_ShowsOverTheChain()
+        {
+            controller.StartAttempt(Seed, 1);
+            actors.Wear(LookOf("extra_gold_chain"));
+            LetHimShoot();
+
+            Assert.IsTrue(Worn("Chest").enabled);
+            Assert.IsTrue(Drawn("Player/Figure/Torso/Stain").enabled);
+            Assert.Greater(Drawn("Player/Figure/Torso/Stain").sortingOrder, Worn("Chest").sortingOrder);
+            Assert.Less(Drawn("Player/Figure/Torso/Stain").sortingOrder, Drawn("Player/Figure/Torso").sortingOrder + WearRig.OrdersPerPart);
+        }
     }
 }

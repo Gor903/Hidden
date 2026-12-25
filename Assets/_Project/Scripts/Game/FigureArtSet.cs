@@ -7,7 +7,7 @@ namespace Hidden.Game
     [CreateAssetMenu(menuName = "Hidden/Figure Art Set")]
     public sealed class FigureArtSet : ScriptableObject
     {
-        public CharacterArt prisoner = new CharacterArt();
+        public PrisonerArt prisoner = new PrisonerArt();
         public CharacterArt officer = new CharacterArt();
         public Sprite lens;
         public Sprite badgeQuestion;
@@ -16,9 +16,9 @@ namespace Hidden.Game
         public Sprite cameraBody;
     }
 
-    // The jointed parts of one person; the side parts face left and the front and back shoes are the wider views.
+    // The jointed parts below the head; the side parts face left and the front and back shoes are the wider views.
     [Serializable]
-    public class CharacterArt
+    public class BodyArt
     {
         public Sprite nearLeg;
         public Sprite farLeg;
@@ -31,8 +31,32 @@ namespace Hidden.Game
         public Sprite torsoSide;
         public Sprite torsoFront;
         public Sprite torsoBack;
+    }
+
+    // The jointed parts of one whole person.
+    [Serializable]
+    public class CharacterArt : BodyArt
+    {
         public Sprite headSide;
         public Sprite headFront;
         public Sprite headBack;
+
+        // The drawing of a body part for a view; the lens is no part of the art of a person.
+        public Sprite Part(FigurePart part, Facing4 facing, HeadKind head)
+        {
+            bool side = facing == Facing4.Left || facing == Facing4.Right;
+            switch (part)
+            {
+                case FigurePart.FarLeg: return farLeg;
+                case FigurePart.NearLeg: return nearLeg;
+                case FigurePart.FarArm: return farArm;
+                case FigurePart.NearArm: return nearArm;
+                case FigurePart.FarShoe: return side ? farShoe : farShoeFront;
+                case FigurePart.NearShoe: return side ? nearShoe : nearShoeFront;
+                case FigurePart.Torso: return facing == Facing4.Front ? torsoFront : facing == Facing4.Back ? torsoBack : torsoSide;
+                case FigurePart.Head: return head == HeadKind.Front ? headFront : head == HeadKind.Back ? headBack : headSide;
+                default: return null;
+            }
+        }
     }
 }

@@ -36,13 +36,12 @@ namespace Hidden.Editor
         static readonly Rgba Cap = Rgba.Hex("#142038");
         static readonly Rgba Brim = Rgba.Hex("#0b0b0b");
         static readonly Rgba Gold = Rgba.Hex("#D9B25F");
-        static readonly Rgba Orange = Rgba.Hex("#E8701F");
         static readonly Rgba Navy = Rgba.Hex("#26385e");
 
         public static IReadOnlyList<PartArt> All()
         {
             var parts = new List<PartArt>();
-            parts.AddRange(Prisoner());
+            parts.AddRange(PrisonerShapes.All());
             parts.AddRange(Officer());
             parts.Add(new PartArt("lens", new[] { R(-2, 0, 2, 2, 0, White) }));
             parts.Add(new PartArt("badgeQuestion", BadgeQuestion()));
@@ -69,32 +68,6 @@ namespace Hidden.Editor
 
         static Shape[] ShoeFront(Rgba c) => new[] { R(-4.5f, -2, 4.5f, 3, 2, c) };
 
-        static IEnumerable<PartArt> Prisoner()
-        {
-            Rgba body = Orange;
-            Rgba shade = Rgba.Hex("#cf611a");
-            Rgba dark = Rgba.Hex("#b8541a");
-            Rgba stripe = Rgba.Hex("#f2f2f2");
-            Rgba tag = Rgba.Hex("#333333");
-            yield return new PartArt("prisoner_nearLeg", Leg(Rgba.Hex("#d8661c")));
-            yield return new PartArt("prisoner_farLeg", Leg(dark));
-            yield return new PartArt("prisoner_nearArm", Arm(body, Skin));
-            yield return new PartArt("prisoner_farArm", Arm(dark, SkinShade));
-            yield return new PartArt("prisoner_nearShoe", Shoe(Rgba.Hex("#e6e6e6")));
-            yield return new PartArt("prisoner_farShoe", Shoe(Rgba.Hex("#bdbdbd")));
-            yield return new PartArt("prisoner_nearShoeFront", ShoeFront(Rgba.Hex("#e6e6e6")));
-            yield return new PartArt("prisoner_farShoeFront", ShoeFront(Rgba.Hex("#cfcfcf")));
-            yield return new PartArt("prisoner_torsoSide", TorsoSide(body, shade).Concat(new[] { R(-7, -20, -1, -16, 0, stripe) }));
-            yield return new PartArt("prisoner_torsoFront", TorsoFront(body, shade).Concat(new[] { R(-9, -18, -2, -13, 0, stripe), R(-7.5f, -16, -3.5f, -15, 0, tag) }));
-            yield return new PartArt("prisoner_torsoBack", TorsoBack(body, shade).Concat(new[] { R(-6, -20, 6, -13, 0, stripe), R(-4, -17, 4, -16, 0, tag) }));
-            yield return new PartArt("prisoner_headSide", new[] { E(0, -9, 10, 10, Hair), E(-2, -7, 8.5f, 8.5f, Skin) }.Concat(FaceSide()));
-            yield return new PartArt("prisoner_headFront", Ears().Concat(new[]
-            {
-                E(0, -9, 10, 10, Skin), E(0, -9, 10.3f, 10.3f, Hair, -12), E(-3.6f, -7, 1.3f, 1.3f, Eye), E(3.6f, -7, 1.3f, 1.3f, Eye),
-                R(-2, -3.5f, 2, -2.5f, 0, Mouth),
-            }));
-            yield return new PartArt("prisoner_headBack", Ears().Concat(new[] { E(0, -9, 10, 10, Skin), E(0, -9, 10.3f, 10.3f, Hair, -5) }));
-        }
 
         static IEnumerable<PartArt> Officer()
         {

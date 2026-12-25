@@ -26,6 +26,7 @@ namespace Hidden.Tests.Game
             AssertWired<StickInput>();
             AssertWired<StickView>();
             AssertWired<Hud>();
+            AssertWired<ShopScreen>();
         }
 
         [Test]
@@ -87,6 +88,48 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(1f, row.anchorMax.y, 1e-4f);
             Assert.AreEqual(1f, row.anchorMax.x, 1e-4f, "the hearts sit at the right end");
             Assert.Less(row.offsetMax.x, 0f, "the hearts need the same inset as the level label");
+        }
+
+        [Test]
+        public void GameScene_TheShopCoversTheWholeInterface_AndStartsClosed()
+        {
+            var shop = AssertWired<ShopScreen>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            var rect = (RectTransform)shop.transform;
+
+            Assert.AreEqual(canvas.transform, rect.parent, "outside the safe area, so its header reaches the cutout");
+            Assert.AreEqual(canvas.transform.childCount - 1, rect.GetSiblingIndex(), "anything after it would draw over the shop");
+            Assert.IsFalse(shop.gameObject.activeSelf);
+            Assert.AreEqual(Vector2.zero, rect.anchorMin);
+            Assert.AreEqual(Vector2.one, rect.anchorMax);
+            Assert.AreEqual(Vector2.zero, rect.sizeDelta);
+        }
+
+        [Test]
+        public void GameScene_BothPanelsHaveAShopButton_ApartFromTheMainOne()
+        {
+            var hud = AssertWired<Hud>();
+            AssertShopButton(hud.CaughtPanel, hud.CaughtButton, hud.CaughtShopButton);
+            AssertShopButton(hud.EscapedPanel, hud.EscapedButton, hud.EscapedShopButton);
+        }
+
+        static void AssertShopButton(GameObject panel, Button main, Button shop)
+        {
+            Assert.IsNotNull(shop, panel.name + " has no shop button");
+            Assert.AreEqual(panel.transform, shop.transform.parent);
+            Rect inside = ((RectTransform)panel.transform).rect;
+            Rect mainBox = InParent(main);
+            Rect shopBox = InParent(shop);
+            Assert.IsFalse(mainBox.Overlaps(shopBox), panel.name + ": the two buttons overlap");
+            foreach (Rect box in new[] { mainBox, shopBox })
+                Assert.IsTrue(box.xMin >= inside.xMin && box.xMax <= inside.xMax && box.yMin >= inside.yMin && box.yMax <= inside.yMax, panel.name);
+            Assert.AreEqual(shopBox.width, mainBox.width, 1e-3f);
+        }
+
+        static Rect InParent(Button button)
+        {
+            var rect = (RectTransform)button.transform;
+            return new Rect((Vector2)rect.localPosition + rect.rect.min, rect.rect.size);
         }
 
         [Test]

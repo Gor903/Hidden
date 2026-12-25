@@ -16,6 +16,7 @@ namespace Hidden.Game
         public float shotPanelDelaySeconds = 1.4f;
 
         public AnimConfig anim = new AnimConfig();
+        public ShopConfig shop = new ShopConfig();
 
         public float frontFaceFraction = 0.22f;
         public float ringDiameter = 1.15f;

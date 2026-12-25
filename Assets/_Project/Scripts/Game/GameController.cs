@@ -23,6 +23,7 @@ namespace Hidden.Game
         [SerializeField] StickInput stickInput;
         [SerializeField] StickView stickView;
         [SerializeField] Hud hud;
+        [SerializeField] ShopScreen shop;
         [SerializeField] Camera boardCamera;
 
         LevelDef def;
@@ -42,6 +43,8 @@ namespace Hidden.Game
         public StealthSim Sim => Run?.Sim;
         public StickInput Stick => stickInput;
         public Hud Hud => hud;
+        public ShopScreen Shop => shop;
+        public ShopModel ShopModel { get; private set; }
         public float GenerationMilliseconds { get; private set; }
         public bool UsedFallbackSeed { get; private set; }
 
@@ -67,7 +70,14 @@ namespace Hidden.Game
             generator = new LevelGenerator(def, config.stealth);
             seedSource = new Rng((ulong)DateTime.UtcNow.Ticks);
             hud.Bind(FirstLevelNumber, config.stealth.lives.count, config.view);
-            hud.RestartRequested += Restart;
+            hud.RestartRequested += RestartFromPanel;
+            hud.ShopRequested += OpenShop;
+
+            ShopServices services = ShopServices.Create();
+            ShopModel = new ShopModel(services.Store, services.Purchases);
+            ShopModel.WornChanged += WearWhatIsWorn;
+            WearWhatIsWorn();
+            shop.Bind(ShopModel);
         }
 
         public void UseFixedScreen(int width, int height)
@@ -127,11 +137,28 @@ namespace Hidden.Game
             DevLog(UsedFallbackSeed, level, GenerationMilliseconds);
         }
 
-        void Update()
+        void Update() => Frame(Time.deltaTime);
+
+        // Nothing is read or moved behind the shop; public so a test can run a frame without play mode.
+        public void Frame(float dt)
         {
-            if (Sim == null) return;
+            if (Sim == null || shop.IsOpen) return;
             ReadScreen();
-            Advance(stickInput.Poll(screenWidth, screenHeight, Sim.Outcome == Outcome.Playing), Time.deltaTime);
+            Advance(stickInput.Poll(screenWidth, screenHeight, Sim.Outcome == Outcome.Playing), dt);
+        }
+
+        // Only an end-of-run panel leads here, so a level is never left halfway.
+        public void OpenShop()
+        {
+            if (panelShown && !shop.IsOpen) shop.Open();
+        }
+
+        void WearWhatIsWorn() => actors.Wear(ShopModel.Worn);
+
+        // A key press can still reach the panel's button while the shop covers it.
+        void RestartFromPanel()
+        {
+            if (!shop.IsOpen) Restart();
         }
 
         // One frame of the game: Update calls it with the real stick and time, the editor capture with scripted ones.

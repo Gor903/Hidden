@@ -64,6 +64,33 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Render_AtAnotherDensity_SizesTheImageToIt()
+        {
+            Shape[] shapes = { Rect(0, 0, 3, 2, Red) };
+
+            Rgba[] dense = FigureRaster.Render(shapes, 0, 0, 3, 2, 8);
+
+            Assert.AreEqual(3 * 8 * 2 * 8, dense.Length);
+            Assert.AreEqual(255, dense[0].A);
+            Assert.AreEqual(255, dense[dense.Length - 1].A);
+            Assert.AreEqual(3 * FigureRaster.PixelsPerUnit * 2 * FigureRaster.PixelsPerUnit, FigureRaster.Render(shapes, 0, 0, 3, 2).Length,
+                "the default stays the level atlas density");
+        }
+
+        [Test]
+        public void Mix_BlendsTwoFlatColours_ToAnOpaqueOne()
+        {
+            Rgba mixed = Rgba.Mix(new Rgba(0, 100, 200, 255), new Rgba(100, 200, 0, 255), 0.5f);
+
+            Assert.AreEqual(50, mixed.R);
+            Assert.AreEqual(150, mixed.G);
+            Assert.AreEqual(100, mixed.B);
+            Assert.AreEqual(255, mixed.A);
+            Assert.AreEqual(0, Rgba.Mix(new Rgba(0, 0, 0, 255), new Rgba(200, 0, 0, 255), 0f).R);
+            Assert.AreEqual(200, Rgba.Mix(new Rgba(0, 0, 0, 255), new Rgba(200, 0, 0, 255), 1f).R);
+        }
+
+        [Test]
         public void Bleed_GivesEmptyNeighboursTheEdgeColour_ButNoAlpha()
         {
             var pixels = new Rgba[5 * 5];

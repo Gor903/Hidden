@@ -32,5 +32,15 @@ namespace Hidden.Tests.Core
         {
             Assert.AreEqual("no_such_key", Strings.Get("no_such_key"));
         }
+
+        [Test]
+        public void ShopTexts_AreWorded()
+        {
+            Assert.AreEqual("Buy for $1.99", Strings.Get(Strings.Key.BuyFor, "$1.99"));
+            Assert.AreEqual("Gold chain is yours!", Strings.Get(Strings.Key.ItemIsYours, Strings.Get(Strings.Key.ItemGoldChain)));
+            Assert.AreEqual("Prayer beads are yours!", Strings.Get(Strings.Key.ItemsAreYours, Strings.Get(Strings.Key.ItemPrayerBeads)));
+            Assert.AreEqual("Tone 5", Strings.Get(Strings.Key.ItemTone5));
+            Assert.AreEqual("Restore purchases", Strings.Get(Strings.Key.RestorePurchases));
+        }
     }
 }
