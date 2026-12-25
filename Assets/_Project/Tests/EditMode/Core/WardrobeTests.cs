@@ -114,8 +114,8 @@ namespace Hidden.Tests.Core
         [TestCase(null)]
         [TestCase("")]
         [TestCase("garbage")]
-        [TestCase("2|owned=cap_red|worn=cap_red")]
-        [TestCase("1|owned=cap_red")]
+        [TestCase("1|cap_red")]
+        [TestCase("1|xowned=cap_red|worn=cap_red")]
         [TestCase("1|worn=")]
         [TestCase("1|owned=CAP_RED,cap red|worn=%%%")]
         [TestCase("||||")]
@@ -126,6 +126,57 @@ namespace Hidden.Tests.Core
 
             AssertDefaults(wardrobe);
             Assert.IsFalse(wardrobe.Owns("cap_red"));
+        }
+
+        [TestCase("2|owned=outfit_gold|worn=outfit_gold", "outfit_gold", "2|owned=outfit_gold|worn=outfit_gold")]
+        [TestCase("1|owned=outfit_gold|worn=outfit_gold|money=5", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold|money=5")]
+        [TestCase("1|owned=outfit_gold|wor", "outfit_classic", "1|owned=outfit_gold|worn=")]
+        [TestCase("1|owned=outfit_gold", "outfit_classic", "1|owned=outfit_gold|worn=")]
+        [TestCase("1|owned=outfit_gold|worn=outfit_go", "outfit_classic", "1|owned=outfit_gold|worn=")]
+        [TestCase("1|money=5|worn=outfit_gold|owned=outfit_gold", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold|money=5")]
+        [TestCase("owned=outfit_gold|worn=outfit_gold", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold")]
+        [TestCase("gar\0bage|owned=outfit_gold|worn=outfit_gold", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold")]
+        [TestCase("0|owned=outfit_gold|worn=outfit_gold", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold")]
+        [TestCase("1|owned=|owned=outfit_gold|worn=|worn=outfit_gold", "outfit_gold", "1|owned=outfit_gold|worn=outfit_gold")]
+        public void Load_APartlyReadableSave_KeepsThePurchases(string text, string worn, string saved)
+        {
+            Wardrobe wardrobe = Wardrobe.Load(text);
+
+            Assert.IsTrue(wardrobe.Owns("outfit_gold"));
+            Assert.AreEqual(worn, wardrobe.Worn.Outfit.Id);
+            Assert.AreEqual(saved, wardrobe.Save());
+            Assert.AreEqual(saved, Wardrobe.Load(saved).Save(), "a second round changes nothing");
+        }
+
+        [Test]
+        public void Save_KeepsWhatANewerBuildWrote_AfterAPurchaseHere()
+        {
+            Wardrobe wardrobe = Wardrobe.Load("3|owned=cap_red|worn=cap_red|money=250|jobs=a:1,b:2");
+
+            wardrobe.Grant("cap_gold");
+            wardrobe.Wear("cap_gold");
+
+            Assert.AreEqual("3|owned=cap_red,cap_gold|worn=cap_gold|money=250|jobs=a:1,b:2", wardrobe.Save());
+        }
+
+        [Test]
+        public void Load_ANewerVersion_StillNeverWearsWhatIsNotOwned()
+        {
+            AssertDefaults(Wardrobe.Load("2|worn=outfit_gold,cap_red|money=5"));
+        }
+
+        [Test]
+        public void Load_AHostileSave_StaysSmall_AndKeepsTheRealPurchases()
+        {
+            string strangers = string.Join(",", Enumerable.Range(0, 5000).Select(i => "stranger_" + i));
+            string sections = string.Concat(Enumerable.Range(0, 5000).Select(i => "|junk" + i + "=" + i));
+            string big = "|money=" + new string('9', 100000);
+
+            string saved = Wardrobe.Load("1|owned=" + strangers + ",cap_red" + big + sections + "|worn=cap_red").Save();
+
+            Assert.Less(saved.Length, 25000);
+            Assert.AreEqual(saved, Wardrobe.Load(saved).Save());
+            Assert.AreEqual("cap_red", Wardrobe.Load(saved).Worn.Cap.Id, "bought after any number of ids it does not know");
         }
 
         [Test]

@@ -63,6 +63,18 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(Strings.Key.NotAvailableYet, shop.Note);
         }
 
+        [TestCase(true, "", ShopButton.Hidden)]
+        [TestCase(false, "$0.99", ShopButton.Hidden)]
+        [TestCase(true, "$0.99", ShopButton.Buy)]
+        public void Button_Buy_NeedsBothTheStoresYesAndAPrice(bool canBuy, string price, ShopButton expected)
+        {
+            shop = Make(new FakeService { Sells = canBuy, ShownPrice = price });
+
+            shop.Tap("cap_red");
+
+            Assert.AreEqual(expected, shop.Button);
+        }
+
         [Test]
         public void Button_Owned_NotWorn_IsUse()
         {
@@ -309,6 +321,35 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void Bought_Late_SelectsTheItem_SoTheButtonFitsThePreview()
+        {
+            var service = new FakeService { ShownPrice = "$0.99" };
+            shop = Make(service);
+            shop.Tap("cap_red");
+            shop.Tap("cap_gold");
+
+            service.RaiseBought("cap_red");
+
+            Assert.AreEqual("cap_red", shop.Shown.Cap.Id);
+            Assert.AreEqual("cap_red", shop.Selected.Id);
+            Assert.AreEqual(ShopButton.TakeOff, shop.Button);
+        }
+
+        [Test]
+        public void Bought_Late_OnAnotherTab_LeavesTheSelectionAlone()
+        {
+            var service = new FakeService();
+            shop = Make(service);
+            shop.Tap("cap_red");
+            shop.Tap("outfit_ninja");
+
+            service.RaiseBought("cap_red");
+
+            Assert.AreEqual("outfit_ninja", shop.Selected.Id);
+            Assert.AreEqual(ItemSlot.Outfit, shop.Tab.Slot);
+        }
+
+        [Test]
         public void Bought_AnUnknownProduct_ChangesNothing()
         {
             var service = new FakeService();
@@ -508,6 +549,8 @@ namespace Hidden.Tests.Core
         sealed class FakeService : IPurchaseService
         {
             public IReadOnlyList<ProductDef> Inited;
+            public bool Sells = true;
+            public string ShownPrice = "";
 
             public event System.Action<string> Bought;
             public event System.Action<string> Restored;
@@ -515,9 +558,9 @@ namespace Hidden.Tests.Core
 
             public void Init(IReadOnlyList<ProductDef> products) => Inited = products;
 
-            public bool CanBuy(string productId) => true;
+            public bool CanBuy(string productId) => Sells;
 
-            public string Price(string productId) => "";
+            public string Price(string productId) => ShownPrice;
 
             public void Buy(string productId)
             {

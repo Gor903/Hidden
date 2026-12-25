@@ -124,7 +124,7 @@ namespace Hidden.Game
 
         void Update()
         {
-            // Android's back gesture arrives as Escape.
+            // Escape on a keyboard; whether Android's back gesture also arrives here is not yet shown on a device.
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 Close();

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // A fake store for the editor that sells at the editor price and remembers what it sold until the editor restarts.
+    // A fake store for the editor that sells at the editor price and remembers what it sold until the game is started again.
     public sealed class EditorPurchaseService : IPurchaseService
     {
         readonly Dictionary<string, ProductDef> listed = new Dictionary<string, ProductDef>();

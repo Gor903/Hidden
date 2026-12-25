@@ -134,6 +134,8 @@ namespace Hidden.Core
             wardrobe.Grant(item.Id);
             wardrobe.Wear(item.Id);
             Shown = Shown.With(item);
+            // The store may answer after another item was tapped, and the button must fit what the preview now shows.
+            if (item.Slot == Tab.Slot) Selected = item;
             Say(Strings.Get(item.Plural ? Strings.Key.ItemsAreYours : Strings.Key.ItemIsYours, Strings.Get(item.NameKey)));
             Saved();
         }
