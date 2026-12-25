@@ -52,12 +52,33 @@ namespace Hidden.Game
             return text;
         }
 
+        public static Text Words(Transform parent, string name, Font font, Color color, TextAnchor anchor, string words = "")
+        {
+            Text text = Label(parent, name, font, color, anchor);
+            text.text = words;
+            return text;
+        }
+
         // Every phone brings its own font, so words that only just fit here get smaller there instead of spilling over.
         public static void ShrinkToFit(Text text)
         {
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
+        }
+
+        // Words that must stay on one line: the size drops until they fit the width, never below the smallest.
+        public static void FitLine(Text text, float maxSize, float minSize)
+        {
+            text.resizeTextForBestFit = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            int size = Mathf.RoundToInt(maxSize);
+            text.fontSize = size;
+            float width = text.rectTransform.rect.width;
+            float wanted = text.preferredWidth;
+            if (wanted > width && wanted > 0f) size = Mathf.Max(Mathf.RoundToInt(minSize), Mathf.FloorToInt(size * width / wanted));
+            text.fontSize = size;
         }
 
         public static Button Press(Image face, UnityEngine.Events.UnityAction pressed)

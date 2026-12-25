@@ -30,6 +30,7 @@ namespace Hidden.Game
         [SerializeField] ShopScreen shop;
         [SerializeField] KitScreen kitScreen;
         [SerializeField] EscapedScreen escaped;
+        [SerializeField] HomeController home;
         [SerializeField] Camera boardCamera;
 
         LevelDef def;
@@ -44,6 +45,10 @@ namespace Hidden.Game
         bool fixedScreen;
         float fittedAspect;
         CameraFrame frame;
+        Vector2Int homeFitted;
+        Rect homeFittedSafe;
+        float buttonsDeadHeight;
+        bool homeWasBlocked;
 
         public GeneratedLevel Level { get; private set; }
         public Run Run { get; private set; }
@@ -57,6 +62,7 @@ namespace Hidden.Game
         public KitScreen KitScreen => kitScreen;
         public EscapedScreen Escaped => escaped;
         public KitHud KitHud => kitHud;
+        public HomeController Home => home;
         public KitPad Pad => kitInput.Pad;
         public float GenerationMilliseconds { get; private set; }
         public bool UsedFallbackSeed { get; private set; }
@@ -71,7 +77,7 @@ namespace Hidden.Game
 
         void Start()
         {
-            if (Sim == null) StartAttempt(NextSeed());
+            if (Sim == null && !home.IsOpen) GoHome();
         }
 
         // Public so the editor frame capture, which has no play mode, can build the same state.
@@ -86,16 +92,15 @@ namespace Hidden.Game
             hud.RestartRequested += RestartFromPanel;
             hud.ShopRequested += OpenShop;
             hud.KitRequested += OpenKit;
+            hud.BackRequested += GoHomeFromPanel;
             escaped.Bind(FirstLevelNumber);
-            escaped.PlayAgainRequested += RestartFromPanel;
-            escaped.ShopRequested += OpenShop;
-            escaped.KitRequested += OpenKit;
+            escaped.BackRequested += GoHomeFromPanel;
 
             ShopServices services = ShopServices.Create();
             var economy = JsonUtility.FromJson<EconomyDef>(economyJson.text);
             List<string> problems = economy.Validate();
             if (problems.Count > 0) throw new InvalidOperationException("The economy file is broken: " + string.Join("; ", problems));
-            Save = new PlayerSave(services.Store, economy);
+            Save = new PlayerSave(services.Store, economy, services.Days);
             Save.Changed += ShowMoney;
             ShowMoney();
             ShopModel = new ShopModel(Save, services.Purchases);
@@ -104,6 +109,11 @@ namespace Hidden.Game
             shop.Bind(ShopModel);
             KitModel = new KitModel(Save);
             kitScreen.Bind(KitModel);
+            home.Bind(Save, services.Days, NextSeed(), FirstLevelNumber);
+            home.Covered = () => Covered;
+            home.EscapeRequested += Restart;
+            home.KitRequested += OpenKit;
+            home.ShopRequested += OpenShop;
         }
 
         public void UseFixedScreen(int width, int height)
@@ -137,6 +147,9 @@ namespace Hidden.Game
         public void StartAttempt(ulong seed, int lives)
         {
             Boot();
+            home.Close();
+            ShowLevel(true);
+            fittedAspect = 0f;
             long started = Stopwatch.GetTimestamp();
             UsedFallbackSeed = false;
             if (!generator.TryGenerate(seed, out GeneratedLevel level))
@@ -170,11 +183,22 @@ namespace Hidden.Game
 
         void Update() => Frame(Time.deltaTime);
 
+        // A finger that is still down through a pause must lift before it steers anything.
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && home.IsOpen) LetGo();
+        }
+
         bool Covered => shop.IsOpen || kitScreen.IsOpen;
 
         // Nothing is read or moved behind a full screen; public so a test can run a frame without play mode.
         public void Frame(float dt)
         {
+            if (home.IsOpen)
+            {
+                HomeFrame(dt);
+                return;
+            }
             if (Sim == null || Covered) return;
             ReadScreen();
             FitCamera();
@@ -186,21 +210,108 @@ namespace Hidden.Game
             Advance(stick, dt);
         }
 
-        // Only an end-of-run screen leads here, so a level is never left halfway.
+        // Only the prison and an end-of-run screen lead here, so a level is never left halfway.
         public void OpenShop()
         {
-            if (panelShown && !Covered) shop.Open();
+            if (CanOpenFullScreen) shop.Open();
         }
 
         public void OpenKit()
         {
-            if (panelShown && !Covered) kitScreen.Open();
+            if (CanOpenFullScreen) kitScreen.Open();
+        }
+
+        bool CanOpenFullScreen => !Covered && (panelShown || home.CanLeave);
+
+        // The way back from a level, a lost one or a won one; the sim and its letters are kept, only the level goes.
+        public void GoHome()
+        {
+            Boot();
+            Run = null;
+            Level = null;
+            panelShown = false;
+            hud.Hide();
+            escaped.Hide();
+            ShowLevel(false);
+            LetGo();
+            home.Open();
+            fittedAspect = 0f;
+            homeFitted = Vector2Int.zero;
+            homeWasBlocked = true;
+            ReadScreen();
+            FitHome();
+        }
+
+        // For the editor capture, which has no frames: the camera for a new screen size while the prison is open.
+        public void LayHome()
+        {
+            ReadScreen();
+            FitHome();
+        }
+
+        void GoHomeFromPanel()
+        {
+            if (!Covered) GoHome();
+        }
+
+        // The level's objects stay built but sleep, so nothing of it runs or draws behind the prison.
+        void ShowLevel(bool shown)
+        {
+            levelView.gameObject.SetActive(shown);
+            actors.gameObject.SetActive(shown);
+            kitHud.gameObject.SetActive(shown);
+            hud.SetShown(shown);
+        }
+
+        void HomeFrame(float dt)
+        {
+            if (Covered || home.Blocked || home.Sim.State != PrisonState.Walking)
+            {
+                LetGo();
+                homeWasBlocked = true;
+                stickView.Refresh(stickInput.Stick, screenWidth);
+                return;
+            }
+            ReadScreen();
+            FitHome();
+            if (homeWasBlocked)
+            {
+                stickInput.Absorb();
+                homeWasBlocked = false;
+            }
+            Vec2 stick = stickInput.Poll(screenWidth, screenHeight, true, null, buttonsDeadHeight);
+            HomeAdvance(stick, dt);
+        }
+
+        // One frame of the prison: Update calls it with the real stick and time, a test or the editor capture with scripted ones.
+        public void HomeAdvance(Vec2 stick, float dt)
+        {
+            dt = Math.Min(dt, config.stealth.move.maxTick);
+            home.Tick(stick, dt);
+            stickView.Refresh(stickInput.Stick, screenWidth);
+        }
+
+        // The camera that puts the prison's block where the home screen leaves room for it; only when the screen changed.
+        void FitHome()
+        {
+            if (screenHeight <= 0) return;
+            Rect safe = fixedScreen ? new Rect(0f, 0f, screenWidth, screenHeight) : Screen.safeArea;
+            var size = new Vector2Int(screenWidth, screenHeight);
+            if (size == homeFitted && safe == homeFittedSafe) return;
+            homeFitted = size;
+            homeFittedSafe = safe;
+            var layout = new HomeLayout(safe.width, safe.height);
+            CameraFrame fit = layout.Camera(screenWidth, screenHeight, safe.x, safe.y);
+            boardCamera.orthographicSize = fit.OrthographicSize;
+            boardCamera.transform.position = new Vector3(fit.CenterX, fit.CenterY, CameraDepth);
+            buttonsDeadHeight = safe.y + layout.ButtonsHeight;
         }
 
         void ShowMoney()
         {
             hud.ShowMoney(Save.Money);
             escaped.ShowMoney(Save.Money);
+            home.ShowMoney(Save.Money);
         }
 
         void UseItems()
@@ -246,6 +357,7 @@ namespace Hidden.Game
         {
             actors.Wear(ShopModel.Worn);
             escaped.Wear(ShopModel.Worn);
+            home.Wear(ShopModel.Worn);
         }
 
         // A key press can still reach the panel's button while a screen covers it.

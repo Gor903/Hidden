@@ -221,6 +221,36 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void OutOfPlayMode_NoDayIsKnown_SoNoJobCountEverStartsOver()
+        {
+            ShopServices.Override = null;
+
+            Assert.IsNull(ShopServices.Create().Days.Today);
+        }
+
+        [Test]
+        public void TheEditorsDay_IsOneUntilTheMenuMovesIt()
+        {
+            bool had = PlayerPrefs.HasKey(EditorDays.Key);
+            int before = PlayerPrefs.GetInt(EditorDays.Key);
+            try
+            {
+                PlayerPrefs.DeleteKey(EditorDays.Key);
+                Assert.AreEqual(1, new EditorDays().Today);
+
+                EditorDays.Next();
+                EditorDays.Next();
+
+                Assert.AreEqual(3, new EditorDays().Today);
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetInt(EditorDays.Key, before);
+                else PlayerPrefs.DeleteKey(EditorDays.Key);
+            }
+        }
+
+        [Test]
         public void TheEditorsSave_IsNotAPlayersSave()
         {
             Assert.AreNotEqual(ShopServices.PlayerSaveKey, ShopServices.EditorSaveKey);

@@ -49,8 +49,13 @@ namespace Hidden.Tests.PlayMode
             yield return null;
             yield return null;
             game = Object.FindAnyObjectByType<GameController>();
-            actors = Object.FindAnyObjectByType<ActorLayer>();
             Assert.IsNotNull(game, "Game scene has no GameController.");
+            Assert.IsTrue(game.Home.IsOpen, "the game opens at the prison");
+            Assert.IsNull(game.Sim, "no level has started yet");
+            yield return Tap(game.Home.Screen.EscapeButton);
+            // The level's actors sleep until the level starts, and a search skips what sleeps.
+            actors = Object.FindAnyObjectByType<ActorLayer>();
+            Assert.IsNotNull(actors, "The level's actors are not awake.");
             Assert.IsNotNull(game.Sim, "The attempt did not start.");
             Assert.IsNotNull(game.ShopModel, "The game booted without a shop.");
             Assert.IsFalse(game.Shop.IsOpen);

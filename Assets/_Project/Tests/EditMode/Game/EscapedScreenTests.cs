@@ -79,25 +79,23 @@ namespace Hidden.Tests.Game
                 Assert.AreEqual(0, screen.RowCount);
                 Assert.AreEqual("Nothing this time. Find the envelope or steal from a guard.", screen.NothingText);
                 Assert.AreEqual("", screen.TotalText);
-                Assert.IsTrue(screen.PlayAgainButton.gameObject.activeInHierarchy);
+                Assert.IsTrue(screen.BackButton.gameObject.activeInHierarchy);
             }
         }
 
         [Test]
-        public void TheThreeButtons_AskForTheirThing()
+        public void TheOnlyButton_GoesBackToThePrison()
         {
             Open(0);
             screen.Show(Five());
-            string heard = "";
-            screen.PlayAgainRequested += () => heard += "play ";
-            screen.KitRequested += () => heard += "kit ";
-            screen.ShopRequested += () => heard += "shop ";
+            int heard = 0;
+            screen.BackRequested += () => heard++;
 
-            screen.PlayAgainButton.onClick.Invoke();
-            screen.KitButton.onClick.Invoke();
-            screen.ShopButton.onClick.Invoke();
+            screen.BackButton.onClick.Invoke();
 
-            Assert.AreEqual("play kit shop ", heard);
+            Assert.AreEqual(1, heard);
+            Assert.AreEqual("Back to the prison", screen.BackButton.GetComponentInChildren<Text>().text);
+            Assert.AreEqual(1, screen.GetComponentsInChildren<Button>().Length, "nothing else leaves the screen");
             screen.Hide();
             Assert.IsFalse(screen.IsOpen);
         }

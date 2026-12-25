@@ -72,6 +72,14 @@ namespace Hidden.Editor
             "skin_tone_5", "outfit_ninja", "extra_gold_chain", "extra_gold_bracelet", "extra_prayer_beads", "extra_gold_earring", "extra_sunglasses",
         };
 
+        const int HomeWaitTicks = 2400;
+        const int MinHomeLetters = 3;
+        const int MostHomeTicks = 6000;
+        const int MostFirstSeeds = 200;
+        const int SortedForPicture = 7;
+        const float SettleSeconds = 5f;
+        const int PieceTicks = 18;
+        const int PieceTravelTicks = 12;
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
         const int MaxCatchUpTicks = 1500;
@@ -138,6 +146,8 @@ namespace Hidden.Editor
             SetScreen(controller, canvas, Width, Height);
             controller.Boot();
 
+            CaptureHomeStart(directory, controller, canvas, camera);
+
             controller.StartAttempt(Seed);
             Walk(controller, Width, Height);
             Save(directory, "01-calm", Width, Height, canvas, camera);
@@ -183,8 +193,161 @@ namespace Hidden.Editor
             CaptureKit(directory, controller, canvas, camera);
             CaptureItems(directory, controller, canvas, camera);
             CaptureLoot(directory, controller, canvas, camera);
+            CaptureEnds(directory, controller, canvas, camera);
+            CaptureHome(directory, controller, canvas, camera);
             // Last, because the sheets switch the game and its canvas off.
             CaptureSheets(directory, controller, canvas, camera);
+        }
+
+        // The prison as it first shows on a new phone: his own cell, no request yet and the guard on his way.
+        static void CaptureHomeStart(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            HomeController home = controller.Home;
+            SetScreen(controller, canvas, Width, TallHeight);
+            controller.GoHome();
+            Ticks(controller, WarmUpTicks, home: true);
+            Save(directory, "home-start", Width, TallHeight, canvas, camera, home: home);
+            SetScreen(controller, canvas, Width, Height);
+            controller.LayHome();
+            Save(directory, "home-start-9x16", Width, Height, canvas, camera, home: home);
+        }
+
+        // The lost and the won end screens in both shapes; they changed with the way back to the prison.
+        static void CaptureEnds(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            foreach (int height in new[] { TallHeight, Height })
+            {
+                string suffix = height == Height ? "-9x16" : "";
+                SetScreen(controller, canvas, Width, height);
+                controller.StartAttempt(Seed);
+                controller.Hud.Show(Outcome.Caught);
+                Save(directory, (height == Height ? "59" : "58") + "-caught" + suffix, Width, height, canvas, camera);
+                controller.Hud.Hide();
+                controller.Escaped.Show(FiveRewards());
+                Save(directory, (height == Height ? "61" : "60") + "-escaped" + suffix, Width, height, canvas, camera, null, null, controller.Escaped);
+                controller.Escaped.Hide();
+            }
+        }
+
+        // The prison forty seconds in, the guard seeing him, the jobs and the laundry, and the two walks as sequences.
+        static void CaptureHome(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            HomeController home = controller.Home;
+            SetScreen(controller, canvas, Width, TallHeight);
+            controller.GoHome();
+            Ticks(controller, HomeWaitTicks, home: true);
+            if (home.Sim.Letters.Count < MinHomeLetters) throw new InvalidOperationException("Only " + home.Sim.Letters.Count + " requests after forty seconds.");
+            Walk(controller, PrisonScript.ToCorridor(home.Sim), "the corridor");
+            Pair(directory, "50-home", "51-home-9x16", controller, canvas, camera, home);
+
+            for (int i = 0; i < MostHomeTicks && home.Sim.State == PrisonState.Walking; i++) controller.HomeAdvance(Vec2.Zero, Tick);
+            if (home.Sim.State != PrisonState.Seen) throw new InvalidOperationException("The guard never saw him.");
+            Pair(directory, "52-seen", "53-seen-9x16", controller, canvas, camera, home);
+            home.Screen.OkButton.onClick.Invoke();
+
+            home.Screen.JobsButton.onClick.Invoke();
+            Pair(directory, "54-jobs", "55-jobs-9x16", controller, canvas, camera, home);
+
+            home.Jobs.WorkButton(JobCatalogue.Laundry).onClick.Invoke();
+            SetScreen(controller, canvas, Width, TallHeight);
+            Save(directory, "56-laundry", Width, TallHeight, canvas, camera, home: home, afterLayout: () => HoldAPiece(home));
+            SetScreen(controller, canvas, Width, Height);
+            Save(directory, "57-laundry-9x16", Width, Height, canvas, camera, home: home, afterLayout: () => HoldAPiece(home));
+            home.Laundry.BackButton.onClick.Invoke();
+            home.Jobs.BackButton.onClick.Invoke();
+
+            CaptureHomeSequences(directory, controller, canvas, camera);
+        }
+
+        // Seven pieces are in their baskets and the eighth is in his fingers over its basket.
+        static void HoldAPiece(HomeController home)
+        {
+            LaundryScreen laundry = home.Laundry;
+            LaundrySort sort = home.Sort;
+            for (int i = 0; i < sort.Total && sort.Sorted < SortedForPicture; i++) LaundryHand.Sort(laundry, sort);
+            laundry.Step(SettleSeconds);
+            LaundryLayout layout = laundry.Layout;
+            laundry.Grab(LaundryHand.Middle(layout.Piece(0)));
+            laundry.Drag(LaundryHand.Middle(layout.Basket((int)sort.KindOf(sort.At(0)))));
+        }
+
+        static void CaptureHomeSequences(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            string sequence = Path.Combine(directory, SequenceFolder);
+            HomeController home = controller.Home;
+            SetScreen(controller, canvas, Width, Height);
+            controller.GoHome();
+            if (!ScriptedWalk.AskFirst(controller, MostFirstSeeds, Tick)) throw new InvalidOperationException("No seed lets the prisoner across the corridor ask first.");
+            PrisonScript walk = PrisonScript.ToPrisoner(home.Sim, 1);
+            CaptureSequence(sequence, "10-home-letter", controller, canvas, camera, () => walk.Done || home.Laundry.IsOpen,
+                () => controller.HomeAdvance(walk.Next(home.Sim), Tick), home);
+            if (!home.Laundry.IsOpen) throw new InvalidOperationException("The walk to the prisoner did not open his job.");
+
+            var hand = new LaundryHand(home);
+            CaptureSequence(sequence, "11-laundry", controller, canvas, camera, () => home.Sort.Done, hand.Step, home);
+            home.Laundry.OkButton.onClick.Invoke();
+        }
+
+        // Runs the script until it is done, as the capture's own thumb.
+        static void Walk(GameController controller, PrisonScript script, string where)
+        {
+            PrisonSim sim = controller.Home.Sim;
+            for (int i = 0; i < MostHomeTicks && !script.Done; i++) controller.HomeAdvance(script.Next(sim), Tick);
+            if (!script.Done || sim.State != PrisonState.Walking) throw new InvalidOperationException("The walk to " + where + " did not end on its feet.");
+            Ticks(controller, SettleTicks, home: true);
+        }
+
+        // The same screen in the tall and in the short shape, the second picture named for it.
+        static void Pair(string directory, string tall, string shortOne, GameController controller, Canvas canvas, Camera camera, HomeController home)
+        {
+            SetScreen(controller, canvas, Width, TallHeight);
+            controller.LayHome();
+            Save(directory, tall, Width, TallHeight, canvas, camera, home: home);
+            SetScreen(controller, canvas, Width, Height);
+            controller.LayHome();
+            Save(directory, shortOne, Width, Height, canvas, camera, home: home);
+        }
+
+        // A thumb for the laundry: takes the piece in front, carries it to its basket and lets go.
+        sealed class LaundryHand
+        {
+            readonly HomeController home;
+            int tick;
+            Vector2 from;
+            Vector2 to;
+
+            public LaundryHand(HomeController home) => this.home = home;
+
+            public static Vector2 Middle(Box box) => new Vector2(box.X + box.W / 2f, box.Y + box.H / 2f);
+
+            // Puts the front piece in its basket at once.
+            public static void Sort(LaundryScreen laundry, LaundrySort sort)
+            {
+                LaundryLayout layout = laundry.Layout;
+                laundry.Grab(Middle(layout.Piece(0)));
+                laundry.Release(Middle(layout.Basket((int)sort.KindOf(sort.At(0)))));
+            }
+
+            public void Step()
+            {
+                LaundryScreen laundry = home.Laundry;
+                LaundrySort sort = home.Sort;
+                if (!sort.Done)
+                {
+                    int phase = tick % PieceTicks;
+                    LaundryLayout layout = laundry.Layout;
+                    if (phase == 0)
+                    {
+                        from = Middle(layout.Piece(0));
+                        to = Middle(layout.Basket((int)sort.KindOf(sort.At(0))));
+                        laundry.Grab(from);
+                    }
+                    else if (phase <= PieceTravelTicks) laundry.Drag(Vector2.Lerp(from, to, (float)phase / PieceTravelTicks));
+                    else if (phase == PieceTravelTicks + 1) laundry.Release(to);
+                }
+                laundry.Step(Tick);
+                tick++;
+            }
         }
 
         static Look Dressed(params string[] ids)
@@ -511,23 +674,29 @@ namespace Hidden.Editor
         }
 
         // Saves every few ticks until the end condition holds, and for a short while after it.
-        static void CaptureSequence(string directory, string prefix, GameController controller, Canvas canvas, Camera camera, Func<bool> ended)
+        static void CaptureSequence(string directory, string prefix, GameController controller, Canvas canvas, Camera camera, Func<bool> ended,
+            Action step = null, HomeController home = null)
         {
+            if (step == null) step = () => controller.Advance(Vec2.Zero, Tick);
             int endedAt = -1;
             int saved = 0;
             for (int tick = 0; tick < MaxSequenceTicks; tick++)
             {
-                if (tick % SequenceEvery == 0) Save(directory, prefix + "-" + (saved++).ToString("D3"), Width, Height, canvas, camera);
+                if (tick % SequenceEvery == 0) Save(directory, prefix + "-" + (saved++).ToString("D3"), Width, Height, canvas, camera, home: home);
                 if (endedAt < 0 && ended()) endedAt = tick;
                 if (endedAt >= 0 && tick - endedAt >= SequenceTailTicks) return;
-                controller.Advance(Vec2.Zero, Tick);
+                step();
             }
             throw new InvalidOperationException("The sequence " + prefix + " never ended.");
         }
 
-        static void Ticks(GameController controller, int count)
+        static void Ticks(GameController controller, int count, bool home = false)
         {
-            for (int i = 0; i < count; i++) controller.Advance(Vec2.Zero, Tick);
+            for (int i = 0; i < count; i++)
+            {
+                if (home) controller.HomeAdvance(Vec2.Zero, Tick);
+                else controller.Advance(Vec2.Zero, Tick);
+            }
         }
 
         // Like Shoot, but stops the moment the gun is up, so the sequence catches the whole aim.
@@ -648,7 +817,8 @@ namespace Hidden.Editor
             controller.UseFixedScreen(width, height);
         }
 
-        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null, KitScreen kit = null, EscapedScreen escaped = null)
+        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null, KitScreen kit = null, EscapedScreen escaped = null,
+            HomeController home = null, Action afterLayout = null)
         {
             SetScale(canvas, width, height);
 
@@ -667,6 +837,8 @@ namespace Hidden.Editor
                 if (shop != null && shop.IsOpen) shop.Relayout();
                 if (kit != null && kit.IsOpen) kit.Relayout();
                 if (escaped != null && escaped.IsOpen) escaped.Relayout();
+                if (home != null && home.IsOpen) home.Relayout();
+                afterLayout?.Invoke();
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 

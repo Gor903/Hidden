@@ -26,7 +26,11 @@ namespace Hidden.Tests.Core
             shock = new ShockDef { rangeCells = 2.5f, seconds = 4f },
             knife = new KnifeDef { rangeCells = 0.8f, seconds = 9f },
             gun = new GunDef { rangeCells = 12f, hearCells = 30f },
-            jobs = new[] { new PayDef { id = "laundry", pay = 3 } },
+            jobs = new[]
+            {
+                new PayDef { id = "laundry", pay = 3 }, new PayDef { id = "dishes", pay = 4 }, new PayDef { id = "workshop", pay = 6 }, new PayDef { id = "cooking", pay = 7 },
+                new PayDef { id = "mail_room", pay = 8 }, new PayDef { id = "library", pay = 9 }, new PayDef { id = "garden", pay = 10 }, new PayDef { id = "cleaning", pay = 11 },
+            },
             jobsAtFullPayPerDay = 2,
             laterJobShare = 0.25f,
             steal = new StealDef { rangeCells = 0.9f, min = 3, max = 9 },

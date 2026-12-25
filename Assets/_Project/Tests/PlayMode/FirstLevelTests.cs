@@ -53,6 +53,9 @@ namespace Hidden.Tests.PlayMode
             yield return null;
             game = Object.FindAnyObjectByType<GameController>();
             Assert.IsNotNull(game, "Game scene has no GameController.");
+            Assert.IsTrue(game.Home.IsOpen, "the game opens at the prison");
+            Assert.IsNull(game.Sim, "no level has started yet");
+            yield return Tap(game.Home.Screen.EscapeButton);
             Assert.IsNotNull(game.Sim, "The attempt did not start.");
         }
 
@@ -67,7 +70,8 @@ namespace Hidden.Tests.PlayMode
         {
             Canvas.ForceUpdateCanvases();
             yield return null;
-            Vector2 centre = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)button.transform).position);
+            var rect = (RectTransform)button.transform;
+            Vector2 centre = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
             BeginTouch(ButtonTouchId, centre);
             yield return null;
             Assert.IsFalse(game.Stick.Stick.Active, "a tap on the panel must not start the stick");

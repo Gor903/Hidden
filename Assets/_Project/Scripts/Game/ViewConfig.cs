@@ -18,6 +18,7 @@ namespace Hidden.Game
         public AnimConfig anim = new AnimConfig();
         public ShopConfig shop = new ShopConfig();
         public KitViewConfig kit = new KitViewConfig();
+        public PrisonViewConfig prison = new PrisonViewConfig();
 
         public float frontFaceFraction = 0.22f;
         public float ringDiameter = 1.15f;
@@ -66,5 +67,15 @@ namespace Hidden.Game
         public Color panel = new Color(0.106f, 0.133f, 0.188f, 0.94f);
         public Color button = new Color32(0x97, 0xC4, 0x59, 255);
         public Color buttonText = new Color32(0x14, 0x1A, 0x10, 255);
+
+        // A copy whose figures are drawn at the prison's size; the level's own config is never touched.
+        public ViewConfig ForPrison()
+        {
+            ViewConfig copy = JsonUtility.FromJson<ViewConfig>(JsonUtility.ToJson(this));
+            copy.anim.badgeDiameter = anim.badgeDiameter * prison.figureHeight / anim.figureHeight;
+            copy.anim.figureHeight = prison.figureHeight;
+            copy.anim.blobWidth = prison.blobWidth;
+            return copy;
+        }
     }
 }

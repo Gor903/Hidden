@@ -13,11 +13,13 @@ namespace Hidden.Game
 
         public readonly IWardrobeStore Store;
         public readonly IPurchaseService Purchases;
+        public readonly IDaySource Days;
 
-        public ShopServices(IWardrobeStore store, IPurchaseService purchases)
+        public ShopServices(IWardrobeStore store, IPurchaseService purchases, IDaySource days = null)
         {
             Store = store;
             Purchases = purchases;
+            Days = days ?? new UnknownDay();
         }
 
 #if UNITY_EDITOR
@@ -29,10 +31,30 @@ namespace Hidden.Game
         {
             if (Override != null) return Override();
             IWardrobeStore store = Application.isPlaying ? new PrefsWardrobeStore(EditorSaveKey) : (IWardrobeStore)new MemoryWardrobeStore();
-            return new ShopServices(store, new EditorPurchaseService());
+            return new ShopServices(store, new EditorPurchaseService(), Application.isPlaying ? (IDaySource)new EditorDays() : new UnknownDay());
         }
 #else
-        public static ShopServices Create() => new ShopServices(new PrefsWardrobeStore(PlayerSaveKey), new NullPurchaseService());
+        // No clock is trusted yet, so a phone never starts a day over.
+        public static ShopServices Create() => new ShopServices(new PrefsWardrobeStore(PlayerSaveKey), new NullPurchaseService(), new UnknownDay());
 #endif
     }
+
+#if UNITY_EDITOR
+    // The editor's own day, moved by hand from a menu so the daily job counts can be tried; the phone's clock is never read.
+    public sealed class EditorDays : IDaySource
+    {
+        public const string Key = "editor_day";
+        const int FirstDay = 1;
+
+        public int? Today => PlayerPrefs.GetInt(Key, FirstDay);
+
+        public static int Next()
+        {
+            int day = PlayerPrefs.GetInt(Key, FirstDay) + 1;
+            PlayerPrefs.SetInt(Key, day);
+            PlayerPrefs.Save();
+            return day;
+        }
+    }
+#endif
 }

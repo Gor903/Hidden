@@ -43,14 +43,10 @@ namespace Hidden.Game
         Image header, balanceBill, totalBill, stage, grass, gate, opening, moon, spot, spotCore;
         Text title, balance, heading, nothing, totalLabel, totalAmount;
 
-        public event Action PlayAgainRequested;
-        public event Action KitRequested;
-        public event Action ShopRequested;
+        public event Action BackRequested;
 
         public bool IsOpen => gameObject.activeSelf;
-        public Button PlayAgainButton { get; private set; }
-        public Button KitButton { get; private set; }
-        public Button ShopButton { get; private set; }
+        public Button BackButton { get; private set; }
         public string TitleText => title.text;
         public string BalanceText => balance.text;
         public string TotalText => totalLabel.gameObject.activeSelf ? totalLabel.text + " " + totalAmount.text : "";
@@ -132,9 +128,7 @@ namespace Hidden.Game
             nothing = Words(content, "Nothing", view.shop.muted, TextAnchor.MiddleLeft, Strings.Get(Strings.Key.RewardNothing));
             ShopUi.ShrinkToFit(nothing);
 
-            KitButton = BuildButton("Kit", view.wall, view.text, Strings.Get(Strings.Key.EscapeKit), () => KitRequested?.Invoke(), EscapedLayout.KitShopFont);
-            ShopButton = BuildButton("Shop", view.wall, view.text, Strings.Get(Strings.Key.Shop), () => ShopRequested?.Invoke(), EscapedLayout.KitShopFont);
-            PlayAgainButton = BuildButton("PlayAgain", view.button, view.buttonText, Strings.Get(Strings.Key.PlayAgain), () => PlayAgainRequested?.Invoke(), EscapedLayout.PlayFont);
+            BackButton = BuildButton("Back", view.button, view.buttonText, Strings.Get(Strings.Key.BackToPrison), () => BackRequested?.Invoke(), EscapedLayout.BackFont);
         }
 
         Row BuildRow(int index)
@@ -195,9 +189,7 @@ namespace Hidden.Game
 
             ShopUi.Place(heading, layout.Heading, EscapedLayout.HeadingFont * unit);
             ShopUi.Place(nothing, layout.Nothing, EscapedLayout.NothingFont * unit);
-            PlaceButton(KitButton, layout.KitButton, EscapedLayout.KitShopFont);
-            PlaceButton(ShopButton, layout.ShopButton, EscapedLayout.KitShopFont);
-            PlaceButton(PlayAgainButton, layout.PlayAgain, EscapedLayout.PlayFont);
+            PlaceButton(BackButton, layout.Back, EscapedLayout.BackFont);
             Refresh();
         }
 

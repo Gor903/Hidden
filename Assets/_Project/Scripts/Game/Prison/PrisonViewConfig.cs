@@ -1,0 +1,28 @@
+using System;
+using UnityEngine;
+
+namespace Hidden.Game
+{
+    // How the prison home looks; lengths are in cells, speeds in the concept's pixels per second, and the rest of the look is the level's own.
+    [Serializable]
+    public class PrisonViewConfig
+    {
+        public float figureHeight = 1.92f;
+        public float blobWidth = 0.72f;
+        public float ringDiameter = 1.1f;
+        public float beltSpeed = 900f;
+        public float dimAlpha = 0.72f;
+        public float ownRingAlpha = 0.6f;
+        // The neighbours start their breathing this many seconds apart, so they do not rise and fall together.
+        public float breathStaggerSeconds = 0.37f;
+
+        public Color corridor = new Color32(0x1F, 0x27, 0x35, 255);
+        public Color bars = new Color32(0x3A, 0x43, 0x54, 255);
+        public Color ownCell = new Color32(0x2C, 0x3A, 0x34, 255);
+        public Color tag = new Color32(0x10, 0x14, 0x1D, 255);
+        public Color dim = new Color32(0x10, 0x14, 0x1D, 255);
+        public Color laundryWall = new Color32(0x46, 0x50, 0x65, 255);
+        public Color beltTop = new Color32(0x8D, 0x96, 0xA8, 255);
+        public Color barFill = new Color32(0xFF, 0xD9, 0x8A, 255);
+    }
+}
