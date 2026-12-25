@@ -120,6 +120,19 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void Cheering_PutsBothArmsUpAndOut()
+        {
+            PartPlacement[] parts = Solve(ClipLibrary.Cheer, Facing4.Front);
+            PartPlacement near = At(parts, FigurePart.NearArm);
+            PartPlacement far = At(parts, FigurePart.FarArm);
+            Assert.AreEqual(-1f, near.ScaleY, Eps);
+            Assert.AreEqual(-1f, far.ScaleY, Eps);
+            Assert.AreEqual(30f, near.Rotation, Eps);
+            Assert.AreEqual(-30f, far.Rotation, Eps);
+            Assert.Greater(near.Y - 22f * near.ScaleY, near.Y, "the hand is above the shoulder");
+        }
+
+        [Test]
         public void HandsUp_ThroughTheBack_AlsoRaiseTheHands()
         {
             PartPlacement a = At(Solve(new FigurePose(nearArm: 165, farArm: 150, armSpread: 20), Facing4.Back), FigurePart.NearArm);

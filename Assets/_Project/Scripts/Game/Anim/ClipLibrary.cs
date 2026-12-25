@@ -27,6 +27,9 @@ namespace Hidden.Game
             new FigurePose(-12, 12, 5, -5), new FigurePose(-2, 2, 1, -1, lift: 1));
 
         static readonly FigurePose Hit = new FigurePose(4, -4, 20, -20);
+        // Both arms up and out, for the end screen.
+        public static readonly FigurePose Cheer = new FigurePose(nearArm: 180f, farArm: 180f, armSpread: 30f);
+
         static readonly FigurePose Lying = new FigurePose(-84, -88, 175, 195, lean: 90);
 
         // Null for a clip that is not a cycle.

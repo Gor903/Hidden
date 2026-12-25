@@ -28,6 +28,7 @@ namespace Hidden.Tests.Game
             AssertWired<Hud>();
             AssertWired<ShopScreen>();
             AssertWired<KitScreen>();
+            AssertWired<EscapedScreen>();
             AssertWired<KitHud>();
             AssertWired<KitInput>();
         }
@@ -66,16 +67,14 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void GameScene_HudSitsInsideTheSafeArea_AndPanelsStartHidden()
+        public void GameScene_HudSitsInsideTheSafeArea_AndThePanelStartsHidden()
         {
             var hud = AssertWired<Hud>();
             var fitter = Object.FindAnyObjectByType<SafeAreaFitter>();
 
             Assert.IsNotNull(fitter, "no SafeAreaFitter");
             Assert.IsTrue(hud.CaughtPanel.transform.IsChildOf(fitter.transform), "caught panel is outside the safe area");
-            Assert.IsTrue(hud.EscapedPanel.transform.IsChildOf(fitter.transform), "escaped panel is outside the safe area");
             Assert.IsFalse(hud.CaughtPanel.activeSelf);
-            Assert.IsFalse(hud.EscapedPanel.activeSelf);
         }
 
         [Test]
@@ -121,6 +120,23 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void GameScene_TheEndScreen_StartsClosed_UnderTheKitAndTheShop()
+        {
+            var escaped = AssertWired<EscapedScreen>();
+            var kitScreen = AssertWired<KitScreen>();
+            var shop = AssertWired<ShopScreen>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            var controller = AssertWired<GameController>();
+
+            Assert.IsFalse(escaped.gameObject.activeSelf);
+            Assert.AreEqual(canvas.transform, escaped.transform.parent, "outside the safe area, so its header reaches the cutout");
+            Assert.Less(escaped.transform.GetSiblingIndex(), kitScreen.transform.GetSiblingIndex());
+            Assert.Less(kitScreen.transform.GetSiblingIndex(), shop.transform.GetSiblingIndex());
+            Assert.Greater(escaped.transform.GetSiblingIndex(), AssertWired<Hud>().CaughtPanel.transform.parent.GetSiblingIndex());
+            Assert.AreSame(escaped, controller.Escaped);
+        }
+
+        [Test]
         public void GameScene_TheEconomyIsTheShippedFile()
         {
             var serialized = new SerializedObject(AssertWired<GameController>());
@@ -128,21 +144,18 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void GameScene_BothPanelsHaveAKitButton_ApartFromTheOthers()
+        public void GameScene_TheCaughtPanelHasAKitButton_ApartFromTheOthers()
         {
             var hud = AssertWired<Hud>();
             AssertShopButton(hud.CaughtPanel, hud.CaughtButton, hud.CaughtKitButton);
             AssertShopButton(hud.CaughtPanel, hud.CaughtShopButton, hud.CaughtKitButton);
-            AssertShopButton(hud.EscapedPanel, hud.EscapedButton, hud.EscapedKitButton);
-            AssertShopButton(hud.EscapedPanel, hud.EscapedShopButton, hud.EscapedKitButton);
         }
 
         [Test]
-        public void GameScene_BothPanelsHaveAShopButton_ApartFromTheMainOne()
+        public void GameScene_TheCaughtPanelHasAShopButton_ApartFromTheMainOne()
         {
             var hud = AssertWired<Hud>();
             AssertShopButton(hud.CaughtPanel, hud.CaughtButton, hud.CaughtShopButton);
-            AssertShopButton(hud.EscapedPanel, hud.EscapedButton, hud.EscapedShopButton);
         }
 
         static void AssertShopButton(GameObject panel, Button main, Button shop)

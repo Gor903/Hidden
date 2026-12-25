@@ -11,6 +11,7 @@ namespace Hidden.Tests.Core
         {
             id = "level01",
             fallbackSeed = FallbackSeed,
+            fastSeconds = 30f,
             map = new[]
             {
                 "########EE##",

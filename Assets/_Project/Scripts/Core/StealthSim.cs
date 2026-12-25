@@ -213,6 +213,28 @@ namespace Hidden.Core
             return nearest;
         }
 
+        // A guard within reach with his back turned, or stopped, when he sees nothing from any side; he never feels it.
+        public bool CanRob(int guard, float reach)
+        {
+            Officer officer = officers[guard];
+            Vec2 at = officer.Pose.Position;
+            if (Outcome != Outcome.Playing || Vec2.Distance(PlayerPosition, at) > reach) return false;
+            return (officer.Stopped || officer.HasBehind(PlayerPosition)) && GridRay.HasLine(map, PlayerPosition, at);
+        }
+
+        // Whether any guard or camera shows a "?" or a "!" now.
+        public bool Noticed
+        {
+            get
+            {
+                for (int i = 0; i < officers.Length; i++)
+                    if (officers[i].State == OfficerState.Suspicious || officers[i].State == OfficerState.Alert) return true;
+                for (int i = 0; i < cameras.Length; i++)
+                    if (cameras[i].Suspicion >= config.suspicion.suspiciousAt) return true;
+                return false;
+            }
+        }
+
         // Returns how far enemies can see the player now, as a fraction of their range.
         float MovePlayer(Vec2 stick, float dt)
         {

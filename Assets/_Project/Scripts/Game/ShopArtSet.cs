@@ -28,6 +28,9 @@ namespace Hidden.Game
         public Sprite guard_capOff;
         public Sprite ui_bill;
         public Sprite ui_ring;
+        public Sprite ui_envelope;
+        public Sprite ui_eye;
+        public Sprite ui_clock;
 
         public Sprite Of(KitItem item)
         {

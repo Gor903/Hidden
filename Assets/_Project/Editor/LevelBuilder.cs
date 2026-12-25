@@ -13,6 +13,7 @@ namespace Hidden.Editor
 
         // Any seed that generates; it covers the rare roll the generator cannot satisfy.
         const ulong FallbackSeed = 7;
+        const float Level01FastSeconds = 30f;
 
         // Rows are listed top first; P start, E exit, # wall, C crate, s shadow.
         static readonly string[] Level01Map =
@@ -38,6 +39,7 @@ namespace Hidden.Editor
         {
             id = "level01",
             fallbackSeed = FallbackSeed,
+            fastSeconds = Level01FastSeconds,
             map = Level01Map,
             slots = new[]
             {

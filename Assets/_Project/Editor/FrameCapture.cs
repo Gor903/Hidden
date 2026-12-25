@@ -75,6 +75,14 @@ namespace Hidden.Editor
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
         const int MaxCatchUpTicks = 1500;
+        const int StealTicks = 25;
+        const int StealSequenceTicks = 90;
+        const int CaptureUnseen = 30;
+        const int CaptureHearts = 20;
+        const int CaptureFast = 15;
+        const float CaptureFastSeconds = 30f;
+        const int CaptureEnvelope = 25;
+        const int CaptureStolen = 35;
         const int PoseTicks = 8;
         const int ItemSequenceTicks = 150;
         const float SmokeThrowShare = 0.5f;
@@ -145,10 +153,11 @@ namespace Hidden.Editor
             controller.Hud.Show(Outcome.Caught);
             Save(directory, "04-caught", Width, Height, canvas, camera);
 
-            controller.Hud.Show(Outcome.Won);
-            Save(directory, "05-escaped", Width, Height, canvas, camera);
-
             controller.Hud.Hide();
+            controller.Escaped.Show(FiveRewards());
+            Save(directory, "05-escaped", Width, Height, canvas, camera, null, null, controller.Escaped);
+            controller.Escaped.Hide();
+
             SetScreen(controller, canvas, Width, TallHeight);
             controller.StartAttempt(Seed);
             Walk(controller, Width, TallHeight);
@@ -173,6 +182,7 @@ namespace Hidden.Editor
             CaptureWorn(directory, controller, canvas, camera);
             CaptureKit(directory, controller, canvas, camera);
             CaptureItems(directory, controller, canvas, camera);
+            CaptureLoot(directory, controller, canvas, camera);
             // Last, because the sheets switch the game and its canvas off.
             CaptureSheets(directory, controller, canvas, camera);
         }
@@ -335,6 +345,38 @@ namespace Hidden.Editor
             int jammed = 0;
             CaptureSequence(sequence, "08-jammer", controller, canvas, camera, () => ++jammed > ItemSequenceTicks);
         }
+
+        // A guard robbed in a level, then the end screen with every reward, and with none.
+        static void CaptureLoot(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            SetScreen(controller, canvas, Width, Height);
+            controller.StartAttempt(Seed);
+            if (!ScriptedWalk.Rob(controller, MaxCatchUpTicks, Tick)) throw new InvalidOperationException("Nobody was robbed on the way to the guard.");
+            Ticks(controller, StealTicks);
+            Save(directory, "46-steal", Width, Height, canvas, camera);
+
+            controller.StartAttempt(Seed);
+            ScriptedWalk.Rob(controller, MaxCatchUpTicks, Tick);
+            int ticks = 0;
+            CaptureSequence(Path.Combine(directory, SequenceFolder), "09-steal", controller, canvas, camera, () => ++ticks > StealSequenceTicks);
+
+            EscapedScreen escaped = controller.Escaped;
+            SetScreen(controller, canvas, Width, TallHeight);
+            escaped.Show(FiveRewards());
+            Save(directory, "47-rewards", Width, TallHeight, canvas, camera, null, null, escaped);
+            SetScreen(controller, canvas, Width, Height);
+            Save(directory, "48-rewards-9x16", Width, Height, canvas, camera, null, null, escaped);
+            escaped.Show(new LevelReward(new RewardLine[0]));
+            Save(directory, "49-rewards-none", Width, Height, canvas, camera, null, null, escaped);
+            escaped.Hide();
+        }
+
+        // The concept's win: all five rows.
+        static LevelReward FiveRewards() => new LevelReward(new[]
+        {
+            new RewardLine(RewardKind.Unseen, CaptureUnseen), new RewardLine(RewardKind.Hearts, CaptureHearts, 3f), new RewardLine(RewardKind.Fast, CaptureFast, CaptureFastSeconds),
+            new RewardLine(RewardKind.Envelope, CaptureEnvelope), new RewardLine(RewardKind.Stolen, CaptureStolen, 1f),
+        });
 
         // One item alone in the pockets, so it is always in slot 0.
         static void StartWith(GameController controller, KitItem item)
@@ -606,7 +648,7 @@ namespace Hidden.Editor
             controller.UseFixedScreen(width, height);
         }
 
-        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null, KitScreen kit = null)
+        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null, KitScreen kit = null, EscapedScreen escaped = null)
         {
             SetScale(canvas, width, height);
 
@@ -624,6 +666,7 @@ namespace Hidden.Editor
                 // The shop lays itself out in Update, which edit mode never runs.
                 if (shop != null && shop.IsOpen) shop.Relayout();
                 if (kit != null && kit.IsOpen) kit.Relayout();
+                if (escaped != null && escaped.IsOpen) escaped.Relayout();
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 

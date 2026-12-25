@@ -72,6 +72,7 @@ MonoBehaviour:
       startDistance: 5
       unseenStartSeconds: 3
       maxAttempts: 50
+      envelopeStartSteps: 5
     solver:
       horizonSeconds: 60
       samplesPerCell: 4
@@ -218,6 +219,17 @@ MonoBehaviour:
       puffSeconds: 0.25
       puffTurnDegrees: 14
       shotNoiseWidth: 2.5
+      gainSeconds: 1.2
+      billOutShare: 0.25
+      billInShare: 0.3
+      billSide: 1.15
+      billRise: 0.25
+      chipRise: 1.15
+      billMargin: 0.7
+      billWidth: 0.93
+      billTilt: 14
+      envelopeWidth: 0.76
+      envelopeTilt: 8
       frozen: {r: 0.36078432, g: 0.79607844, b: 0.9607843, a: 1}
       held: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
       down: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
@@ -233,6 +245,11 @@ MonoBehaviour:
       button: {r: 0.1764706, g: 0.21176471, b: 0.27450982, a: 1}
       buttonRim: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
       cancel: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
+      moon: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
+      stage: {r: 0.14901961, g: 0.2, b: 0.3019608, a: 1}
+      grass: {r: 0.16862746, g: 0.23137255, b: 0.2, a: 1}
+      gate: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
+      gateOpen: {r: 0.5921569, g: 0.76862746, b: 0.34901962, a: 1}
       unlitAlpha: 0.35
     frontFaceFraction: 0.22
     ringDiameter: 1.15

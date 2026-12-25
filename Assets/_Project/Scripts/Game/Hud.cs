@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Hidden.Game
 {
-    // The level label, the balance, the hearts and the two end-of-attempt panels; every word comes from the Strings table.
+    // The level label, the balance, the hearts and the end-of-attempt panel; every word comes from the Strings table.
     public sealed class Hud : MonoBehaviour
     {
         const float MoneyGap = 56f;
@@ -26,14 +26,6 @@ namespace Hidden.Game
         [SerializeField] Text caughtShopLabel;
         [SerializeField] Button caughtKitButton;
         [SerializeField] Text caughtKitLabel;
-        [SerializeField] GameObject escapedPanel;
-        [SerializeField] Text escapedTitle;
-        [SerializeField] Button escapedButton;
-        [SerializeField] Text escapedButtonLabel;
-        [SerializeField] Button escapedShopButton;
-        [SerializeField] Text escapedShopLabel;
-        [SerializeField] Button escapedKitButton;
-        [SerializeField] Text escapedKitLabel;
 
         Image[] hearts = new Image[0];
         ViewConfig view;
@@ -43,13 +35,9 @@ namespace Hidden.Game
         public event Action KitRequested;
 
         public GameObject CaughtPanel => caughtPanel;
-        public GameObject EscapedPanel => escapedPanel;
         public Button CaughtButton => caughtButton;
-        public Button EscapedButton => escapedButton;
         public Button CaughtShopButton => caughtShopButton;
-        public Button EscapedShopButton => escapedShopButton;
         public Button CaughtKitButton => caughtKitButton;
-        public Button EscapedKitButton => escapedKitButton;
         public Image MoneyBill => moneyBill;
         public Text MoneyLabel => moneyLabel;
         public RectTransform HeartRow => heartRow;
@@ -64,20 +52,13 @@ namespace Hidden.Game
             ShowLives(lives);
             levelLabel.text = Strings.Get(Strings.Key.LevelNumber, levelNumber);
             caughtButtonLabel.text = Strings.Get(Strings.Key.TryAgain);
-            escapedTitle.text = Strings.Get(Strings.Key.Escaped);
-            escapedButtonLabel.text = Strings.Get(Strings.Key.PlayAgain);
             caughtShopLabel.text = Strings.Get(Strings.Key.Shop);
-            escapedShopLabel.text = Strings.Get(Strings.Key.Shop);
             caughtKitLabel.text = Strings.Get(Strings.Key.EscapeKit);
-            escapedKitLabel.text = Strings.Get(Strings.Key.EscapeKit);
             PlaceMoney(lives);
 
             Listen(caughtButton, RaiseRestart);
-            Listen(escapedButton, RaiseRestart);
             Listen(caughtShopButton, RaiseShop);
-            Listen(escapedShopButton, RaiseShop);
             Listen(caughtKitButton, RaiseKit);
-            Listen(escapedKitButton, RaiseKit);
             Hide();
         }
 
@@ -123,13 +104,11 @@ namespace Hidden.Game
         {
             caughtTitle.text = Strings.Get(outcome == Outcome.Shot ? Strings.Key.Shot : Strings.Key.Caught);
             caughtPanel.SetActive(outcome == Outcome.Caught || outcome == Outcome.Shot);
-            escapedPanel.SetActive(outcome == Outcome.Won);
         }
 
         public void Hide()
         {
             caughtPanel.SetActive(false);
-            escapedPanel.SetActive(false);
         }
 
         static void Listen(Button button, UnityEngine.Events.UnityAction pressed)

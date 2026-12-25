@@ -12,7 +12,7 @@ namespace Hidden.Tests.Game
         {
             string[] names = KitShapes.All().Select(p => p.Name).ToArray();
             foreach (KitItemDef item in KitCatalogue.All) CollectionAssert.Contains(names, "kit_" + item.Id);
-            CollectionAssert.IsSubsetOf(new[] { "ui_bill", "ui_ring", "kit_shard" }, names);
+            CollectionAssert.IsSubsetOf(new[] { "ui_bill", "ui_ring", "kit_shard", "ui_envelope", "ui_eye", "ui_clock" }, names);
         }
 
         [Test]

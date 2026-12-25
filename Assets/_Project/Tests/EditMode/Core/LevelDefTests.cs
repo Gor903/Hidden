@@ -72,6 +72,25 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void ANegativeFastTime_IsAProblem()
+        {
+            var def = Level1();
+            def.fastSeconds = -1f;
+            AssertProblem(def, "fastSeconds");
+        }
+
+        [TestCase("level-02")]
+        [TestCase("Level02")]
+        [TestCase("")]
+        [TestCase(null)]
+        public void AnIdTheSaveCannotHold_IsAProblem(string id)
+        {
+            var def = Level1();
+            def.id = id;
+            AssertProblem(def, "id");
+        }
+
+        [Test]
         public void NoEnemies_IsValid()
         {
             var def = Level1();

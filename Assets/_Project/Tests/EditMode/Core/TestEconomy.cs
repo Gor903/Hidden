@@ -29,7 +29,8 @@ namespace Hidden.Tests.Core
             jobs = new[] { new PayDef { id = "laundry", pay = 3 } },
             jobsAtFullPayPerDay = 2,
             laterJobShare = 0.25f,
-            sideTasks = new[] { new PayDef { id = "ghost", pay = 4 } },
+            steal = new StealDef { rangeCells = 0.9f, min = 3, max = 9 },
+            rewards = new RewardsDef { unseen = 4, hearts = 5, fast = 6, envelope = 10, wonLevelShare = 0.25f },
             packs = new[] { new PackDef { id = "money_small", money = 50, editorPrice = "$0.99" } },
         };
     }

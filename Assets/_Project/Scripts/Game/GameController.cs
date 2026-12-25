@@ -29,6 +29,7 @@ namespace Hidden.Game
         [SerializeField] Hud hud;
         [SerializeField] ShopScreen shop;
         [SerializeField] KitScreen kitScreen;
+        [SerializeField] EscapedScreen escaped;
         [SerializeField] Camera boardCamera;
 
         LevelDef def;
@@ -54,6 +55,7 @@ namespace Hidden.Game
         public PlayerSave Save { get; private set; }
         public KitModel KitModel { get; private set; }
         public KitScreen KitScreen => kitScreen;
+        public EscapedScreen Escaped => escaped;
         public KitHud KitHud => kitHud;
         public KitPad Pad => kitInput.Pad;
         public float GenerationMilliseconds { get; private set; }
@@ -84,6 +86,10 @@ namespace Hidden.Game
             hud.RestartRequested += RestartFromPanel;
             hud.ShopRequested += OpenShop;
             hud.KitRequested += OpenKit;
+            escaped.Bind(FirstLevelNumber);
+            escaped.PlayAgainRequested += RestartFromPanel;
+            escaped.ShopRequested += OpenShop;
+            escaped.KitRequested += OpenKit;
 
             ShopServices services = ShopServices.Create();
             var economy = JsonUtility.FromJson<EconomyDef>(economyJson.text);
@@ -144,14 +150,16 @@ namespace Hidden.Game
 
             lastSeed = seed;
             Level = level;
-            Run = new Run(level, config.stealth, lives, new Kit(Save));
+            Run = new Run(level, config.stealth, lives, new Kit(Save), new LevelPay(Save, def, config.stealth.lives.count));
             kitInput.Pad.Bind(Run.Kit);
             kitHud.Bind(Run.Kit, kitInput.Pad);
+            if (!Save.HasWon(def.id)) kitHud.Teach(Strings.Get(Strings.Key.HintSteal, Save.Economy.steal.min, Save.Economy.steal.max), Strings.Get(Strings.Key.HintStealTurns));
             levelView.Build(level.Map);
-            actors.Bind(Sim, level, Run.Weapon);
+            actors.Bind(Sim, level, Run.Weapon, Run.Loot);
             LetGo();
             hud.ShowLives(Run.Lives);
             hud.Hide();
+            escaped.Hide();
             panelTimer = 0f;
             panelShown = false;
             ReadScreen();
@@ -178,7 +186,7 @@ namespace Hidden.Game
             Advance(stick, dt);
         }
 
-        // Only an end-of-run panel leads here, so a level is never left halfway.
+        // Only an end-of-run screen leads here, so a level is never left halfway.
         public void OpenShop()
         {
             if (panelShown && !Covered) shop.Open();
@@ -189,7 +197,11 @@ namespace Hidden.Game
             if (panelShown && !Covered) kitScreen.Open();
         }
 
-        void ShowMoney() => hud.ShowMoney(Save.Money);
+        void ShowMoney()
+        {
+            hud.ShowMoney(Save.Money);
+            escaped.ShowMoney(Save.Money);
+        }
 
         void UseItems()
         {
@@ -230,7 +242,11 @@ namespace Hidden.Game
             kitInput.Cancel();
         }
 
-        void WearWhatIsWorn() => actors.Wear(ShopModel.Worn);
+        void WearWhatIsWorn()
+        {
+            actors.Wear(ShopModel.Worn);
+            escaped.Wear(ShopModel.Worn);
+        }
 
         // A key press can still reach the panel's button while a screen covers it.
         void RestartFromPanel()
@@ -245,10 +261,13 @@ namespace Hidden.Game
             bool wasOver = Run.Over;
             StealthSim before = Sim;
             bool wasPlaying = before.Outcome == Outcome.Playing;
+            Loot loot = Run.Loot;
+            int thefts = loot.Thefts;
+            bool envelopeTaken = loot.EnvelopeTaken;
             Run.Tick(stick, dt);
             if (Sim != before)
             {
-                actors.Bind(Sim, Level, Run.Weapon);
+                actors.Bind(Sim, Level, Run.Weapon, loot);
                 LetGo();
                 hud.ShowLives(Run.Lives);
             }
@@ -258,6 +277,8 @@ namespace Hidden.Game
                 hud.ShowLives(Run.Lives);
             }
 
+            ShowLoot(loot, thefts, envelopeTaken);
+
             if (wasOver)
             {
                 panelTimer += dt;
@@ -265,7 +286,8 @@ namespace Hidden.Game
                 if (!panelShown && panelTimer >= delay)
                 {
                     panelShown = true;
-                    hud.Show(Sim.Outcome);
+                    if (Sim.Outcome == Outcome.Won) escaped.Show(Run.Reward);
+                    else hud.Show(Sim.Outcome);
                 }
             }
 
@@ -286,6 +308,22 @@ namespace Hidden.Game
                 actors.StopAiming();
             }
             kitHud.Refresh(Run, actors.Thrown, frame, screenWidth, screenHeight, dt);
+        }
+
+        // A theft shows over an envelope taken on the same tick, since it is the rarer.
+        void ShowLoot(Loot loot, int thefts, bool envelopeTaken)
+        {
+            KitViewConfig look = config.view.kit;
+            if (loot.Thefts != thefts)
+            {
+                BillPath path = actors.Rob(loot.LastGuard);
+                kitHud.ShowGain(loot.LastAmount, path.Chip);
+            }
+            else if (loot.EnvelopeTaken && !envelopeTaken)
+            {
+                actors.TakeEnvelope();
+                kitHud.ShowGain(loot.EnvelopeWorth, Level.Envelope.Value.Center + new Vec2(0f, look.chipRise));
+            }
         }
 
         public void FitCamera()

@@ -13,5 +13,6 @@ namespace Hidden.Core
         public float startDistance = 5f;
         public float unseenStartSeconds = 3f;
         public int maxAttempts = 50;
+        public int envelopeStartSteps = 5;
     }
 }

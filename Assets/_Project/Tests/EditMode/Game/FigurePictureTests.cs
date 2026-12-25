@@ -78,6 +78,24 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void AGivenPose_IsDrawnInsteadOfTheStandingOne()
+        {
+            var picture = new FigurePicture(holder.transform, "Figure", Anim);
+            picture.Resize(Unit);
+            picture.Show(art.Dress(Dressed()), Facing4.Front, ClipLibrary.Cheer);
+            var body = new PartPlacement[FigureRig.PartCount];
+            FigureRig.Solve(ClipLibrary.Cheer, Facing4.Front, Anim, body);
+
+            RectTransform arm = Part(picture, FigurePart.NearArm).rectTransform;
+
+            Assert.AreEqual(body[(int)FigurePart.NearArm].ScaleY, arm.localScale.y, Eps);
+            Assert.Less(arm.localScale.y, 0f, "the arm is up");
+
+            picture.Show(art.Dress(Dressed()), Facing4.Front);
+            Assert.Greater(Part(picture, FigurePart.NearArm).rectTransform.localScale.y, 0f, "no pose means standing again");
+        }
+
+        [Test]
         public void Right_IsTheMirrorOfLeft()
         {
             Assert.AreEqual(-1f, Part(Show(Facing4.Right), FigurePart.Head).rectTransform.localScale.x, Eps);

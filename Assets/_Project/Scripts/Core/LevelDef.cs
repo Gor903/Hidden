@@ -12,12 +12,16 @@ namespace Hidden.Core
         public string[] map;
         public EnemySlotDef[] slots;
         public ulong fallbackSeed;
+        // Escaping within this pays the fast reward; zero means the level has none.
+        public float fastSeconds;
 
         // Returns every authoring problem found, or an empty list when the level is usable.
         public List<string> Validate()
         {
             var problems = new List<string>();
             GridMap grid = ValidateMap(problems);
+            if (!LevelRecord.CanHold(id)) problems.Add("id must be lower case letters, digits and underscores, or a win cannot be saved");
+            if (!(fastSeconds >= 0f)) problems.Add("fastSeconds must not be negative");
             if (slots == null) return problems;
             for (int i = 0; i < slots.Length; i++)
             {
