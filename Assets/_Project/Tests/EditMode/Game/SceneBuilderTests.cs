@@ -27,6 +27,9 @@ namespace Hidden.Tests.Game
             AssertWired<StickView>();
             AssertWired<Hud>();
             AssertWired<ShopScreen>();
+            AssertWired<KitScreen>();
+            AssertWired<KitHud>();
+            AssertWired<KitInput>();
         }
 
         [Test]
@@ -103,6 +106,35 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(Vector2.zero, rect.anchorMin);
             Assert.AreEqual(Vector2.one, rect.anchorMax);
             Assert.AreEqual(Vector2.zero, rect.sizeDelta);
+        }
+
+        [Test]
+        public void GameScene_TheKitScreenStartsClosed_AndTheItemButtonsSitUnderThePanels()
+        {
+            var kitScreen = AssertWired<KitScreen>();
+            var kitHud = AssertWired<KitHud>();
+            var hud = AssertWired<Hud>();
+
+            Assert.IsFalse(kitScreen.gameObject.activeSelf);
+            Assert.Less(kitHud.transform.GetSiblingIndex(), hud.CaughtPanel.transform.parent.GetSiblingIndex());
+            Assert.Greater(kitScreen.transform.GetSiblingIndex(), hud.CaughtPanel.transform.parent.GetSiblingIndex());
+        }
+
+        [Test]
+        public void GameScene_TheEconomyIsTheShippedFile()
+        {
+            var serialized = new SerializedObject(AssertWired<GameController>());
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<TextAsset>(SceneBuilder.EconomyPath), serialized.FindProperty("economyJson").objectReferenceValue);
+        }
+
+        [Test]
+        public void GameScene_BothPanelsHaveAKitButton_ApartFromTheOthers()
+        {
+            var hud = AssertWired<Hud>();
+            AssertShopButton(hud.CaughtPanel, hud.CaughtButton, hud.CaughtKitButton);
+            AssertShopButton(hud.CaughtPanel, hud.CaughtShopButton, hud.CaughtKitButton);
+            AssertShopButton(hud.EscapedPanel, hud.EscapedButton, hud.EscapedKitButton);
+            AssertShopButton(hud.EscapedPanel, hud.EscapedShopButton, hud.EscapedKitButton);
         }
 
         [Test]

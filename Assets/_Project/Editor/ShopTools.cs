@@ -1,3 +1,4 @@
+using Hidden.Core;
 using Hidden.Game;
 using UnityEditor;
 using UnityEngine;
@@ -7,16 +8,35 @@ namespace Hidden.Editor
     // Lets the shop be tried again from the start in the editor; a player's own save is under another key and is not touched.
     public static class ShopTools
     {
-        [MenuItem("Hidden/Reset Shop Purchases")]
+        const string EditorSource = "editor";
+        const int EditorMoney = 1000;
+
+        [MenuItem("Hidden/Reset Purchases and Money")]
         public static void ResetPurchases()
         {
             PlayerPrefs.DeleteKey(ShopServices.EditorSaveKey);
             PlayerPrefs.Save();
-            Debug.Log("[Hidden] the editor's shop purchases are gone; play mode shows it from the next start");
+            Debug.Log("[Hidden] the editor's purchases, money and items are gone; play mode shows it from the next start");
         }
 
         // While the game runs it still holds the old wardrobe and would write it back.
-        [MenuItem("Hidden/Reset Shop Purchases", true)]
+        [MenuItem("Hidden/Reset Purchases and Money", true)]
         static bool CanReset() => !EditorApplication.isPlaying;
+
+        // This assembly is built for the editor only, so no phone build has a way to make money.
+        [MenuItem("Hidden/Add 1000 Game Money")]
+        public static void AddMoney()
+        {
+            // The running game holds the save, and would write over a second copy.
+            PlayerSave save = EditorApplication.isPlaying ? Object.FindAnyObjectByType<GameController>()?.Save : LoadSave();
+            if (save == null || !save.Earn(EditorSource, EditorMoney)) Debug.LogWarning("[Hidden] no money was added");
+            else Debug.Log("[Hidden] game money is now " + MoneyText.Of(save.Money));
+        }
+
+        static PlayerSave LoadSave()
+        {
+            var file = AssetDatabase.LoadAssetAtPath<TextAsset>(SceneBuilder.EconomyPath);
+            return new PlayerSave(new PrefsWardrobeStore(ShopServices.EditorSaveKey), JsonUtility.FromJson<EconomyDef>(file.text));
+        }
     }
 }

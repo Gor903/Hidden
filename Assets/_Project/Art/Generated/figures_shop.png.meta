@@ -527,7 +527,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 874
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -549,7 +549,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 940
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -571,7 +571,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1914
-        y: 640
+        y: 382
         width: 56
         height: 48
       alignment: 9
@@ -593,7 +593,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1584
-        y: 632
+        y: 374
         width: 64
         height: 56
       alignment: 9
@@ -614,8 +614,8 @@ TextureImporter:
       name: skin_tone_1_headSide
       rect:
         serializedVersion: 2
-        x: 1484
-        y: 1168
+        x: 1306
+        y: 910
         width: 176
         height: 168
       alignment: 9
@@ -636,8 +636,8 @@ TextureImporter:
       name: skin_tone_1_headFront
       rect:
         serializedVersion: 2
-        x: 1662
-        y: 1168
+        x: 1484
+        y: 910
         width: 208
         height: 168
       alignment: 9
@@ -658,8 +658,8 @@ TextureImporter:
       name: skin_tone_1_headBack
       rect:
         serializedVersion: 2
-        x: 2
-        y: 990
+        x: 1694
+        y: 910
         width: 208
         height: 168
       alignment: 9
@@ -680,8 +680,8 @@ TextureImporter:
       name: skin_tone_1_hoodSide
       rect:
         serializedVersion: 2
-        x: 2
-        y: 1338
+        x: 1772
+        y: 1314
         width: 240
         height: 176
       alignment: 9
@@ -702,8 +702,8 @@ TextureImporter:
       name: skin_tone_1_hoodFront
       rect:
         serializedVersion: 2
-        x: 244
-        y: 1338
+        x: 2
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -724,8 +724,8 @@ TextureImporter:
       name: skin_tone_1_hoodBack
       rect:
         serializedVersion: 2
-        x: 422
-        y: 1338
+        x: 180
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -747,7 +747,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1006
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -769,7 +769,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1072
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -791,7 +791,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1972
-        y: 640
+        y: 382
         width: 56
         height: 48
       alignment: 9
@@ -813,7 +813,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1650
-        y: 632
+        y: 374
         width: 64
         height: 56
       alignment: 9
@@ -834,8 +834,8 @@ TextureImporter:
       name: skin_tone_2_headSide
       rect:
         serializedVersion: 2
-        x: 212
-        y: 990
+        x: 2
+        y: 732
         width: 176
         height: 168
       alignment: 9
@@ -856,8 +856,8 @@ TextureImporter:
       name: skin_tone_2_headFront
       rect:
         serializedVersion: 2
-        x: 390
-        y: 990
+        x: 180
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -878,8 +878,8 @@ TextureImporter:
       name: skin_tone_2_headBack
       rect:
         serializedVersion: 2
-        x: 600
-        y: 990
+        x: 390
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -900,8 +900,8 @@ TextureImporter:
       name: skin_tone_2_hoodSide
       rect:
         serializedVersion: 2
-        x: 600
-        y: 1338
+        x: 358
+        y: 1080
         width: 240
         height: 176
       alignment: 9
@@ -922,8 +922,8 @@ TextureImporter:
       name: skin_tone_2_hoodFront
       rect:
         serializedVersion: 2
-        x: 842
-        y: 1338
+        x: 600
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -944,8 +944,8 @@ TextureImporter:
       name: skin_tone_2_hoodBack
       rect:
         serializedVersion: 2
-        x: 1020
-        y: 1338
+        x: 778
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -967,7 +967,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1138
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -989,7 +989,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1204
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -1011,7 +1011,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 534
+        y: 276
         width: 56
         height: 48
       alignment: 9
@@ -1033,7 +1033,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1716
-        y: 632
+        y: 374
         width: 64
         height: 56
       alignment: 9
@@ -1054,8 +1054,8 @@ TextureImporter:
       name: skin_tone_3_headSide
       rect:
         serializedVersion: 2
-        x: 810
-        y: 990
+        x: 600
+        y: 732
         width: 176
         height: 168
       alignment: 9
@@ -1076,8 +1076,8 @@ TextureImporter:
       name: skin_tone_3_headFront
       rect:
         serializedVersion: 2
-        x: 988
-        y: 990
+        x: 778
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -1098,8 +1098,8 @@ TextureImporter:
       name: skin_tone_3_headBack
       rect:
         serializedVersion: 2
-        x: 1198
-        y: 990
+        x: 988
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -1120,8 +1120,8 @@ TextureImporter:
       name: skin_tone_3_hoodSide
       rect:
         serializedVersion: 2
-        x: 1198
-        y: 1338
+        x: 956
+        y: 1080
         width: 240
         height: 176
       alignment: 9
@@ -1142,8 +1142,8 @@ TextureImporter:
       name: skin_tone_3_hoodFront
       rect:
         serializedVersion: 2
-        x: 1440
-        y: 1338
+        x: 1198
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -1164,8 +1164,8 @@ TextureImporter:
       name: skin_tone_3_hoodBack
       rect:
         serializedVersion: 2
-        x: 1618
-        y: 1338
+        x: 1376
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -1187,7 +1187,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1270
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -1209,7 +1209,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1336
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -1231,7 +1231,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 60
-        y: 534
+        y: 276
         width: 56
         height: 48
       alignment: 9
@@ -1253,7 +1253,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1782
-        y: 632
+        y: 374
         width: 64
         height: 56
       alignment: 9
@@ -1274,8 +1274,8 @@ TextureImporter:
       name: skin_tone_4_headSide
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 990
+        x: 1198
+        y: 732
         width: 176
         height: 168
       alignment: 9
@@ -1296,8 +1296,8 @@ TextureImporter:
       name: skin_tone_4_headFront
       rect:
         serializedVersion: 2
-        x: 1586
-        y: 990
+        x: 1376
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -1318,8 +1318,8 @@ TextureImporter:
       name: skin_tone_4_headBack
       rect:
         serializedVersion: 2
-        x: 1796
-        y: 990
+        x: 1586
+        y: 732
         width: 208
         height: 168
       alignment: 9
@@ -1340,8 +1340,8 @@ TextureImporter:
       name: skin_tone_4_hoodSide
       rect:
         serializedVersion: 2
-        x: 1796
-        y: 1338
+        x: 1554
+        y: 1080
         width: 240
         height: 176
       alignment: 9
@@ -1362,8 +1362,8 @@ TextureImporter:
       name: skin_tone_4_hoodFront
       rect:
         serializedVersion: 2
-        x: 2
-        y: 1160
+        x: 1796
+        y: 1080
         width: 176
         height: 176
       alignment: 9
@@ -1384,8 +1384,8 @@ TextureImporter:
       name: skin_tone_4_hoodBack
       rect:
         serializedVersion: 2
-        x: 180
-        y: 1160
+        x: 2
+        y: 902
         width: 176
         height: 176
       alignment: 9
@@ -1407,7 +1407,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1402
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -1429,7 +1429,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1468
-        y: 624
+        y: 366
         width: 64
         height: 64
       alignment: 9
@@ -1451,7 +1451,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 118
-        y: 534
+        y: 276
         width: 56
         height: 48
       alignment: 9
@@ -1473,7 +1473,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1848
-        y: 632
+        y: 374
         width: 64
         height: 56
       alignment: 9
@@ -1494,8 +1494,8 @@ TextureImporter:
       name: skin_tone_5_headSide
       rect:
         serializedVersion: 2
-        x: 2
-        y: 820
+        x: 1796
+        y: 732
         width: 176
         height: 168
       alignment: 9
@@ -1516,8 +1516,8 @@ TextureImporter:
       name: skin_tone_5_headFront
       rect:
         serializedVersion: 2
-        x: 180
-        y: 820
+        x: 2
+        y: 562
         width: 208
         height: 168
       alignment: 9
@@ -1538,8 +1538,8 @@ TextureImporter:
       name: skin_tone_5_headBack
       rect:
         serializedVersion: 2
-        x: 390
-        y: 820
+        x: 212
+        y: 562
         width: 208
         height: 168
       alignment: 9
@@ -1560,8 +1560,8 @@ TextureImporter:
       name: skin_tone_5_hoodSide
       rect:
         serializedVersion: 2
-        x: 358
-        y: 1160
+        x: 180
+        y: 902
         width: 240
         height: 176
       alignment: 9
@@ -1582,8 +1582,8 @@ TextureImporter:
       name: skin_tone_5_hoodFront
       rect:
         serializedVersion: 2
-        x: 600
-        y: 1160
+        x: 422
+        y: 902
         width: 176
         height: 176
       alignment: 9
@@ -1604,8 +1604,8 @@ TextureImporter:
       name: skin_tone_5_hoodBack
       rect:
         serializedVersion: 2
-        x: 778
-        y: 1160
+        x: 600
+        y: 902
         width: 176
         height: 176
       alignment: 9
@@ -1626,7 +1626,7 @@ TextureImporter:
       name: outfit_classic_nearLeg
       rect:
         serializedVersion: 2
-        x: 754
+        x: 1764
         y: 1806
         width: 64
         height: 240
@@ -1648,7 +1648,7 @@ TextureImporter:
       name: outfit_classic_farLeg
       rect:
         serializedVersion: 2
-        x: 820
+        x: 1830
         y: 1806
         width: 64
         height: 240
@@ -1670,8 +1670,8 @@ TextureImporter:
       name: outfit_classic_nearArm
       rect:
         serializedVersion: 2
-        x: 956
-        y: 1160
+        x: 778
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -1692,8 +1692,8 @@ TextureImporter:
       name: outfit_classic_farArm
       rect:
         serializedVersion: 2
-        x: 1022
-        y: 1160
+        x: 844
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -1715,7 +1715,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 640
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -1737,7 +1737,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 730
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -1759,7 +1759,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 820
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -1781,7 +1781,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 902
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -1802,8 +1802,8 @@ TextureImporter:
       name: outfit_classic_torsoSide
       rect:
         serializedVersion: 2
-        x: 1576
-        y: 1814
+        x: 560
+        y: 1500
         width: 128
         height: 232
       alignment: 9
@@ -1824,8 +1824,8 @@ TextureImporter:
       name: outfit_classic_torsoFront
       rect:
         serializedVersion: 2
-        x: 1706
-        y: 1814
+        x: 690
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -1846,8 +1846,8 @@ TextureImporter:
       name: outfit_classic_torsoBack
       rect:
         serializedVersion: 2
-        x: 2
-        y: 1516
+        x: 868
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -1868,7 +1868,7 @@ TextureImporter:
       name: outfit_stripes_nearLeg
       rect:
         serializedVersion: 2
-        x: 886
+        x: 1896
         y: 1806
         width: 64
         height: 240
@@ -1890,7 +1890,7 @@ TextureImporter:
       name: outfit_stripes_farLeg
       rect:
         serializedVersion: 2
-        x: 952
+        x: 1962
         y: 1806
         width: 64
         height: 240
@@ -1912,8 +1912,8 @@ TextureImporter:
       name: outfit_stripes_nearArm
       rect:
         serializedVersion: 2
-        x: 1088
-        y: 1160
+        x: 910
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -1934,8 +1934,8 @@ TextureImporter:
       name: outfit_stripes_farArm
       rect:
         serializedVersion: 2
-        x: 1154
-        y: 1160
+        x: 976
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -1957,7 +1957,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 984
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -1979,7 +1979,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1074
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -2001,7 +2001,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1164
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2023,7 +2023,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1246
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2044,8 +2044,8 @@ TextureImporter:
       name: outfit_stripes_torsoSide
       rect:
         serializedVersion: 2
-        x: 180
-        y: 1516
+        x: 1046
+        y: 1500
         width: 128
         height: 232
       alignment: 9
@@ -2066,8 +2066,8 @@ TextureImporter:
       name: outfit_stripes_torsoFront
       rect:
         serializedVersion: 2
-        x: 310
-        y: 1516
+        x: 1176
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -2088,8 +2088,8 @@ TextureImporter:
       name: outfit_stripes_torsoBack
       rect:
         serializedVersion: 2
-        x: 488
-        y: 1516
+        x: 1354
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -2110,8 +2110,8 @@ TextureImporter:
       name: outfit_guard_nearLeg
       rect:
         serializedVersion: 2
-        x: 1018
-        y: 1806
+        x: 2
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2132,8 +2132,8 @@ TextureImporter:
       name: outfit_guard_farLeg
       rect:
         serializedVersion: 2
-        x: 1084
-        y: 1806
+        x: 68
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2154,8 +2154,8 @@ TextureImporter:
       name: outfit_guard_nearArm
       rect:
         serializedVersion: 2
-        x: 1220
-        y: 1160
+        x: 1042
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -2176,8 +2176,8 @@ TextureImporter:
       name: outfit_guard_farArm
       rect:
         serializedVersion: 2
-        x: 1286
-        y: 1160
+        x: 1108
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -2199,7 +2199,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1328
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -2221,7 +2221,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1418
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -2243,7 +2243,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1508
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2265,7 +2265,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1590
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2286,8 +2286,8 @@ TextureImporter:
       name: outfit_guard_torsoSide
       rect:
         serializedVersion: 2
-        x: 666
-        y: 1516
+        x: 1532
+        y: 1500
         width: 128
         height: 232
       alignment: 9
@@ -2308,8 +2308,8 @@ TextureImporter:
       name: outfit_guard_torsoFront
       rect:
         serializedVersion: 2
-        x: 796
-        y: 1516
+        x: 1662
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -2330,8 +2330,8 @@ TextureImporter:
       name: outfit_guard_torsoBack
       rect:
         serializedVersion: 2
-        x: 974
-        y: 1516
+        x: 1840
+        y: 1500
         width: 176
         height: 232
       alignment: 9
@@ -2352,8 +2352,8 @@ TextureImporter:
       name: outfit_ninja_nearLeg
       rect:
         serializedVersion: 2
-        x: 1150
-        y: 1806
+        x: 134
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2374,8 +2374,8 @@ TextureImporter:
       name: outfit_ninja_farLeg
       rect:
         serializedVersion: 2
-        x: 1216
-        y: 1806
+        x: 200
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2396,8 +2396,8 @@ TextureImporter:
       name: outfit_ninja_nearArm
       rect:
         serializedVersion: 2
-        x: 1638
-        y: 1540
+        x: 778
+        y: 1282
         width: 64
         height: 208
       alignment: 9
@@ -2418,8 +2418,8 @@ TextureImporter:
       name: outfit_ninja_farArm
       rect:
         serializedVersion: 2
-        x: 1704
-        y: 1540
+        x: 844
+        y: 1282
         width: 64
         height: 208
       alignment: 9
@@ -2441,7 +2441,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1672
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -2463,7 +2463,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1762
-        y: 542
+        y: 284
         width: 88
         height: 40
       alignment: 9
@@ -2485,7 +2485,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1852
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2507,7 +2507,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1934
-        y: 542
+        y: 284
         width: 80
         height: 40
       alignment: 9
@@ -2528,7 +2528,7 @@ TextureImporter:
       name: outfit_ninja_torsoSide
       rect:
         serializedVersion: 2
-        x: 180
+        x: 488
         y: 1774
         width: 136
         height: 272
@@ -2550,7 +2550,7 @@ TextureImporter:
       name: outfit_ninja_torsoFront
       rect:
         serializedVersion: 2
-        x: 2
+        x: 310
         y: 1750
         width: 176
         height: 296
@@ -2572,7 +2572,7 @@ TextureImporter:
       name: outfit_ninja_torsoBack
       rect:
         serializedVersion: 2
-        x: 318
+        x: 626
         y: 1774
         width: 176
         height: 272
@@ -2594,8 +2594,8 @@ TextureImporter:
       name: outfit_gold_nearLeg
       rect:
         serializedVersion: 2
-        x: 1282
-        y: 1806
+        x: 266
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2616,8 +2616,8 @@ TextureImporter:
       name: outfit_gold_farLeg
       rect:
         serializedVersion: 2
-        x: 1348
-        y: 1806
+        x: 332
+        y: 1492
         width: 64
         height: 240
       alignment: 9
@@ -2638,8 +2638,8 @@ TextureImporter:
       name: outfit_gold_nearArm
       rect:
         serializedVersion: 2
-        x: 1352
-        y: 1160
+        x: 1174
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -2660,8 +2660,8 @@ TextureImporter:
       name: outfit_gold_farArm
       rect:
         serializedVersion: 2
-        x: 1418
-        y: 1160
+        x: 1240
+        y: 902
         width: 64
         height: 176
       alignment: 9
@@ -2683,7 +2683,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 492
+        y: 234
         width: 88
         height: 40
       alignment: 9
@@ -2705,7 +2705,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 92
-        y: 492
+        y: 234
         width: 88
         height: 40
       alignment: 9
@@ -2727,7 +2727,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 182
-        y: 492
+        y: 234
         width: 80
         height: 40
       alignment: 9
@@ -2749,7 +2749,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 264
-        y: 492
+        y: 234
         width: 80
         height: 40
       alignment: 9
@@ -2770,8 +2770,8 @@ TextureImporter:
       name: outfit_gold_torsoSide
       rect:
         serializedVersion: 2
-        x: 1152
-        y: 1516
+        x: 2
+        y: 1258
         width: 128
         height: 232
       alignment: 9
@@ -2792,8 +2792,8 @@ TextureImporter:
       name: outfit_gold_torsoFront
       rect:
         serializedVersion: 2
-        x: 1282
-        y: 1516
+        x: 132
+        y: 1258
         width: 176
         height: 232
       alignment: 9
@@ -2814,8 +2814,8 @@ TextureImporter:
       name: outfit_gold_torsoBack
       rect:
         serializedVersion: 2
-        x: 1460
-        y: 1516
+        x: 310
+        y: 1258
         width: 176
         height: 232
       alignment: 9
@@ -2837,7 +2837,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 358
-        y: 698
+        y: 440
         width: 208
         height: 120
       alignment: 9
@@ -2859,7 +2859,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1440
-        y: 714
+        y: 456
         width: 184
         height: 104
       alignment: 9
@@ -2881,7 +2881,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1626
-        y: 714
+        y: 456
         width: 248
         height: 104
       alignment: 9
@@ -2903,7 +2903,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 568
-        y: 698
+        y: 440
         width: 208
         height: 120
       alignment: 9
@@ -2925,7 +2925,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 584
+        y: 326
         width: 184
         height: 104
       alignment: 9
@@ -2947,7 +2947,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 188
-        y: 584
+        y: 326
         width: 248
         height: 104
       alignment: 9
@@ -2968,8 +2968,8 @@ TextureImporter:
       name: cap_beanie_front
       rect:
         serializedVersion: 2
-        x: 600
-        y: 836
+        x: 422
+        y: 578
         width: 192
         height: 152
       alignment: 9
@@ -2990,8 +2990,8 @@ TextureImporter:
       name: cap_beanie_back
       rect:
         serializedVersion: 2
-        x: 794
-        y: 836
+        x: 616
+        y: 578
         width: 192
         height: 152
       alignment: 9
@@ -3012,8 +3012,8 @@ TextureImporter:
       name: cap_beanie_side
       rect:
         serializedVersion: 2
-        x: 988
-        y: 836
+        x: 810
+        y: 578
         width: 192
         height: 152
       alignment: 9
@@ -3035,7 +3035,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 778
-        y: 698
+        y: 440
         width: 224
         height: 120
       alignment: 9
@@ -3057,7 +3057,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1004
-        y: 698
+        y: 440
         width: 224
         height: 120
       alignment: 9
@@ -3079,7 +3079,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 2
-        y: 690
+        y: 432
         width: 224
         height: 128
       alignment: 9
@@ -3101,7 +3101,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1230
-        y: 698
+        y: 440
         width: 208
         height: 120
       alignment: 9
@@ -3123,7 +3123,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 438
-        y: 584
+        y: 326
         width: 184
         height: 104
       alignment: 9
@@ -3145,7 +3145,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 624
-        y: 584
+        y: 326
         width: 248
         height: 104
       alignment: 9
@@ -3166,8 +3166,8 @@ TextureImporter:
       name: extra_gold_chain_front
       rect:
         serializedVersion: 2
-        x: 1888
-        y: 852
+        x: 1856
+        y: 594
         width: 144
         height: 136
       alignment: 9
@@ -3188,8 +3188,8 @@ TextureImporter:
       name: extra_gold_chain_side
       rect:
         serializedVersion: 2
-        x: 1182
-        y: 836
+        x: 1004
+        y: 578
         width: 112
         height: 152
       alignment: 9
@@ -3211,7 +3211,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 176
-        y: 534
+        y: 276
         width: 112
         height: 48
       alignment: 9
@@ -3233,7 +3233,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 446
-        y: 500
+        y: 242
         width: 80
         height: 32
       alignment: 9
@@ -3254,8 +3254,8 @@ TextureImporter:
       name: extra_prayer_beads_any
       rect:
         serializedVersion: 2
-        x: 1296
-        y: 836
+        x: 1118
+        y: 578
         width: 80
         height: 152
       alignment: 9
@@ -3277,7 +3277,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 346
-        y: 492
+        y: 234
         width: 48
         height: 40
       alignment: 9
@@ -3299,7 +3299,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 290
-        y: 534
+        y: 276
         width: 40
         height: 48
       alignment: 9
@@ -3321,7 +3321,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 396
-        y: 492
+        y: 234
         width: 48
         height: 40
       alignment: 9
@@ -3343,7 +3343,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 332
-        y: 534
+        y: 276
         width: 160
         height: 48
       alignment: 9
@@ -3365,7 +3365,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 494
-        y: 534
+        y: 276
         width: 144
         height: 48
       alignment: 9
@@ -3387,7 +3387,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 228
-        y: 690
+        y: 432
         width: 128
         height: 128
       alignment: 9
@@ -3408,8 +3408,8 @@ TextureImporter:
       name: icon_bracelet
       rect:
         serializedVersion: 2
-        x: 1378
-        y: 836
+        x: 1200
+        y: 578
         width: 208
         height: 152
       alignment: 9
@@ -3430,8 +3430,8 @@ TextureImporter:
       name: icon_beads
       rect:
         serializedVersion: 2
-        x: 1414
-        y: 1806
+        x: 398
+        y: 1492
         width: 160
         height: 240
       alignment: 9
@@ -3452,8 +3452,8 @@ TextureImporter:
       name: icon_earring
       rect:
         serializedVersion: 2
-        x: 1588
-        y: 844
+        x: 1410
+        y: 586
         width: 144
         height: 144
       alignment: 9
@@ -3474,8 +3474,8 @@ TextureImporter:
       name: ui_back
       rect:
         serializedVersion: 2
-        x: 1734
-        y: 844
+        x: 1556
+        y: 586
         width: 152
         height: 144
       alignment: 9
@@ -3497,7 +3497,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1534
-        y: 624
+        y: 366
         width: 48
         height: 64
       alignment: 9
@@ -3518,8 +3518,8 @@ TextureImporter:
       name: stage_window
       rect:
         serializedVersion: 2
-        x: 1770
-        y: 1556
+        x: 910
+        y: 1298
         width: 248
         height: 192
       alignment: 9
@@ -3540,7 +3540,7 @@ TextureImporter:
       name: ui_disc
       rect:
         serializedVersion: 2
-        x: 496
+        x: 1248
         y: 1790
         width: 256
         height: 256
@@ -3554,6 +3554,204 @@ TextureImporter:
       bones: []
       spriteID: 4764c7d69433ce931b1614793a92ec32
       internalID: 1430938171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_bottle
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 1742
+        width: 144
+        height: 304
+      alignment: 9
+      pivot: {x: 0.5, y: 0.47368422}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82f1fdc4d2641ba05b3bfdd2c3f2a406
+      internalID: -1063772936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_smoke
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 1782
+        width: 184
+        height: 264
+      alignment: 9
+      pivot: {x: 0.3478261, y: 0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3aeb17d458fccd66813428f62e13583
+      internalID: 1682141934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_jammer
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1734
+        width: 160
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43589744}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4a69eb7192ddf8cf5cbd7b6d9637736
+      internalID: -156262312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_shock
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 1298
+        width: 304
+        height: 192
+      alignment: 9
+      pivot: {x: 0.4473684, y: 0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c0dd5eadc594b6eab53c9bdc457556
+      internalID: -327886519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_knife
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 1774
+        width: 256
+        height: 272
+      alignment: 9
+      pivot: {x: 0.46875, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f9bc9f1d84ed5d50f0024019efea2ec
+      internalID: 634947313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_gun
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1258
+        width: 288
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0.55172414}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2e6aad70c6912e8cd0ae7731f1eed4a
+      internalID: 1858868001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_bill
+      rect:
+        serializedVersion: 2
+        x: 1466
+        y: 1298
+        width: 304
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef5d9402225ea2dfeaa140ddf47c6a18
+      internalID: 2116543709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kit_shard
+      rect:
+        serializedVersion: 2
+        x: 1710
+        y: 586
+        width: 144
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dd4a7e9c615ee4f4832f02d010854a2
+      internalID: 799686979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ui_ring
+      rect:
+        serializedVersion: 2
+        x: 1506
+        y: 1790
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22087000dc2e995aee0f5c7029a0c2c9
+      internalID: -1880604621
       vertices: []
       indices: 
       edges: []
@@ -3601,6 +3799,13 @@ TextureImporter:
       icon_bracelet: -2092409762
       icon_earring: 83082588
       icon_none: -1175357376
+      kit_bottle: -1063772936
+      kit_gun: 1858868001
+      kit_jammer: -156262312
+      kit_knife: 634947313
+      kit_shard: 799686979
+      kit_shock: -327886519
+      kit_smoke: 1682141934
       outfit_classic_farArm: 846511027
       outfit_classic_farLeg: -535619042
       outfit_classic_farShoe: 1706980488
@@ -3708,7 +3913,9 @@ TextureImporter:
       skin_tone_5_neckSide: 1843587622
       stage_window: 388593758
       ui_back: -1097011474
+      ui_bill: 2116543709
       ui_disc: 1430938171
+      ui_ring: -1880604621
       ui_turn: 1638053260
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

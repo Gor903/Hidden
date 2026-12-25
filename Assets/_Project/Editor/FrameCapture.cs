@@ -41,6 +41,7 @@ namespace Hidden.Editor
         const int MaxPanelTicks = 600;
         const int SequenceEvery = 3;
         const int SequenceTailTicks = 24;
+        const int BottleSequenceTicks = 240;
         const int MaxSequenceTicks = 1200;
         const string SequenceFolder = "sequence";
         const int UiSortingOrder = 10000;
@@ -70,6 +71,11 @@ namespace Hidden.Editor
         {
             "skin_tone_5", "outfit_ninja", "extra_gold_chain", "extra_gold_bracelet", "extra_prayer_beads", "extra_gold_earring", "extra_sunglasses",
         };
+
+        const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
+        const int CaptureMoney = 1000;
+        const int CaptureFinger = 1;
+        static readonly Vec2 CaptureDrag = new Vec2(210f, 300f);
 
         // What the shop pictures have been bought, so the fifth shows the Take off button and the On tags.
         const string BoughtSave = "1|owned=skin_tone_3,outfit_gold,cap_gold,extra_sunglasses|worn=skin_tone_3,outfit_gold,cap_gold,extra_sunglasses";
@@ -117,7 +123,7 @@ namespace Hidden.Editor
 
             Measure();
 
-            controller.UseFixedScreen(Width, Height);
+            SetScreen(controller, canvas, Width, Height);
             controller.Boot();
 
             controller.StartAttempt(Seed);
@@ -139,12 +145,12 @@ namespace Hidden.Editor
             Save(directory, "05-escaped", Width, Height, canvas, camera);
 
             controller.Hud.Hide();
-            controller.UseFixedScreen(Width, TallHeight);
+            SetScreen(controller, canvas, Width, TallHeight);
             controller.StartAttempt(Seed);
             Walk(controller, Width, TallHeight);
             Save(directory, "06-calm-9x20", Width, TallHeight, canvas, camera);
 
-            controller.UseFixedScreen(Width, Height);
+            SetScreen(controller, canvas, Width, Height);
             controller.StartAttempt(Seed);
             Hide(controller);
             Save(directory, "07-hidden", Width, Height, canvas, camera);
@@ -161,6 +167,7 @@ namespace Hidden.Editor
             CaptureLives(directory, controller, canvas, camera);
             CaptureShop(directory, controller, canvas, camera);
             CaptureWorn(directory, controller, canvas, camera);
+            CaptureKit(directory, controller, canvas, camera);
             // Last, because the sheets switch the game and its canvas off.
             CaptureSheets(directory, controller, canvas, camera);
         }
@@ -179,7 +186,7 @@ namespace Hidden.Editor
         // The shop opened on a fresh model that saves nowhere, then the picks of the concept.
         static ShopModel OpenShop(GameController controller, string saved)
         {
-            var model = new ShopModel(new MemoryWardrobeStore { Text = saved }, new EditorPurchaseService());
+            var model = new ShopModel(new PlayerSave(new MemoryWardrobeStore { Text = saved }, controller.Save.Economy), new EditorPurchaseService());
             controller.Shop.Bind(model);
             controller.Shop.Open();
             return model;
@@ -220,12 +227,70 @@ namespace Hidden.Editor
             shop.Close();
         }
 
+        // The kit screen, then the aim, the crash and a frozen guard in a level; the items are bought from the capture's own save.
+        static void CaptureKit(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            KitScreen screen = controller.KitScreen;
+            var model = new KitModel(new PlayerSave(new MemoryWardrobeStore { Text = KitSave }, controller.Save.Economy));
+            screen.Bind(model);
+            screen.Open();
+            Save(directory, "35-kit", Width, TallHeight, canvas, camera, null, screen);
+            model.Tap(KitItem.Smoke);
+            Save(directory, "36-kit-coming-9x16", Width, Height, canvas, camera, null, screen);
+            screen.Close();
+
+            controller.Save.Earn("capture", CaptureMoney);
+            controller.Save.Buy(KitItem.Bottle);
+            controller.Save.Buy(KitItem.Shock);
+            SetScreen(controller, canvas, Width, TallHeight);
+            controller.StartAttempt(Seed);
+            Walk(controller, Width, TallHeight);
+            Vector2 at = controller.KitHud.ButtonCentre(0);
+            var button = new Vec2(at.x, at.y);
+            controller.Pad.Press(CaptureFinger, button);
+            controller.Pad.Drag(CaptureFinger, button + CaptureDrag);
+            controller.Advance(Vec2.Zero, Tick);
+            Save(directory, "37-aim", Width, TallHeight, canvas, camera);
+
+            Vec2 aim = controller.Pad.Aim;
+            controller.Pad.Cancel();
+            controller.Run.Throw(0, aim);
+            Flight flight = controller.Sim.Flights[0];
+            for (int i = 0; i < MaxForceTicks && flight.Landings == 0; i++) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, SettleTicks);
+            Save(directory, "38-crash", Width, TallHeight, canvas, camera);
+
+            controller.StartAttempt(Seed);
+            if (!ScriptedWalk.MeetOfficer(controller, 1, MaxAimTicks, Tick)) throw new InvalidOperationException("The officer never came within reach.");
+            controller.Shock(1);
+            Ticks(controller, ShockTicks);
+            Save(directory, "39-electroshock", Width, TallHeight, canvas, camera);
+            Ticks(controller, StunTicks * 2);
+            Save(directory, "40-frozen", Width, TallHeight, canvas, camera);
+            if (!controller.Sim.Officers[0].Stopped) throw new InvalidOperationException("The electroshock froze nobody.");
+
+            string sequence = Path.Combine(directory, SequenceFolder);
+            SetScreen(controller, canvas, Width, Height);
+            controller.StartAttempt(Seed);
+            Walk(controller, Width, Height);
+            controller.Run.Throw(0, aim);
+            int ticks = 0;
+            CaptureSequence(sequence, "03-bottle", controller, canvas, camera, () => ++ticks > BottleSequenceTicks);
+            // Both, so the electroshock is in the second place again.
+            controller.Save.Buy(KitItem.Bottle);
+            controller.Save.Buy(KitItem.Shock);
+            controller.StartAttempt(Seed);
+            if (!ScriptedWalk.MeetOfficer(controller, 1, MaxAimTicks, Tick)) throw new InvalidOperationException("The officer never came within reach.");
+            controller.Shock(1);
+            CaptureSequence(sequence, "04-electroshock", controller, canvas, camera, () => !controller.Sim.Officers[0].Stopped);
+        }
+
         // He wears everything, walking to each of the four views, then shocked, lying down and behind the panel.
         static void CaptureWorn(string directory, GameController controller, Canvas canvas, Camera camera)
         {
             var actors = Object.FindAnyObjectByType<ActorLayer>();
             actors.Wear(Dressed(DressedIds));
-            controller.UseFixedScreen(Width, Height);
+            SetScreen(controller, canvas, Width, Height);
 
             string[] names = { "26-worn-front", "27-worn-left", "28-worn-right", "29-worn-back" };
             Vec2[] headings = { new Vec2(0f, -1f), new Vec2(-1f, 0f), new Vec2(1f, 0f), new Vec2(0f, 1f) };
@@ -464,10 +529,20 @@ namespace Hidden.Editor
             return fallback;
         }
 
-        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null)
-        {
-            // Mirrors the scaler's match-both-axes rule at the reference size, since the scaler cannot run here.
+        // Mirrors the scaler's match-both-axes rule at the reference size, since the scaler cannot run here.
+        static void SetScale(Canvas canvas, int width, int height) =>
             canvas.scaleFactor = Mathf.Pow(2f, 0.5f * (Mathf.Log(width / 1080f, 2f) + Mathf.Log(height / 1920f, 2f)));
+
+        // The item buttons are laid out in the frame before the picture, so the scale has to be right by then.
+        static void SetScreen(GameController controller, Canvas canvas, int width, int height)
+        {
+            SetScale(canvas, width, height);
+            controller.UseFixedScreen(width, height);
+        }
+
+        static void Save(string directory, string name, int width, int height, Canvas canvas, Camera camera, ShopScreen shop = null, KitScreen kit = null)
+        {
+            SetScale(canvas, width, height);
 
             var target = new RenderTexture(width, height, DepthBits, RenderTextureFormat.ARGB32);
             var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
@@ -482,6 +557,7 @@ namespace Hidden.Editor
                 camera.Render();
                 // The shop lays itself out in Update, which edit mode never runs.
                 if (shop != null && shop.IsOpen) shop.Relayout();
+                if (kit != null && kit.IsOpen) kit.Relayout();
                 Canvas.ForceUpdateCanvases();
                 camera.Render();
 

@@ -10,6 +10,7 @@ namespace Hidden.Core
         const int Version = 1;
         const string OwnedPrefix = "owned=";
         const string WornPrefix = "worn=";
+        const string MoneyPrefix = "money=";
         const char PartSeparator = '|';
         const char ItemSeparator = ',';
         const int MaxIdLength = 64;
@@ -26,6 +27,9 @@ namespace Hidden.Core
         int version = Version;
 
         public Look Worn { get; private set; } = Look.Default;
+
+        // The wallet's part of the text, null when the save has none; the wardrobe only carries it.
+        public string Money { get; set; }
 
         public bool Owns(string id)
         {
@@ -72,6 +76,8 @@ namespace Hidden.Core
                 OwnedPrefix + string.Join(ItemSeparator.ToString(), owned),
                 WornPrefix + string.Join(ItemSeparator.ToString(), worn),
             };
+            // The wallet's own text is always shorter; only a damaged one that no wallet has read can be this long.
+            if (Money != null && Money.Length <= MaxKeptLength) sections.Add(MoneyPrefix + Money);
             sections.AddRange(kept);
             return string.Join(PartSeparator.ToString(), sections);
         }
@@ -90,6 +96,7 @@ namespace Hidden.Core
             {
                 if (section.StartsWith(OwnedPrefix, StringComparison.Ordinal)) wardrobe.ReadOwned(section.Substring(OwnedPrefix.Length));
                 else if (section.StartsWith(WornPrefix, StringComparison.Ordinal)) worn.Add(section.Substring(WornPrefix.Length));
+                else if (section.StartsWith(MoneyPrefix, StringComparison.Ordinal)) wardrobe.ReadMoney(section.Substring(MoneyPrefix.Length));
                 else if (IsSection(section) && keptLength + section.Length <= MaxKeptLength)
                 {
                     keptLength += section.Length;
@@ -101,6 +108,9 @@ namespace Hidden.Core
             wardrobe.ReadWorn(string.Join(ItemSeparator.ToString(), worn));
             return wardrobe;
         }
+
+        // Whole, because only the wallet can tell its amounts from junk, and it is the one that keeps the junk small.
+        void ReadMoney(string text) => Money = Money == null ? text : Money + ItemSeparator + text;
 
         void ReadOwned(string ids)
         {

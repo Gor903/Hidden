@@ -14,6 +14,13 @@ namespace Hidden.Tests.Game
             ClipPicker.Officer(outcome, state, catching, aiming, speed, turn, alertSeconds, Config);
 
         [Test]
+        public void AFrozenGuard_IsShocked_WhateverElseIsGoingOn()
+        {
+            Assert.AreEqual(FigureClip.Shocked, Officer(OfficerState.Frozen));
+            Assert.AreEqual(FigureClip.Shocked, Officer(OfficerState.Frozen, outcome: Outcome.Caught));
+        }
+
+        [Test]
         public void Officer_StartsChase_StartlesThenRuns()
         {
             Assert.AreEqual(FigureClip.Startle, Officer(OfficerState.Alert, Moving, alertSeconds: 0.1f));

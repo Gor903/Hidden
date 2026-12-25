@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    // The taser's picture: a bolt from the weapon to the chest for a moment, then arcs over the whole body until the view is rebuilt; each segment has a wider glow slip under it.
+    // The taser's picture: a bolt from the weapon to the chest for a moment, then arcs over the whole body until it is stopped or rebuilt; each segment has a wider glow slip under it.
     public sealed class ShockView
     {
         const float FigureArtUnits = FigureRig.StandingHeight;
@@ -76,6 +76,14 @@ namespace Hidden.Game
             RollBolt();
             RollArcs();
             Show();
+        }
+
+        public void Stop()
+        {
+            if (!Fired) return;
+            Fired = false;
+            for (int i = 0; i < bolt.Length; i++) bolt[i].enabled = boltGlow[i].enabled = false;
+            for (int i = 0; i < arcs.Length; i++) arcs[i].enabled = arcGlow[i].enabled = false;
         }
 
         public void Tick(float dt)

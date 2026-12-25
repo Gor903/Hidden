@@ -1,0 +1,40 @@
+{
+    "maxMoney": 9999999,
+    "maxOwned": 99,
+    "kindsPerLevel": 2,
+    "eachPerLevel": 3,
+    "gift": [
+        { "id": "bottle", "count": 1 }
+    ],
+    "items": [
+        { "id": "bottle", "price": 20 },
+        { "id": "smoke", "price": 50 },
+        { "id": "jammer", "price": 50 },
+        { "id": "shock", "price": 80 },
+        { "id": "knife", "price": 100 },
+        { "id": "gun", "price": 200 }
+    ],
+    "bottle": { "throwCells": 12, "hearCells": 6, "cellsPerSecond": 12, "minSeconds": 0.35 },
+    "smoke": { "throwCells": 3, "widthCells": 2, "seconds": 5 },
+    "jammer": { "seconds": 8 },
+    "shock": { "rangeCells": 3, "seconds": 6 },
+    "knife": { "rangeCells": 1, "seconds": 10 },
+    "jobs": [
+        { "id": "laundry", "pay": 20 },
+        { "id": "kitchen", "pay": 20 },
+        { "id": "workshop", "pay": 30 }
+    ],
+    "jobsAtFullPayPerDay": 3,
+    "laterJobShare": 0.5,
+    "sideTasks": [
+        { "id": "envelope", "pay": 25 },
+        { "id": "ghost", "pay": 30 },
+        { "id": "fast", "pay": 15 }
+    ],
+    "packs": [
+        { "id": "money_small", "money": 200, "editorPrice": "$0.99" },
+        { "id": "money_medium", "money": 500, "editorPrice": "$1.99" },
+        { "id": "money_large", "money": 1500, "editorPrice": "$4.99" },
+        { "id": "money_huge", "money": 4000, "editorPrice": "$9.99" }
+    ]
+}

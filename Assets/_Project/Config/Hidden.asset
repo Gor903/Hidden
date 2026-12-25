@@ -171,6 +171,41 @@ MonoBehaviour:
       beam: {r: 1, g: 0.961, b: 0.69, a: 0.039}
       spot: {r: 0.765, g: 0.424, b: 0.01, a: 0.384}
       footShadow: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+    kit:
+      fullDragScreenWidth: 0.37
+      hintSeconds: 2.5
+      handHeight: 0.6
+      risePerCell: 0.37
+      spinDegreesPerSecond: 540
+      bottleLength: 0.5
+      aimDots: 20
+      dotDiameter: 0.1
+      markWidth: 0.8
+      squash: 0.7
+      crashSeconds: 1.2
+      ringWidth: 1.42
+      ringGrow: 0.7
+      ringAlpha: 0.9
+      ringFade: 0.28
+      shards: 6
+      shardLength: 0.16
+      shardSpread: 0.45
+      shardFlySeconds: 0.2
+      crashRise: 0.95
+      pieX: 0.61
+      pieY: 1.13
+      pieDisc: 0.27
+      pieWedge: 0.215
+      pieSteps: 40
+      frozen: {r: 0.36078432, g: 0.79607844, b: 0.9607843, a: 1}
+      aim: {r: 0.94509804, g: 0.9372549, b: 0.9098039, a: 1}
+      noise: {r: 0.56078434, g: 0.8509804, b: 0.69803923, a: 1}
+      shard: {r: 0.49803922, g: 0.827451, b: 0.6509804, a: 1}
+      money: {r: 0.56078434, g: 0.8901961, b: 0.53333336, a: 1}
+      button: {r: 0.1764706, g: 0.21176471, b: 0.27450982, a: 1}
+      buttonRim: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
+      cancel: {r: 0.8862745, g: 0.29411766, b: 0.2901961, a: 1}
+      unlitAlpha: 0.35
     frontFaceFraction: 0.22
     ringDiameter: 1.15
     cameraSize: 0.55

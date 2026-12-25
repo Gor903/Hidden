@@ -15,6 +15,13 @@ namespace Hidden.Game
             CenterX = centerX;
             CenterY = centerY;
         }
+
+        // Screen pixels from the bottom left, for what the canvas draws over a spot on the board.
+        public float ScreenX(float worldX, float width, float height) => width / 2f + (worldX - CenterX) * PixelsPerCell(height);
+
+        public float ScreenY(float worldY, float height) => height / 2f + (worldY - CenterY) * PixelsPerCell(height);
+
+        float PixelsPerCell(float height) => height / (2f * OrthographicSize);
     }
 
     public static class CameraFit

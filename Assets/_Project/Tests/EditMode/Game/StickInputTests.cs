@@ -130,6 +130,22 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void AFingerOnAnItemButton_NeverStartsTheStick_AndAnotherFingerStillCan()
+        {
+            KitPad pad = KitInputTests.PadWithBottle(LowAside);
+            BeginTouch(Other, LowAside);
+            input.Poll(Width, Height, true, pad);
+            MoveTouch(Other, Low);
+            input.Poll(Width, Height, true, pad);
+            Assert.IsFalse(input.Stick.Active);
+
+            BeginTouch(Thumb, Low);
+            input.Poll(Width, Height, true, pad);
+            MoveTouch(Thumb, Low + Push);
+            Assert.Greater(input.Poll(Width, Height, true, pad).Y, 0f);
+        }
+
+        [Test]
         public void Mouse_DrivesTheStick_WhenThereIsNoTouchscreen()
         {
             InputSystem.RemoveDevice(Touchscreen.current);

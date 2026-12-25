@@ -37,11 +37,14 @@ namespace Hidden.Game
 
         public void Draw(Pose pose, Color color)
         {
+            meshRenderer.enabled = true;
             Vision.Outline(map, new Pose(pose.Position, Angles.Wrap(pose.Facing + turn)), cone, outline);
             ConeMesh.Fill(mesh, outline);
             block.SetColor(Tint, color);
             meshRenderer.SetPropertyBlock(block);
         }
+
+        public void Hide() => meshRenderer.enabled = false;
 
         void OnDestroy()
         {

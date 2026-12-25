@@ -1,3 +1,5 @@
+using System;
+using Hidden.Core;
 using UnityEngine;
 
 namespace Hidden.Game
@@ -15,5 +17,28 @@ namespace Hidden.Game
         public Sprite ui_turn;
         public Sprite ui_disc;
         public Sprite stage_window;
+        public Sprite kit_bottle;
+        public Sprite kit_smoke;
+        public Sprite kit_jammer;
+        public Sprite kit_shock;
+        public Sprite kit_knife;
+        public Sprite kit_gun;
+        public Sprite kit_shard;
+        public Sprite ui_bill;
+        public Sprite ui_ring;
+
+        public Sprite Of(KitItem item)
+        {
+            switch (item)
+            {
+                case KitItem.Bottle: return kit_bottle;
+                case KitItem.Smoke: return kit_smoke;
+                case KitItem.Jammer: return kit_jammer;
+                case KitItem.Shock: return kit_shock;
+                case KitItem.Knife: return kit_knife;
+                case KitItem.Gun: return kit_gun;
+                default: throw new ArgumentOutOfRangeException(nameof(item));
+            }
+        }
     }
 }

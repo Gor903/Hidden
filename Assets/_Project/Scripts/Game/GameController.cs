@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Hidden.Core;
 using UnityEngine;
@@ -18,12 +19,16 @@ namespace Hidden.Game
 
         [SerializeField] HiddenConfig config;
         [SerializeField] TextAsset levelJson;
+        [SerializeField] TextAsset economyJson;
         [SerializeField] LevelView levelView;
         [SerializeField] ActorLayer actors;
         [SerializeField] StickInput stickInput;
         [SerializeField] StickView stickView;
+        [SerializeField] KitInput kitInput;
+        [SerializeField] KitHud kitHud;
         [SerializeField] Hud hud;
         [SerializeField] ShopScreen shop;
+        [SerializeField] KitScreen kitScreen;
         [SerializeField] Camera boardCamera;
 
         LevelDef def;
@@ -37,6 +42,7 @@ namespace Hidden.Game
         int screenHeight;
         bool fixedScreen;
         float fittedAspect;
+        CameraFrame frame;
 
         public GeneratedLevel Level { get; private set; }
         public Run Run { get; private set; }
@@ -45,6 +51,11 @@ namespace Hidden.Game
         public Hud Hud => hud;
         public ShopScreen Shop => shop;
         public ShopModel ShopModel { get; private set; }
+        public PlayerSave Save { get; private set; }
+        public KitModel KitModel { get; private set; }
+        public KitScreen KitScreen => kitScreen;
+        public KitHud KitHud => kitHud;
+        public KitPad Pad => kitInput.Pad;
         public float GenerationMilliseconds { get; private set; }
         public bool UsedFallbackSeed { get; private set; }
 
@@ -72,12 +83,21 @@ namespace Hidden.Game
             hud.Bind(FirstLevelNumber, config.stealth.lives.count, config.view);
             hud.RestartRequested += RestartFromPanel;
             hud.ShopRequested += OpenShop;
+            hud.KitRequested += OpenKit;
 
             ShopServices services = ShopServices.Create();
-            ShopModel = new ShopModel(services.Store, services.Purchases);
+            var economy = JsonUtility.FromJson<EconomyDef>(economyJson.text);
+            List<string> problems = economy.Validate();
+            if (problems.Count > 0) throw new InvalidOperationException("The economy file is broken: " + string.Join("; ", problems));
+            Save = new PlayerSave(services.Store, economy);
+            Save.Changed += ShowMoney;
+            ShowMoney();
+            ShopModel = new ShopModel(Save, services.Purchases);
             ShopModel.WornChanged += WearWhatIsWorn;
             WearWhatIsWorn();
             shop.Bind(ShopModel);
+            KitModel = new KitModel(Save);
+            kitScreen.Bind(KitModel);
         }
 
         public void UseFixedScreen(int width, int height)
@@ -124,41 +144,79 @@ namespace Hidden.Game
 
             lastSeed = seed;
             Level = level;
-            Run = new Run(level, config.stealth, lives);
+            Run = new Run(level, config.stealth, lives, new Kit(Save));
+            kitInput.Pad.Bind(Run.Kit);
+            kitHud.Bind(Run.Kit, kitInput.Pad);
             levelView.Build(level.Map);
             actors.Bind(Sim, level, Run.Weapon);
-            stickInput.Cancel();
+            LetGo();
             hud.ShowLives(Run.Lives);
             hud.Hide();
             panelTimer = 0f;
             panelShown = false;
             ReadScreen();
             FitCamera();
+            LayKit();
             DevLog(UsedFallbackSeed, level, GenerationMilliseconds);
         }
 
         void Update() => Frame(Time.deltaTime);
 
-        // Nothing is read or moved behind the shop; public so a test can run a frame without play mode.
+        bool Covered => shop.IsOpen || kitScreen.IsOpen;
+
+        // Nothing is read or moved behind a full screen; public so a test can run a frame without play mode.
         public void Frame(float dt)
         {
-            if (Sim == null || shop.IsOpen) return;
+            if (Sim == null || Covered) return;
             ReadScreen();
-            Advance(stickInput.Poll(screenWidth, screenHeight, Sim.Outcome == Outcome.Playing), dt);
+            FitCamera();
+            LayKit();
+            bool playing = Sim.Outcome == Outcome.Playing;
+            Vec2 stick = stickInput.Poll(screenWidth, screenHeight, playing, kitInput.Pad);
+            kitInput.Poll(playing);
+            UseItems();
+            Advance(stick, dt);
         }
 
         // Only an end-of-run panel leads here, so a level is never left halfway.
         public void OpenShop()
         {
-            if (panelShown && !shop.IsOpen) shop.Open();
+            if (panelShown && !Covered) shop.Open();
+        }
+
+        public void OpenKit()
+        {
+            if (panelShown && !Covered) kitScreen.Open();
+        }
+
+        void ShowMoney() => hud.ShowMoney(Save.Money);
+
+        void UseItems()
+        {
+            if (kitInput.Pad.TryTakeThrow(out int thrown, out Vec2 aim)) Run.Throw(thrown, aim);
+            if (kitInput.Pad.TryTakeTap(out int tapped)) Shock(tapped);
+        }
+
+        // Public so a test and the editor capture can use it without a finger.
+        public void Shock(int slot)
+        {
+            int guard = Run.Shock(slot);
+            if (guard >= 0) actors.ShockOfficer(guard);
+            else if (Run.Kit.Left(slot) > 0) kitHud.Say(Strings.Key.HintShock);
+        }
+
+        void LetGo()
+        {
+            stickInput.Cancel();
+            kitInput.Cancel();
         }
 
         void WearWhatIsWorn() => actors.Wear(ShopModel.Worn);
 
-        // A key press can still reach the panel's button while the shop covers it.
+        // A key press can still reach the panel's button while a screen covers it.
         void RestartFromPanel()
         {
-            if (!shop.IsOpen) Restart();
+            if (!Covered) Restart();
         }
 
         // One frame of the game: Update calls it with the real stick and time, the editor capture with scripted ones.
@@ -172,12 +230,12 @@ namespace Hidden.Game
             if (Sim != before)
             {
                 actors.Bind(Sim, Level, Run.Weapon);
-                stickInput.Cancel();
+                LetGo();
                 hud.ShowLives(Run.Lives);
             }
             else if (wasPlaying && Sim.Outcome != Outcome.Playing)
             {
-                stickInput.Cancel();
+                LetGo();
                 hud.ShowLives(Run.Lives);
             }
 
@@ -195,6 +253,11 @@ namespace Hidden.Game
             actors.Refresh(Sim, dt);
             stickView.Refresh(stickInput.Stick, screenWidth);
             FitCamera();
+            LayKit();
+            KitPad pad = kitInput.Pad;
+            if (pad.Aiming && Run.Kit.Left(pad.HeldSlot) > 0) actors.Thrown.ShowAim(Sim.PlayerPosition, Run.BottleLanding(pad.Aim));
+            else actors.Thrown.HideAim();
+            kitHud.Refresh(Run, actors.Thrown, frame, screenWidth, screenHeight, dt);
         }
 
         public void FitCamera()
@@ -203,9 +266,15 @@ namespace Hidden.Game
             float aspect = (float)screenWidth / screenHeight;
             if (aspect == fittedAspect) return;
             fittedAspect = aspect;
-            CameraFrame frame = CameraFit.Compute(Level.Map.Width, Level.Map.Height, aspect, config.view.topBarFraction);
+            frame = CameraFit.Compute(Level.Map.Width, Level.Map.Height, aspect, config.view.topBarFraction);
             boardCamera.orthographicSize = frame.OrthographicSize;
             boardCamera.transform.position = new Vector3(frame.CenterX, frame.CenterY, CameraDepth);
+        }
+
+        void LayKit()
+        {
+            if (screenHeight <= 0) return;
+            kitHud.Lay(screenWidth, screenHeight, fixedScreen ? new Rect(0f, 0f, screenWidth, screenHeight) : Screen.safeArea, frame);
         }
 
         // The seed is a debugging aid: it is written only in the editor and development builds, never in a release.

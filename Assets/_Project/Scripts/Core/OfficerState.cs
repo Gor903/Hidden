@@ -1,4 +1,4 @@
 namespace Hidden.Core
 {
-    public enum OfficerState { Calm, Suspicious, Alert, Returning }
+    public enum OfficerState { Calm, Suspicious, Alert, Returning, Frozen }
 }
