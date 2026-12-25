@@ -228,18 +228,9 @@ namespace Hidden.Game
             shownFacing = facing;
             shownHeadTurn = headTurn;
 
-            CharacterArt art = dressed.body;
             HeadKind head = FigureRig.HeadSprite(facing, headTurn, out _);
-            bool side = facing == Facing4.Left || facing == Facing4.Right;
-            parts[(int)FigurePart.FarLeg].sprite = art.farLeg;
-            parts[(int)FigurePart.NearLeg].sprite = art.nearLeg;
-            parts[(int)FigurePart.FarArm].sprite = art.farArm;
-            parts[(int)FigurePart.NearArm].sprite = art.nearArm;
-            parts[(int)FigurePart.FarShoe].sprite = side ? art.farShoe : art.farShoeFront;
-            parts[(int)FigurePart.NearShoe].sprite = side ? art.nearShoe : art.nearShoeFront;
-            parts[(int)FigurePart.Torso].sprite = facing == Facing4.Front ? art.torsoFront : facing == Facing4.Back ? art.torsoBack : art.torsoSide;
-            parts[(int)FigurePart.Head].sprite = head == HeadKind.Front ? art.headFront : head == HeadKind.Back ? art.headBack : art.headSide;
-            parts[(int)FigurePart.Lens].sprite = set.lens;
+            for (int i = 0; i < parts.Length; i++)
+                parts[i].sprite = i == (int)FigurePart.Lens ? set.lens : dressed.body.Part((FigurePart)i, facing, head);
 
             FigurePart[] order = FigureRig.DrawOrder(facing);
             for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * WearRig.OrdersPerPart;

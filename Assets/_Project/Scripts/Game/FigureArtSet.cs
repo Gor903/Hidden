@@ -40,5 +40,23 @@ namespace Hidden.Game
         public Sprite headSide;
         public Sprite headFront;
         public Sprite headBack;
+
+        // The drawing of a body part for a view; the lens is no part of the art of a person.
+        public Sprite Part(FigurePart part, Facing4 facing, HeadKind head)
+        {
+            bool side = facing == Facing4.Left || facing == Facing4.Right;
+            switch (part)
+            {
+                case FigurePart.FarLeg: return farLeg;
+                case FigurePart.NearLeg: return nearLeg;
+                case FigurePart.FarArm: return farArm;
+                case FigurePart.NearArm: return nearArm;
+                case FigurePart.FarShoe: return side ? farShoe : farShoeFront;
+                case FigurePart.NearShoe: return side ? nearShoe : nearShoeFront;
+                case FigurePart.Torso: return facing == Facing4.Front ? torsoFront : facing == Facing4.Back ? torsoBack : torsoSide;
+                case FigurePart.Head: return head == HeadKind.Front ? headFront : head == HeadKind.Back ? headBack : headSide;
+                default: return null;
+            }
+        }
     }
 }

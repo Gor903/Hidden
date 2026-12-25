@@ -36,11 +36,12 @@ namespace Hidden.Core
 
         static readonly Dictionary<string, ItemDef> ById = All.ToDictionary(i => i.Id);
 
-        static readonly string[] Products = All.Where(i => !i.Free).Select(i => i.ProductId).ToArray();
+        // Whatever is worn is kept, so every item is a one-time product.
+        static readonly ProductDef[] Sold = All.Where(i => !i.Free).Select(i => new ProductDef(i.ProductId, ProductKind.OneTime, i.EditorPrice)).ToArray();
 
         public static IReadOnlyList<ItemDef> Items => All;
 
-        public static IReadOnlyList<string> ProductIds => Products;
+        public static IReadOnlyList<ProductDef> Products => Sold;
 
         public static bool TryGet(string id, out ItemDef item)
         {

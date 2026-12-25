@@ -78,7 +78,7 @@ namespace Hidden.Tests.Game
         public void TheShopIcons_AreThere()
         {
             CollectionAssert.IsSupersetOf(Names(ShopShapes.All()),
-                new[] { "icon_none", "icon_bracelet", "icon_beads", "icon_earring", "ui_back", "ui_turn", "stage_window" });
+                new[] { "icon_none", "icon_bracelet", "icon_beads", "icon_earring", "ui_back", "ui_turn", "ui_disc", "stage_window" });
         }
 
         [Test]

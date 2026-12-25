@@ -10,7 +10,7 @@ namespace Hidden.Core
         public event Action<string> Restored { add { } remove { } }
         public event Action Changed { add { } remove { } }
 
-        public void Init(IReadOnlyList<string> productIds)
+        public void Init(IReadOnlyList<ProductDef> products)
         {
         }
 

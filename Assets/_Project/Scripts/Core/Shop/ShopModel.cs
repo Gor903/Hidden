@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Hidden.Core
@@ -13,7 +14,8 @@ namespace Hidden.Core
         public Look Worn => wardrobe.Worn;
         // The preview: the worn look plus whatever was tried on and not bought.
         public Look Shown { get; private set; }
-        public ItemSlot Tab { get; private set; }
+        public IReadOnlyList<ShopTab> Tabs { get; }
+        public ShopTab Tab { get; private set; }
         // Null only in the extras tab, when nothing is tried on.
         public ItemDef Selected { get; private set; }
         public string Message { get; private set; } = "";
@@ -22,18 +24,19 @@ namespace Hidden.Core
         public event Action WornChanged;
         public event Action<string> Said;
 
-        public ShopModel(IWardrobeStore store, IPurchaseService purchases)
+        public ShopModel(IWardrobeStore store, IPurchaseService purchases, IReadOnlyList<ShopTab> tabs = null)
         {
+            Tabs = tabs ?? ShopTab.All;
             this.store = store;
             this.purchases = purchases;
             wardrobe = Wardrobe.Load(store.Load());
             Shown = wardrobe.Worn;
-            Tab = ItemSlot.Skin;
-            Selected = Shown.Skin;
+            Tab = Tabs[0];
+            Selected = FirstShown(Tab.Slot);
             purchases.Bought += OnBought;
             purchases.Restored += OnRestored;
             purchases.Changed += RaiseChanged;
-            purchases.Init(Catalogue.ProductIds);
+            purchases.Init(Catalogue.Products);
         }
 
         public ShopButton Button
@@ -65,7 +68,7 @@ namespace Hidden.Core
         public void Open()
         {
             Shown = Worn;
-            SelectTab(ItemSlot.Skin);
+            SelectTab(Tabs[0]);
         }
 
         public void Close()
@@ -75,10 +78,12 @@ namespace Hidden.Core
             RaiseChanged();
         }
 
-        public void SelectTab(ItemSlot slot)
+        public void SelectTab(ItemSlot slot) => SelectTab(TabOf(slot));
+
+        public void SelectTab(ShopTab tab)
         {
-            Tab = slot;
-            Selected = slot == ItemSlot.Extra ? Shown.Extras.FirstOrDefault() : Shown.In(slot);
+            Tab = tab;
+            Selected = FirstShown(tab.Slot);
             RaiseChanged();
         }
 
@@ -86,7 +91,7 @@ namespace Hidden.Core
         public void Tap(string id)
         {
             if (!Catalogue.TryGet(id, out ItemDef item)) return;
-            Tab = item.Slot;
+            if (Tab.Slot != item.Slot) Tab = TabOf(item.Slot);
             if (item.Slot == ItemSlot.Extra && Selected == item && Shown.Wears(id) && !Worn.Wears(id))
             {
                 Shown = Shown.Without(item);
@@ -161,6 +166,10 @@ namespace Hidden.Core
             WornChanged?.Invoke();
             RaiseChanged();
         }
+
+        ItemDef FirstShown(ItemSlot slot) => slot == ItemSlot.Extra ? Shown.Extras.FirstOrDefault() : Shown.In(slot);
+
+        ShopTab TabOf(ItemSlot slot) => Tabs.FirstOrDefault(t => t.Slot == slot) ?? Tab;
 
         void RaiseChanged() => Changed?.Invoke();
     }

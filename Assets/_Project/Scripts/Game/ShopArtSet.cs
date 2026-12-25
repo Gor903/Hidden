@@ -13,6 +13,7 @@ namespace Hidden.Game
         public Sprite icon_earring;
         public Sprite ui_back;
         public Sprite ui_turn;
+        public Sprite ui_disc;
         public Sprite stage_window;
     }
 }

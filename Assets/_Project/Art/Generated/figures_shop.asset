@@ -192,4 +192,5 @@ MonoBehaviour:
   icon_earring: {fileID: 83082588, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_back: {fileID: -1097011474, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_turn: {fileID: 1638053260, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  ui_disc: {fileID: 1430938171, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   stage_window: {fileID: 388593758, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}

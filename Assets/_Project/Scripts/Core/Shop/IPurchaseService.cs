@@ -8,12 +8,12 @@ namespace Hidden.Core
     {
         // A new purchase: granted and put on.
         event Action<string> Bought;
-        // An earlier purchase coming back: granted only.
+        // An earlier one-time purchase coming back: granted only.
         event Action<string> Restored;
         // Prices or availability changed.
         event Action Changed;
 
-        void Init(IReadOnlyList<string> productIds);
+        void Init(IReadOnlyList<ProductDef> products);
         bool CanBuy(string productId);
         // Empty until the store has answered.
         string Price(string productId);

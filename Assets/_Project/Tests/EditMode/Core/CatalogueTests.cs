@@ -28,7 +28,14 @@ namespace Hidden.Tests.Core
             var paid = Catalogue.Items.Where(i => !i.Free).Select(i => (i.Id, i.EditorPrice)).ToArray();
 
             CollectionAssert.AreEquivalent(Paid, paid);
-            CollectionAssert.AreEquivalent(Paid.Select(p => p.Id), Catalogue.ProductIds);
+            CollectionAssert.AreEquivalent(Paid, Catalogue.Products.Select(p => (p.Id, p.EditorPrice)));
+        }
+
+        [Test]
+        public void EveryItem_IsAOneTimeProduct()
+        {
+            Assert.AreEqual(18, Catalogue.Products.Count);
+            Assert.IsTrue(Catalogue.Products.All(p => p.Kind == ProductKind.OneTime));
         }
 
         [Test]

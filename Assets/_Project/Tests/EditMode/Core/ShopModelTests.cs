@@ -36,7 +36,7 @@ namespace Hidden.Tests.Core
         [Test]
         public void New_StartsOnTheSkinTab_ShowingTheWornLook()
         {
-            Assert.AreEqual(ItemSlot.Skin, shop.Tab);
+            Assert.AreEqual(ItemSlot.Skin, shop.Tab.Slot);
             Assert.AreEqual("skin_tone_1", shop.Selected.Id);
             Assert.AreEqual(Look.Default, shop.Shown);
             Assert.AreEqual(Look.Default, shop.Worn);
@@ -254,7 +254,7 @@ namespace Hidden.Tests.Core
 
             shop.Open();
 
-            Assert.AreEqual(ItemSlot.Skin, shop.Tab);
+            Assert.AreEqual(ItemSlot.Skin, shop.Tab.Slot);
             Assert.AreEqual("cap_red", shop.Shown.Cap.Id);
             Assert.IsFalse(shop.Shown.Wears("extra_sunglasses"));
         }
@@ -458,7 +458,7 @@ namespace Hidden.Tests.Core
 
             Make(service);
 
-            CollectionAssert.AreEquivalent(Catalogue.ProductIds, service.Inited);
+            CollectionAssert.AreEqual(Catalogue.Products, service.Inited);
         }
 
         [Test]
@@ -471,15 +471,49 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(Look.Default, shop.Worn);
         }
 
+        [Test]
+        public void Tabs_AreTheListGiven_AndTheDefaultHasOnePerSlot()
+        {
+            CollectionAssert.AreEqual(new[] { ItemSlot.Skin, ItemSlot.Outfit, ItemSlot.Cap, ItemSlot.Extra }, shop.Tabs.Select(t => t.Slot));
+
+            var fifth = new ShopTab(Strings.Key.Shop, ItemSlot.Skin);
+            var model = new ShopModel(store, editor, ShopTab.All.Concat(new[] { fifth }).ToArray());
+            model.SelectTab(fifth);
+            Assert.AreSame(fifth, model.Tab);
+            Assert.AreEqual("skin_tone_1", model.Selected.Id);
+
+            model.Tap("skin_tone_2");
+            Assert.AreSame(fifth, model.Tab, "a tap on one of its own items keeps the tab");
+        }
+
+        [Test]
+        public void EveryTab_HasALabel()
+        {
+            foreach (ShopTab tab in ShopTab.All) Assert.IsTrue(Strings.TryGet(tab.LabelKey, out _), tab.LabelKey);
+        }
+
+        [Test]
+        public void ARepeatableProduct_NeverEntersTheWardrobe()
+        {
+            var service = new FakeService();
+            shop = Make(service);
+
+            service.RaiseBought("money_test");
+            service.RaiseRestored("money_test");
+
+            Assert.AreEqual(0, store.Saves);
+            Assert.IsEmpty(said);
+        }
+
         sealed class FakeService : IPurchaseService
         {
-            public IReadOnlyList<string> Inited;
+            public IReadOnlyList<ProductDef> Inited;
 
             public event System.Action<string> Bought;
             public event System.Action<string> Restored;
             public event System.Action Changed;
 
-            public void Init(IReadOnlyList<string> productIds) => Inited = productIds;
+            public void Init(IReadOnlyList<ProductDef> products) => Inited = products;
 
             public bool CanBuy(string productId) => true;
 

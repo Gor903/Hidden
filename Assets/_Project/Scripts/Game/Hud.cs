@@ -17,20 +17,27 @@ namespace Hidden.Game
         [SerializeField] Text caughtTitle;
         [SerializeField] Button caughtButton;
         [SerializeField] Text caughtButtonLabel;
+        [SerializeField] Button caughtShopButton;
+        [SerializeField] Text caughtShopLabel;
         [SerializeField] GameObject escapedPanel;
         [SerializeField] Text escapedTitle;
         [SerializeField] Button escapedButton;
         [SerializeField] Text escapedButtonLabel;
+        [SerializeField] Button escapedShopButton;
+        [SerializeField] Text escapedShopLabel;
 
         Image[] hearts = new Image[0];
         ViewConfig view;
 
         public event Action RestartRequested;
+        public event Action ShopRequested;
 
         public GameObject CaughtPanel => caughtPanel;
         public GameObject EscapedPanel => escapedPanel;
         public Button CaughtButton => caughtButton;
         public Button EscapedButton => escapedButton;
+        public Button CaughtShopButton => caughtShopButton;
+        public Button EscapedShopButton => escapedShopButton;
         public RectTransform HeartRow => heartRow;
         public int HeartCount => hearts.Length;
 
@@ -45,11 +52,13 @@ namespace Hidden.Game
             caughtButtonLabel.text = Strings.Get(Strings.Key.TryAgain);
             escapedTitle.text = Strings.Get(Strings.Key.Escaped);
             escapedButtonLabel.text = Strings.Get(Strings.Key.PlayAgain);
+            caughtShopLabel.text = Strings.Get(Strings.Key.Shop);
+            escapedShopLabel.text = Strings.Get(Strings.Key.Shop);
 
-            caughtButton.onClick.RemoveAllListeners();
-            escapedButton.onClick.RemoveAllListeners();
-            caughtButton.onClick.AddListener(RaiseRestart);
-            escapedButton.onClick.AddListener(RaiseRestart);
+            Listen(caughtButton, RaiseRestart);
+            Listen(escapedButton, RaiseRestart);
+            Listen(caughtShopButton, RaiseShop);
+            Listen(escapedShopButton, RaiseShop);
             Hide();
         }
 
@@ -90,6 +99,14 @@ namespace Hidden.Game
             caughtPanel.SetActive(false);
             escapedPanel.SetActive(false);
         }
+
+        static void Listen(Button button, UnityEngine.Events.UnityAction pressed)
+        {
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(pressed);
+        }
+
+        void RaiseShop() => ShopRequested?.Invoke();
 
         void RaiseRestart() => RestartRequested?.Invoke();
     }

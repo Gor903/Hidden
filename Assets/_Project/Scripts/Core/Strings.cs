@@ -92,7 +92,7 @@ namespace Hidden.Core
             [Key.ItemTone3] = "Tone 3",
             [Key.ItemTone4] = "Tone 4",
             [Key.ItemTone5] = "Tone 5",
-            [Key.ItemClassic] = "Classic",
+            [Key.ItemClassic] = "Classic orange",
             [Key.ItemOldStripes] = "Old stripes",
             [Key.ItemFakeGuard] = "Fake guard",
             [Key.ItemNinja] = "Ninja",
