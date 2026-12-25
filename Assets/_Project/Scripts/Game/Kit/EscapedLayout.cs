@@ -49,6 +49,8 @@ namespace Hidden.Game
         const float TextWidth = 600f;
         const float AmountInset = 30f;
         const float AmountWidth = 200f;
+        // Wider than a row's: the sum is set larger, and a phone's font can be wider than the editor's.
+        const float TotalAmountWidth = 330f;
         const float TotalTextX = 30f;
         const float ButtonHeight = 150f;
         const float ButtonWidth = 480f;
@@ -93,18 +95,20 @@ namespace Hidden.Game
         public Box RowIcon => Icon(IconPixels);
         public Box RowHeart => Icon(HeartPixels);
         public Box RowText => new Box(TextX * Unit, 0f, TextWidth * Unit, RowHeight * Unit);
-        public Box RowAmount => new Box((ConceptWidth - 2f * Side - AmountInset - AmountWidth) * Unit, 0f, AmountWidth * Unit, RowHeight * Unit);
+        public Box RowAmount => Amount(AmountWidth);
 
         // The sum stands where the next row would.
         public Box Total(int rows) => Row(rows);
         public Box TotalLabel => new Box(TotalTextX * Unit, 0f, (TextWidth - TotalTextX) * Unit, RowHeight * Unit);
-        public Box TotalAmount => RowAmount;
+        public Box TotalAmount => Amount(TotalAmountWidth);
         public Box Nothing => At(Side, RowsY, ConceptWidth - 2f * Side, RowHeight);
 
         // The buttons are measured from the real bottom edge, so a tall screen keeps them under the thumb.
         public Box KitButton => Bottom(Side, ButtonWidth, ButtonsTopAboveBottom, ButtonHeight);
         public Box ShopButton => Bottom(ButtonRightX, ButtonWidth, ButtonsTopAboveBottom, ButtonHeight);
         public Box PlayAgain => Bottom(Side, ConceptWidth - 2f * Side, PlayAboveBottom + PlayHeight, PlayHeight);
+
+        Box Amount(float w) => new Box((ConceptWidth - 2f * Side - AmountInset - w) * Unit, 0f, w * Unit, RowHeight * Unit);
 
         Box Icon(float size) => new Box((IconCentreX - size / 2f) * Unit, (RowHeight - size) / 2f * Unit, size * Unit, size * Unit);
 
