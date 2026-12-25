@@ -7,7 +7,7 @@ namespace Hidden.Game
     [CreateAssetMenu(menuName = "Hidden/Figure Art Set")]
     public sealed class FigureArtSet : ScriptableObject
     {
-        public CharacterArt prisoner = new CharacterArt();
+        public PrisonerArt prisoner = new PrisonerArt();
         public CharacterArt officer = new CharacterArt();
         public Sprite lens;
         public Sprite badgeQuestion;
@@ -16,9 +16,9 @@ namespace Hidden.Game
         public Sprite cameraBody;
     }
 
-    // The jointed parts of one person; the side parts face left and the front and back shoes are the wider views.
+    // The jointed parts below the head; the side parts face left and the front and back shoes are the wider views.
     [Serializable]
-    public class CharacterArt
+    public class BodyArt
     {
         public Sprite nearLeg;
         public Sprite farLeg;
@@ -31,6 +31,12 @@ namespace Hidden.Game
         public Sprite torsoSide;
         public Sprite torsoFront;
         public Sprite torsoBack;
+    }
+
+    // The jointed parts of one whole person.
+    [Serializable]
+    public class CharacterArt : BodyArt
+    {
         public Sprite headSide;
         public Sprite headFront;
         public Sprite headBack;

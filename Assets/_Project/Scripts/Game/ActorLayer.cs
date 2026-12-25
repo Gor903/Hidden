@@ -48,6 +48,7 @@ namespace Hidden.Game
         ShotView shot;
         ShockView shock;
         Weapon weapon;
+        DressedArt dressed;
         float shotSeconds;
         float mapHeight;
 
@@ -55,6 +56,13 @@ namespace Hidden.Game
         public FigureClip PlayerClip => player.Animator.Clip;
 
         public FigureClip OfficerClip(int index) => officers[index].Animator.Clip;
+
+        // Stays on through lost lives and new levels, and shows on the player already standing there.
+        public void Wear(Look look)
+        {
+            dressed = art.prisoner.Dress(look);
+            player?.View.Dress(dressed);
+        }
 
         public void Bind(StealthSim sim, GeneratedLevel level, Weapon weapon)
         {
@@ -69,6 +77,7 @@ namespace Hidden.Game
             cameraViews = new CameraView[sim.Cameras.Count];
             cameraSights = new SightView[cameraViews.Length];
 
+            DressedArt uniform = DressedArt.Plain(art.officer);
             int o = 0;
             int c = 0;
             for (int i = 0; i < level.Enemies.Count; i++)
@@ -78,7 +87,7 @@ namespace Hidden.Game
                 {
                     officerSights[o] = NewSight("Officer", o, level.Map, enemy.View);
                     Vec2 start = sim.Officers[o].Pose.Position;
-                    officers[o] = NewPerson("Officer" + o, art.officer, true, view.ringDiameter, start, sim.Officers[o].Pose.Facing);
+                    officers[o] = NewPerson("Officer" + o, uniform, true, view.ringDiameter, start, sim.Officers[o].Pose.Facing);
                     officers[o].View.Carry(weapon);
                     o++;
                 }
@@ -92,11 +101,12 @@ namespace Hidden.Game
 
             shot = new ShotView(transform, disc, spriteMaterial, view);
             shock = new ShockView(transform, art.lens, spriteMaterial, view);
-            player = NewPerson("Player", art.prisoner, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
+            if (dressed == null) dressed = art.prisoner.Dress(Look.Default);
+            player = NewPerson("Player", dressed, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
             Refresh(sim, 0f);
         }
 
-        Person NewPerson(string name, CharacterArt character, bool torch, float ringDiameter, Vec2 at, float facing)
+        Person NewPerson(string name, DressedArt character, bool torch, float ringDiameter, Vec2 at, float facing)
         {
             var person = new Person
             {

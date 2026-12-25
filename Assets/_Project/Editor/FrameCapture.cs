@@ -275,7 +275,7 @@ namespace Hidden.Editor
             AnimationSheet.Who[] who = { AnimationSheet.Who.Prisoner, AnimationSheet.Who.Officer, AnimationSheet.Who.Camera };
             for (int i = 0; i < names.Length; i++)
             {
-                GameObject sheet = AnimationSheet.Build(who[i], art, config.view, disc, square, material, camera);
+                GameObject sheet = AnimationSheet.Build(who[i], art, config.view, disc, square, material, camera, Look.Default);
                 try
                 {
                     Save(directory, names[i], AnimationSheet.WidthPixels, AnimationSheet.HeightPixels(who[i]), canvas, camera);

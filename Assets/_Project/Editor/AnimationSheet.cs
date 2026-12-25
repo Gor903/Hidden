@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Hidden.Editor
 {
-    // Lays out a contact sheet of one character: a row per clip, and four moments of it for each of the four views.
+    // Lays out a contact sheet of one character, the prisoner in a chosen look: a row per clip, and four moments of it for each of the four views.
     public static class AnimationSheet
     {
         public enum Who { Prisoner, Officer, Camera }
@@ -46,8 +46,9 @@ namespace Hidden.Editor
         public static int HeightPixels(Who who) => Mathf.RoundToInt(RowCount(who) * CellHeight * PixelsPerCell);
 
         // Builds the sheet under a new root and points the camera at it; the caller renders it and then destroys the root.
-        public static GameObject Build(Who who, FigureArtSet art, ViewConfig view, Sprite disc, Sprite square, Material material, Camera camera)
+        public static GameObject Build(Who who, FigureArtSet art, ViewConfig view, Sprite disc, Sprite square, Material material, Camera camera, Look look)
         {
+            DressedArt dressed = who == Who.Prisoner ? art.prisoner.Dress(look) : DressedArt.Plain(art.officer);
             int rows = RowCount(who);
             float width = Columns * CellWidth;
             float height = rows * CellHeight;
@@ -69,7 +70,7 @@ namespace Hidden.Editor
                     int viewIndex = c / Moments;
                     int moment = c % Moments;
                     if (who == Who.Camera) PlaceCamera(root.transform, art, view, disc, material, CameraRows[r], ViewDegrees[viewIndex], moment, new Vector2(x, y + CameraRise));
-                    else PlaceFigure(root.transform, who, art, view, disc, material, r, ViewDegrees[viewIndex], moment, new Vector2(x, y), height);
+                    else PlaceFigure(root.transform, who, art, dressed, view, disc, material, r, ViewDegrees[viewIndex], moment, new Vector2(x, y), height);
                 }
             }
 
@@ -79,8 +80,8 @@ namespace Hidden.Editor
             return root;
         }
 
-        static void PlaceFigure(Transform parent, Who who, FigureArtSet art, ViewConfig view, Sprite disc, Material material, int row,
-            float facing, int moment, Vector2 at, float mapHeight)
+        static void PlaceFigure(Transform parent, Who who, FigureArtSet art, DressedArt dressed, ViewConfig view, Sprite disc, Material material,
+            int row, float facing, int moment, Vector2 at, float mapHeight)
         {
             bool torch = who == Who.Officer;
             FigureClip clip = (torch ? OfficerRows : PrisonerRows)[row];
@@ -88,7 +89,7 @@ namespace Hidden.Editor
             FigureAnimator animator = Sample(anim, torch, clip, facing, moment);
 
             float ring = torch ? view.ringDiameter : 2f * new StealthConfig().move.radius;
-            FigureView figure = FigureView.Create(parent, who + "_" + clip + "_" + moment, art, torch ? art.officer : art.prisoner, torch, disc, material, view, ring);
+            FigureView figure = FigureView.Create(parent, who + "_" + clip + "_" + moment, art, dressed, torch, disc, material, view, ring);
             figure.Place(new Vec2(at.x, at.y), mapHeight);
 
             var badge = new BadgeState(anim);

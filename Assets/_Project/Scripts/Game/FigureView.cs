@@ -18,8 +18,10 @@ namespace Hidden.Game
         const float DustHeightUnits = 3f;
         const float OutlineShiftUnits = 8f;
         const int OutlineOrder = -1;
-        // Parts sit two orders apart, which leaves room for the gun right above the hand that holds it.
-        const int OrdersPerPart = 2;
+        const Facing4 NeverShown = (Facing4)(-1);
+        const int GunOrder = 1;
+        // Above the chain, which is worn on the same torso.
+        const int StainOrder = 2;
         internal const float ChestUnits = 45f;
         internal const float LensSpriteWidth = 4f;
         internal const float LensSpriteHeight = 2f;
@@ -37,6 +39,10 @@ namespace Hidden.Game
         readonly Transform root;
         readonly SpriteRenderer[] parts = new SpriteRenderer[FigureRig.PartCount];
         readonly PartPlacement[] placements = new PartPlacement[FigureRig.PartCount];
+        // The worn layers over the body, by WearLayer; empty on the officer.
+        readonly SpriteRenderer[] worn;
+        readonly Transform[] wornTransforms;
+        readonly HeadKind[] wornViews;
         readonly SpriteRenderer outline;
         readonly SpriteRenderer blob;
         readonly SpriteRenderer ring;
@@ -54,21 +60,21 @@ namespace Hidden.Game
         readonly Transform[] dustTransforms = new Transform[2];
         readonly SortingGroup group;
         readonly FigureArtSet set;
-        readonly CharacterArt art;
         readonly ViewConfig view;
         readonly AnimConfig anim;
         readonly bool torch;
         readonly float unit;
-        Facing4 shownFacing = (Facing4)(-1);
+        DressedArt dressed;
+        Facing4 shownFacing = NeverShown;
         int shownHeadTurn = int.MinValue;
         BadgeKind shownBadge = (BadgeKind)(-1);
         float shownBrightness = -1f;
 
-        FigureView(Transform parent, string name, FigureArtSet set, CharacterArt art, bool torch, Sprite disc, Material material,
+        FigureView(Transform parent, string name, FigureArtSet set, DressedArt dressed, bool torch, Sprite disc, Material material,
             ViewConfig view, float ringDiameter)
         {
             this.set = set;
-            this.art = art;
+            this.dressed = dressed;
             this.torch = torch;
             this.view = view;
             anim = view.anim;
@@ -101,6 +107,15 @@ namespace Hidden.Game
             for (int i = 0; i < parts.Length; i++)
                 parts[i] = ViewUtil.Quad(figure.transform, ((FigurePart)i).ToString(), null, material, Color.white, Vector2.zero, Vector2.one, 0);
             parts[(int)FigurePart.Lens].enabled = torch;
+            worn = new SpriteRenderer[torch ? 0 : WearRig.LayerCount];
+            wornTransforms = new Transform[worn.Length];
+            wornViews = new HeadKind[worn.Length];
+            for (int i = 0; i < worn.Length; i++)
+            {
+                worn[i] = ViewUtil.Quad(figure.transform, ((WearLayer)i).ToString(), null, material, Color.white, Vector2.zero, Vector2.one, 0);
+                wornTransforms[i] = worn[i].transform;
+                worn[i].enabled = false;
+            }
             if (!torch)
             {
                 // The wound is on the torso so it falls with the body; the pool lies on the floor under the root.
@@ -125,12 +140,23 @@ namespace Hidden.Game
             grip.enabled = false;
         }
 
-        public static FigureView Create(Transform parent, string name, FigureArtSet set, CharacterArt art, bool torch, Sprite disc,
+        public static FigureView Create(Transform parent, string name, FigureArtSet set, DressedArt dressed, bool torch, Sprite disc,
             Material material, ViewConfig view, float ringDiameter) =>
-            new FigureView(parent, name, set, art, torch, disc, material, view, ringDiameter);
+            new FigureView(parent, name, set, dressed, torch, disc, material, view, ringDiameter);
 
         // World points for a shot's two ends; the muzzle is only there on a figure that carries a gun.
         public Vector2 Muzzle => barrelTransform.TransformPoint(new Vector3(0f, -LensSpriteHeight, 0f));
+
+        // Shows at once on a figure already drawn, in the pose and shade of its last frame.
+        public void Dress(DressedArt next)
+        {
+            dressed = next;
+            if (shownFacing == NeverShown) return;
+            Facing4 facing = shownFacing;
+            shownFacing = NeverShown;
+            Rebuild(facing, shownHeadTurn);
+            PlaceWorn(facing);
+        }
 
         // The weapon is fixed for a life, so it is set once when the figures are built.
         public void Carry(Weapon weapon)
@@ -188,6 +214,7 @@ namespace Hidden.Game
                 t.localScale = new Vector3(p.ScaleX, p.ScaleY, 1f);
             }
 
+            PlaceWorn(facing);
             Tint(animator.HideAmount, lensColor);
             ring.color = ringColor;
             ShowGun(animator.Clip == FigureClip.Aim);
@@ -201,6 +228,7 @@ namespace Hidden.Game
             shownFacing = facing;
             shownHeadTurn = headTurn;
 
+            CharacterArt art = dressed.body;
             HeadKind head = FigureRig.HeadSprite(facing, headTurn, out _);
             bool side = facing == Facing4.Left || facing == Facing4.Right;
             parts[(int)FigurePart.FarLeg].sprite = art.farLeg;
@@ -214,17 +242,37 @@ namespace Hidden.Game
             parts[(int)FigurePart.Lens].sprite = set.lens;
 
             FigurePart[] order = FigureRig.DrawOrder(facing);
-            for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * OrdersPerPart;
-            if (!torch) stain.sortingOrder = parts[(int)FigurePart.Torso].sortingOrder + 1;
+            for (int rank = 0; rank < order.Length; rank++) parts[(int)order[rank]].sortingOrder = rank * WearRig.OrdersPerPart;
+            if (!torch) stain.sortingOrder = parts[(int)FigurePart.Torso].sortingOrder + StainOrder;
             if (torch)
             {
-                int gunOrder = parts[(int)FigurePart.FarArm].sortingOrder + 1;
+                int gunOrder = parts[(int)FigurePart.FarArm].sortingOrder + GunOrder;
                 barrel.sortingOrder = gunOrder;
                 grip.sortingOrder = gunOrder;
             }
 
+            for (int i = 0; i < worn.Length; i++)
+            {
+                var layer = (WearLayer)i;
+                Sprite sprite = WearRig.TryView(layer, facing, headTurn, out wornViews[i]) ? dressed.layers[i].In(wornViews[i]) : null;
+                worn[i].sprite = sprite;
+                worn[i].enabled = sprite != null;
+                worn[i].sortingOrder = parts[(int)WearRig.PartOf(layer, facing)].sortingOrder + WearRig.OrderOffset(layer);
+            }
+
             float shift = facing == Facing4.Left ? -OutlineShiftUnits : facing == Facing4.Right ? OutlineShiftUnits : 0f;
             outlineTransform.localPosition = new Vector3(shift, 0f, 0f);
+        }
+
+        void PlaceWorn(Facing4 facing)
+        {
+            for (int i = 0; i < worn.Length; i++)
+            {
+                PartPlacement p = WearRig.Place((WearLayer)i, facing, wornViews[i], placements);
+                wornTransforms[i].localPosition = new Vector3(p.X, p.Y, 0f);
+                wornTransforms[i].localRotation = Quaternion.Euler(0f, 0f, p.Rotation);
+                wornTransforms[i].localScale = new Vector3(p.ScaleX, p.ScaleY, 1f);
+            }
         }
 
         // Hidden darkens the whole figure rather than fading it, since overlapping see-through parts would show seams.
@@ -236,6 +284,7 @@ namespace Hidden.Game
                 shownBrightness = brightness;
                 var tint = new Color(brightness, brightness, brightness, 1f);
                 for (int i = 0; i < parts.Length; i++) parts[i].color = tint;
+                for (int i = 0; i < worn.Length; i++) worn[i].color = tint;
             }
             if (torch) parts[(int)FigurePart.Lens].color = lensColor;
 
