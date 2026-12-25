@@ -225,6 +225,7 @@ namespace Hidden.Editor
                 problems.AddRange(ManifestCheck.Check(File.ReadAllText(ReleaseSettings.ManifestPath),
                     ReleaseSettings.Permissions, ReleaseSettings.RemovedPermissions, ReleaseSettings.ActivityClass));
 
+            problems.AddRange(VerifyTrustedTime());
             problems.AddRange(VerifyScenes());
             problems.AddRange(VerifyIcons(target));
 
@@ -235,6 +236,19 @@ namespace Hidden.Editor
                 problems.Add($"Version name is '{PlayerSettings.bundleVersion}', expected '{ReleaseSettings.VersionName}'.");
 
             return problems;
+        }
+
+        // Without either the build still succeeds, and every phone waits for a day that never comes.
+        static IEnumerable<string> VerifyTrustedTime()
+        {
+            if (!File.Exists(AndroidDependencies.MainTemplatePath))
+                yield return $"{AndroidDependencies.MainTemplatePath} is missing; the trusted time library would not be in the bundle.";
+            else
+                foreach (string missing in AndroidDependencies.Missing(File.ReadAllText(AndroidDependencies.MainTemplatePath)))
+                    yield return $"{AndroidDependencies.MainTemplatePath} lacks {missing}.";
+
+            if (PlayerSettings.Android.minifyRelease)
+                yield return "Java minification is on; it renames the trusted time classes that the game looks up by name.";
         }
 
         static IEnumerable<string> VerifyGraphicsApis()

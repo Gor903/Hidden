@@ -6,6 +6,7 @@
     "gift": [
         { "id": "bottle", "count": 1 }
     ],
+    "dailyGift": [20, 20, 20, 20, 20, 20, 60],
     "items": [
         { "id": "bottle", "price": 20 },
         { "id": "smoke", "price": 50 },

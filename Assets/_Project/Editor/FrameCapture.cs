@@ -74,6 +74,10 @@ namespace Hidden.Editor
 
         const int HomeWaitTicks = 2400;
         const int MinHomeLetters = 3;
+        const int HomeLevel = 1;
+        const int GiftDay = 2;
+        const float GiftWalkPush = 0.5f;
+        const string GiftSave = "1|money=cash:95|gift=day:1,next:2";
         const int MostHomeTicks = 6000;
         const int MostFirstSeeds = 200;
         const int SortedForPicture = 7;
@@ -257,6 +261,7 @@ namespace Hidden.Editor
             home.Jobs.BackButton.onClick.Invoke();
 
             CaptureHomeSequences(directory, controller, canvas, camera);
+            CaptureGift(directory, controller, canvas, camera);
         }
 
         // Seven pieces are in their baskets and the eighth is in his fingers over its basket.
@@ -286,6 +291,38 @@ namespace Hidden.Editor
             var hand = new LaundryHand(home);
             CaptureSequence(sequence, "11-laundry", controller, canvas, camera, () => home.Sort.Done, hand.Step, home);
             home.Laundry.OkButton.onClick.Invoke();
+        }
+
+        // A day the capture moves by hand.
+        sealed class CaptureDay : IDaySource
+        {
+            public int? Today { get; set; }
+        }
+
+        // His own save on the third gift: waiting, with no internet, and taken; home is bound back to the game's save afterwards.
+        static void CaptureGift(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            HomeController home = controller.Home;
+            var days = new CaptureDay { Today = GiftDay };
+            var save = new PlayerSave(new MemoryWardrobeStore { Text = GiftSave }, controller.Save.Economy, days);
+            SetScreen(controller, canvas, Width, TallHeight);
+            home.Bind(save, days, Seed, HomeLevel);
+            home.Open();
+            for (int i = 0; i < MostHomeTicks && !home.Gift.IsOpen; i++) controller.HomeAdvance(new Vec2(-GiftWalkPush, 0f), Tick);
+            if (!home.Gift.IsOpen) throw new InvalidOperationException("The walk to the bed did not open the gift.");
+            Pair(directory, "62-gift", "63-gift-9x16", controller, canvas, camera, home);
+
+            days.Today = null;
+            home.Gift.Follow();
+            Pair(directory, "64-gift-no-internet", "65-gift-no-internet-9x16", controller, canvas, camera, home);
+
+            days.Today = GiftDay;
+            home.Gift.Follow();
+            home.Gift.TakeButton.onClick.Invoke();
+            Pair(directory, "66-gift-taken", "67-gift-taken-9x16", controller, canvas, camera, home);
+
+            home.Gift.Close();
+            home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel);
         }
 
         // Runs the script until it is done, as the capture's own thumb.

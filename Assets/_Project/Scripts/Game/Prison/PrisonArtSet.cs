@@ -29,6 +29,7 @@ namespace Hidden.Game
         public Sprite laundry_basket;
         public Sprite sign_letter;
         public Sprite sign_alert;
+        public Sprite sign_gift;
 
         public Sprite Job(string id)
         {

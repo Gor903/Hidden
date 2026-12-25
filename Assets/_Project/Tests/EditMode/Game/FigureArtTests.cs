@@ -20,7 +20,7 @@ namespace Hidden.Tests.Game
         const int WearViews = 3;
         const int LooseLevelSprites = 5;
         const int LooseShopSprites = 22;
-        const int LoosePrisonSprites = 18;
+        const int LoosePrisonSprites = 19;
 
         static T Load<T>(string path) where T : ScriptableObject
         {

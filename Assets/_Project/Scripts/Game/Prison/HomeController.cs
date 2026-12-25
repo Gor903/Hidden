@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    // Owns the prison home, its three screens and the job in progress; the game controller only switches between home and a level.
+    // Owns the prison home, its four screens and the job in progress; the game controller only switches between home and a level.
     public sealed class HomeController : MonoBehaviour
     {
         [SerializeField] HiddenConfig config;
@@ -12,6 +12,7 @@ namespace Hidden.Game
         [SerializeField] HomeScreen screen;
         [SerializeField] JobsScreen jobs;
         [SerializeField] LaundryScreen laundry;
+        [SerializeField] GiftScreen gift;
 
         PlayerSave save;
         Rng seeds;
@@ -21,6 +22,8 @@ namespace Hidden.Game
         // The job runs for a prisoner who asked, or from the list, which then waits and comes back.
         bool fromPrisoner;
         bool listWaits;
+        // How long home has gone without a known day, which the bed waits out before it says there is no internet.
+        float unknownFor;
 
         public event Action EscapeRequested;
         public event Action KitRequested;
@@ -34,7 +37,8 @@ namespace Hidden.Game
         public HomeScreen Screen => screen;
         public JobsScreen Jobs => jobs;
         public LaundryScreen Laundry => laundry;
-        public bool Blocked => jobs.IsOpen || laundry.IsOpen;
+        public GiftScreen Gift => gift;
+        public bool Blocked => jobs.IsOpen || laundry.IsOpen || gift.IsOpen;
         // Set by the game: true while a screen of its own, such as the shop, lies over the prison.
         public Func<bool> Covered { get; set; }
 
@@ -52,9 +56,12 @@ namespace Hidden.Game
             Sim = null;
             Sort = null;
             fromPrisoner = listWaits = false;
+            unknownFor = 0f;
             screen.Bind(level);
             jobs.Bind(save, days);
             laundry.Bind();
+            gift.Bind(save);
+            gift.Wear(look);
             screen.Wear(look);
             screen.ShowMoney(save.Money);
             Hook();
@@ -70,6 +77,7 @@ namespace Hidden.Game
             jobs.WorkRequested += Work;
             laundry.Finished += Finish;
             laundry.Left += Leave;
+            gift.Closed += GiftClosed;
         }
 
         void Unhook()
@@ -82,6 +90,7 @@ namespace Hidden.Game
             jobs.WorkRequested -= Work;
             laundry.Finished -= Finish;
             laundry.Left -= Leave;
+            gift.Closed -= GiftClosed;
         }
 
         // Stays on through a rebuild and shows on the player already standing there.
@@ -90,6 +99,7 @@ namespace Hidden.Game
             look = worn;
             prisonView.Wear(look);
             screen.Wear(look);
+            gift.Wear(look);
         }
 
         public void ShowMoney(int amount) => screen.ShowMoney(amount);
@@ -106,6 +116,7 @@ namespace Hidden.Game
             }
             else Sim.ReturnHome();
             open = true;
+            RefreshGift(0f);
             prisonView.Refresh(Sim, 0f);
             screen.HideSeen();
             screen.Show();
@@ -124,6 +135,11 @@ namespace Hidden.Game
             }
             fromPrisoner = listWaits = false;
             jobs.Hide();
+            if (gift.IsOpen)
+            {
+                gift.Hide();
+                Sim.LeaveBed();
+            }
             screen.HideSeen();
             screen.Hide();
             prisonView.gameObject.SetActive(false);
@@ -133,12 +149,14 @@ namespace Hidden.Game
         {
             if (!open) return;
             PrisonState before = Sim.State;
+            RefreshGift(dt);
             Sim.Tick(stick, dt);
             prisonView.Refresh(Sim, dt);
             screen.MoveYou(Sim.PlayerPosition);
             if (before == Sim.State) return;
             if (Sim.State == PrisonState.Seen) screen.ShowSeen(Sim.LostRoom >= 0);
             else if (Sim.State == PrisonState.AtPrisoner) StartLaundry(true);
+            else if (Sim.State == PrisonState.AtBed) gift.Open();
         }
 
         public void Relayout()
@@ -146,6 +164,22 @@ namespace Hidden.Game
             screen.Relayout();
             if (jobs.IsOpen) jobs.Relayout();
             if (laundry.IsOpen) laundry.Refit();
+            if (gift.IsOpen) gift.Relayout();
+        }
+
+        // The envelope lies on his bed while a gift is ready, and once the day stays unknown past the grace, so the bed can ask for internet.
+        void RefreshGift(float dt)
+        {
+            GiftState state = save.Gift;
+            unknownFor = state == GiftState.NoDay ? unknownFor + dt : 0f;
+            Sim.GiftWaits = state == GiftState.Ready || state == GiftState.NoDay && unknownFor >= config.prison.giftGraceSeconds;
+            prisonView.ShowGift(Sim.GiftWaits);
+        }
+
+        void GiftClosed()
+        {
+            Sim.LeaveBed();
+            RefreshGift(0f);
         }
 
         void StartLaundry(bool prisoner)
@@ -191,7 +225,7 @@ namespace Hidden.Game
         // Paid on the last piece, so closing the game on the button loses nothing.
         void Finish()
         {
-            save.FinishJob(JobCatalogue.Laundry);
+            laundry.ShowPaid(save.FinishJob(JobCatalogue.Laundry));
             if (fromPrisoner) Sim.EndJob(true);
         }
 

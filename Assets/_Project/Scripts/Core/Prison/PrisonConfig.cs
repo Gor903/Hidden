@@ -38,6 +38,10 @@ namespace Hidden.Core
         // How far along his first leg, away from the player's cell, the guard begins.
         public float patrolStart = 0.5f;
         public float reachDistance = 1.2f;
+        // From the middle of the bed along the outer wall; a start inside it would open the gift by itself.
+        public float bedReach = 1f;
+        // How long home waits for the day before the bed says there is no internet.
+        public float giftGraceSeconds = 3f;
         public float firstLetterSeconds = 3f;
         public float letterMinSeconds = 6f;
         public float letterMaxSeconds = 14f;

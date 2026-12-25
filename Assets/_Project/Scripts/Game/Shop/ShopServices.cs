@@ -34,19 +34,37 @@ namespace Hidden.Game
             return new ShopServices(store, new EditorPurchaseService(), Application.isPlaying ? (IDaySource)new EditorDays() : new UnknownDay());
         }
 #else
-        // No clock is trusted yet, so a phone never starts a day over.
-        public static ShopServices Create() => new ShopServices(new PrefsWardrobeStore(PlayerSaveKey), new NullPurchaseService(), new UnknownDay());
+        public static ShopServices Create() => new ShopServices(new PrefsWardrobeStore(PlayerSaveKey), new NullPurchaseService(), PlayerDays());
+
+#if UNITY_ANDROID
+        static IDaySource PlayerDays() => new TrustedDays(new PlayTrustedClock(), () => Time.realtimeSinceStartupAsDouble);
+#else
+        // A desktop build has nobody to ask, and the computer's own clock is not trusted.
+        static IDaySource PlayerDays() => new UnknownDay();
+#endif
 #endif
     }
 
 #if UNITY_EDITOR
-    // The editor's own day, moved by hand from a menu so the daily job counts can be tried; the phone's clock is never read.
+    // The editor's own day, moved by hand from a menu so daily things can be tried; no clock is read.
     public sealed class EditorDays : IDaySource
     {
         public const string Key = "editor_day";
+        public const string OfflineKey = "editor_no_internet";
         const int FirstDay = 1;
 
-        public int? Today => PlayerPrefs.GetInt(Key, FirstDay);
+        // Stands in for a phone that has had no internet since it started.
+        public static bool Offline
+        {
+            get => PlayerPrefs.GetInt(OfflineKey, 0) != 0;
+            set
+            {
+                PlayerPrefs.SetInt(OfflineKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public int? Today => Offline ? (int?)null : PlayerPrefs.GetInt(Key, FirstDay);
 
         public static int Next()
         {

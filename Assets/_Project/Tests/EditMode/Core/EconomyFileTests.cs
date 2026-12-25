@@ -37,6 +37,14 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void TheLastDailyGift_IsTheBiggest_AndTheOthersAreAlike()
+        {
+            int[] gifts = Shipped().dailyGift;
+            for (int i = 1; i < gifts.Length - 1; i++) Assert.AreEqual(gifts[0], gifts[i]);
+            Assert.Greater(gifts[gifts.Length - 1], gifts[0]);
+        }
+
+        [Test]
         public void ABrokenFile_NamesEveryProblem()
         {
             EconomyDef def = TestEconomy.Def();

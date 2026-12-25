@@ -15,6 +15,8 @@ namespace Hidden.Game
         public const float BarsWidth = 20f;
         // Concept pixels per art unit of the furniture, the props and the letters.
         public const float FurniturePixels = 2f;
+        // Concept pixels per art unit of the gift envelope on his bed.
+        public const float GiftPixels = 1.35f;
         // The darker face of the wall at the top of a cell.
         public const float FrontHeight = 18f;
         public const float DoorwayHeight = 102f;
@@ -29,6 +31,8 @@ namespace Hidden.Game
         const float PropRight = 66f;
         const float PropDown = 116f;
         const float DoorwayDown = 160f;
+        const float GiftRight = 49f;
+        const float GiftDown = 90f;
         const float LetterLeft = -104f;
         const float LetterRight = 96f;
         const float LetterUp = 44f;
@@ -63,6 +67,11 @@ namespace Hidden.Game
 
         // The top of the gap in the bars where the cell's door is.
         public static float DoorwayY(int room) => CellY(room) + DoorwayDown;
+
+        // The middle of the gift envelope, on the pillow end of his bed, in the concept's pixels.
+        public static float GiftX => BedX(0) + GiftRight;
+
+        public static float GiftY => CellY(0) + GiftDown;
 
         // The middle of a request bubble over a prisoner's head, on the side that has room.
         public static float LetterX(int room) => FeetX(room) + (OnTheLeft(room) ? LetterLeft : LetterRight);

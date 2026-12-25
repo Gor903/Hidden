@@ -15,6 +15,7 @@ namespace Hidden.Tests.Core
             kindsPerLevel = 2,
             eachPerLevel = 2,
             gift = new[] { new GiftDef { id = "bottle", count = 1 } },
+            dailyGift = new[] { 2, 3, 4, 5, 6, 7, 30 },
             items = new[]
             {
                 new PriceDef { id = "bottle", price = BottlePrice }, new PriceDef { id = "smoke", price = 3 }, new PriceDef { id = "jammer", price = 5 },

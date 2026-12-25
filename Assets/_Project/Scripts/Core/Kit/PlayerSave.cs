@@ -3,13 +3,16 @@ using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // The one owner of the save: clothes, money, won levels and job counts share a single text, so only one object may read and write it.
+    // The one owner of the save: clothes, money, won levels, job counts and the daily gift share a single text, so only one object may read and write it.
     public sealed class PlayerSave
     {
+        const string GiftSource = "daily_gift";
+
         readonly IWardrobeStore store;
         readonly Wallet wallet;
         readonly LevelRecord levels;
         readonly JobRecord jobs;
+        readonly GiftRecord gift;
         readonly IDaySource days;
 
         public Wardrobe Wardrobe { get; }
@@ -30,6 +33,7 @@ namespace Hidden.Core
             wallet = Wallet.Load(Wardrobe.Money, economy);
             levels = LevelRecord.Load(Wardrobe.Levels);
             jobs = JobRecord.Load(Wardrobe.Jobs);
+            gift = GiftRecord.Load(Wardrobe.Gift);
         }
 
         public int Owned(KitItem item) => wallet.Owned(item);
@@ -84,6 +88,21 @@ namespace Hidden.Core
             return pay;
         }
 
+        public GiftState Gift => gift.StateOn(days.Today);
+
+        // Which of the seven gifts the state is about, from 0.
+        public int GiftIndex => gift.IndexOn(days.Today);
+
+        // The money and the day go in one write, so closing the game neither loses a gift nor gives it twice; false when none is ready.
+        public bool TakeGift()
+        {
+            int? today = days.Today;
+            int index = gift.IndexOn(today);
+            if (!today.HasValue || !gift.Take(today.Value)) return false;
+            if (!Earn(GiftSource, Economy.dailyGift[index])) Write();
+            return true;
+        }
+
         public bool Take(KitItem item) => Saved(wallet.Take(item));
 
         public bool Leave(KitItem item) => Saved(wallet.Leave(item));
@@ -93,6 +112,7 @@ namespace Hidden.Core
             Wardrobe.Money = wallet.Save();
             Wardrobe.Levels = levels.Save();
             Wardrobe.Jobs = jobs.Save();
+            Wardrobe.Gift = gift.Save();
             store.Save(Wardrobe.Save());
         }
 

@@ -16,6 +16,7 @@ namespace Hidden.Editor
         {
             PlayerPrefs.DeleteKey(ShopServices.EditorSaveKey);
             PlayerPrefs.DeleteKey(EditorDays.Key);
+            EditorDays.Offline = false;
             PlayerPrefs.Save();
             Debug.Log("[Hidden] the editor's purchases, money and items are gone; play mode shows it from the next start");
         }
@@ -25,7 +26,18 @@ namespace Hidden.Editor
         static bool CanReset() => !EditorApplication.isPlaying;
 
         [MenuItem("Hidden/Next Day")]
-        public static void NextDay() => Debug.Log("[Hidden] the editor's day is now " + EditorDays.Next() + "; play mode counts jobs from the next start");
+        public static void NextDay() => Debug.Log("[Hidden] the editor's day is now " + EditorDays.Next() + (EditorDays.Offline ? ", but No Internet is on and hides it" : ""));
+
+        // Shows what a phone without internet shows, also while the game runs.
+        [MenuItem("Hidden/No Internet")]
+        public static void ToggleOffline() => EditorDays.Offline = !EditorDays.Offline;
+
+        [MenuItem("Hidden/No Internet", true)]
+        static bool MarkOffline()
+        {
+            Menu.SetChecked("Hidden/No Internet", EditorDays.Offline);
+            return true;
+        }
 
         // This assembly is built for the editor only, so no phone build has a way to make money.
         [MenuItem("Hidden/Add 1000 Game Money")]
