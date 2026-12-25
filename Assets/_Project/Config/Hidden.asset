@@ -251,6 +251,22 @@ MonoBehaviour:
       gate: {r: 0.3372549, g: 0.38039216, b: 0.45882353, a: 1}
       gateOpen: {r: 0.5921569, g: 0.76862746, b: 0.34901962, a: 1}
       unlitAlpha: 0.35
+    prison:
+      figureHeight: 1.92
+      blobWidth: 0.72
+      ringDiameter: 1.1
+      beltSpeed: 900
+      dimAlpha: 0.72
+      ownRingAlpha: 0.6
+      breathStaggerSeconds: 0.37
+      corridor: {r: 0.12156863, g: 0.15294118, b: 0.20784314, a: 1}
+      bars: {r: 0.22745098, g: 0.2627451, b: 0.32941177, a: 1}
+      ownCell: {r: 0.17254902, g: 0.22745098, b: 0.20392157, a: 1}
+      tag: {r: 0.0627451, g: 0.078431375, b: 0.11372549, a: 1}
+      dim: {r: 0.0627451, g: 0.078431375, b: 0.11372549, a: 1}
+      laundryWall: {r: 0.27450982, g: 0.3137255, b: 0.39607844, a: 1}
+      beltTop: {r: 0.5529412, g: 0.5882353, b: 0.65882355, a: 1}
+      barFill: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
     frontFaceFraction: 0.22
     ringDiameter: 1.15
     cameraSize: 0.55
@@ -291,3 +307,36 @@ MonoBehaviour:
     panel: {r: 0.106, g: 0.133, b: 0.188, a: 0.94}
     button: {r: 0.5921569, g: 0.76862746, b: 0.34901962, a: 1}
     buttonText: {r: 0.078431375, g: 0.101960786, b: 0.0627451, a: 1}
+  prison:
+    map:
+    - '#############'
+    - '#C..C#.#C..C#'
+    - '#C...#.#...C#'
+    - '#C.P.....C.C#'
+    - '######.######'
+    - '#C..C#.#C..C#'
+    - '#C...#.#...C#'
+    - '#C.C.....C.C#'
+    - '######.######'
+    - '#C..C#.#C..C#'
+    - '#C...#.#...C#'
+    - '#C.C.....C.C#'
+    - '######.######'
+    - '#C..C#.#C..C#'
+    - '#C...#.#...C#'
+    - '#C.C.....C.C#'
+    - '######.######'
+    - '#C..C#.#C..C#'
+    - '#C...#.#...C#'
+    - '#C.C.....C.C#'
+    - '#############'
+    corridorHalfWidth: 0.88
+    patrolSpeed: 1.5
+    patrolWaitSeconds: 1.5
+    patrolStart: 0.5
+    reachDistance: 1.2
+    firstLetterSeconds: 3
+    letterMinSeconds: 6
+    letterMaxSeconds: 14
+    lettersAtOnce: 5
+    laundryEach: 4

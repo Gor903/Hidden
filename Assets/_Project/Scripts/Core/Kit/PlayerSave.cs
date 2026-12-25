@@ -3,12 +3,14 @@ using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // The one owner of the save: clothes, money and won levels share a single text, so only one object may read and write it.
+    // The one owner of the save: clothes, money, won levels and job counts share a single text, so only one object may read and write it.
     public sealed class PlayerSave
     {
         readonly IWardrobeStore store;
         readonly Wallet wallet;
         readonly LevelRecord levels;
+        readonly JobRecord jobs;
+        readonly IDaySource days;
 
         public Wardrobe Wardrobe { get; }
         public EconomyDef Economy { get; }
@@ -19,13 +21,15 @@ namespace Hidden.Core
         // Who paid and how much really arrived, once it is saved.
         public event Action<string, int> Earned;
 
-        public PlayerSave(IWardrobeStore store, EconomyDef economy)
+        public PlayerSave(IWardrobeStore store, EconomyDef economy, IDaySource days = null)
         {
             this.store = store;
+            this.days = days ?? new UnknownDay();
             Economy = economy;
             Wardrobe = Wardrobe.Load(store.Load());
             wallet = Wallet.Load(Wardrobe.Money, economy);
             levels = LevelRecord.Load(Wardrobe.Levels);
+            jobs = JobRecord.Load(Wardrobe.Jobs);
         }
 
         public int Owned(KitItem item) => wallet.Owned(item);
@@ -63,6 +67,23 @@ namespace Hidden.Core
             Write();
         }
 
+        // What finishing the job would pay now; halves round up.
+        public int JobPay(string job)
+        {
+            int pay = Economy.JobPay(job);
+            if (jobs.Done(job, days.Today) < Economy.jobsAtFullPayPerDay) return pay;
+            return (int)Math.Round((double)pay * Economy.laterJobShare, MidpointRounding.AwayFromZero);
+        }
+
+        // The money and the count go in one write, so closing the game neither loses a pay nor gives a full one twice; returns the pay.
+        public int FinishJob(string job)
+        {
+            int pay = JobPay(job);
+            jobs.Finish(job, days.Today);
+            if (!Earn(job, pay)) Write();
+            return pay;
+        }
+
         public bool Take(KitItem item) => Saved(wallet.Take(item));
 
         public bool Leave(KitItem item) => Saved(wallet.Leave(item));
@@ -71,6 +92,7 @@ namespace Hidden.Core
         {
             Wardrobe.Money = wallet.Save();
             Wardrobe.Levels = levels.Save();
+            Wardrobe.Jobs = jobs.Save();
             store.Save(Wardrobe.Save());
         }
 

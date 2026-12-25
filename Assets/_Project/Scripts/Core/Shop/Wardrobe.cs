@@ -12,6 +12,7 @@ namespace Hidden.Core
         const string WornPrefix = "worn=";
         const string MoneyPrefix = "money=";
         const string LevelsPrefix = "levels=";
+        const string JobsPrefix = "jobs=";
         const char PartSeparator = '|';
         const char ItemSeparator = ',';
         const int MaxIdLength = 64;
@@ -34,6 +35,9 @@ namespace Hidden.Core
 
         // The won levels' part, null or empty when none was won; only carried too.
         public string Levels { get; set; }
+
+        // The job counts' part, null or empty before the first job; only carried too.
+        public string Jobs { get; set; }
 
         public bool Owns(string id)
         {
@@ -83,6 +87,7 @@ namespace Hidden.Core
             // The wallet's own text is always shorter; only a damaged one that no wallet has read can be this long.
             if (Money != null && Money.Length <= MaxKeptLength) sections.Add(MoneyPrefix + Money);
             if (!string.IsNullOrEmpty(Levels) && Levels.Length <= MaxKeptLength) sections.Add(LevelsPrefix + Levels);
+            if (!string.IsNullOrEmpty(Jobs) && Jobs.Length <= MaxKeptLength) sections.Add(JobsPrefix + Jobs);
             sections.AddRange(kept);
             return string.Join(PartSeparator.ToString(), sections);
         }
@@ -103,6 +108,7 @@ namespace Hidden.Core
                 else if (section.StartsWith(WornPrefix, StringComparison.Ordinal)) worn.Add(section.Substring(WornPrefix.Length));
                 else if (section.StartsWith(MoneyPrefix, StringComparison.Ordinal)) wardrobe.ReadMoney(section.Substring(MoneyPrefix.Length));
                 else if (section.StartsWith(LevelsPrefix, StringComparison.Ordinal)) wardrobe.ReadLevels(section.Substring(LevelsPrefix.Length));
+                else if (section.StartsWith(JobsPrefix, StringComparison.Ordinal)) wardrobe.ReadJobs(section.Substring(JobsPrefix.Length));
                 else if (IsSection(section) && keptLength + section.Length <= MaxKeptLength)
                 {
                     keptLength += section.Length;
@@ -119,6 +125,8 @@ namespace Hidden.Core
         void ReadMoney(string text) => Money = Money == null ? text : Money + ItemSeparator + text;
 
         void ReadLevels(string text) => Levels = Levels == null ? text : Levels + ItemSeparator + text;
+
+        void ReadJobs(string text) => Jobs = Jobs == null ? text : Jobs + ItemSeparator + text;
 
         void ReadOwned(string ids)
         {

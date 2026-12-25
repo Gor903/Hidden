@@ -32,12 +32,13 @@ namespace Hidden.Editor
         const float LabelInset = 48f;
         const int PanelTitleSize = 88;
         const int ButtonLabelSize = 60;
-        static readonly Vector2 PanelSize = new Vector2(780f, 910f);
+        static readonly Vector2 PanelSize = new Vector2(780f, 1090f);
         static readonly Vector2 ButtonSize = new Vector2(540f, 150f);
         const float PanelTitleHeight = 260f;
-        const float PanelButtonInset = 430f;
-        const float PanelKitInset = 250f;
-        const float PanelShopInset = 70f;
+        const float PanelButtonInset = 610f;
+        const float PanelKitInset = 430f;
+        const float PanelShopInset = 250f;
+        const float PanelBackInset = 70f;
         const float MoneyFontFraction = 0.35f;
         const float BillHeightFraction = 0.28f;
         const int MinMoneyFont = 20;
@@ -59,6 +60,8 @@ namespace Hidden.Editor
             if (figureArt == null) throw new InvalidOperationException("Figure art missing at " + FigureArtBuilder.SetPath + "; run FigureArtBuilder first.");
             var shopArt = AssetDatabase.LoadAssetAtPath<ShopArtSet>(FigureArtBuilder.ShopSetPath);
             if (shopArt == null) throw new InvalidOperationException("Shop art missing at " + FigureArtBuilder.ShopSetPath + "; run FigureArtBuilder first.");
+            var prisonArt = AssetDatabase.LoadAssetAtPath<PrisonArtSet>(FigureArtBuilder.PrisonSetPath);
+            if (prisonArt == null) throw new InvalidOperationException("Prison art missing at " + FigureArtBuilder.PrisonSetPath + "; run FigureArtBuilder first.");
             Material spriteMaterial = LoadOrCreateMaterial(SpriteMaterialPath, SpriteShader);
             Material coneMaterial = LoadOrCreateMaterial(ConeMaterialPath, ConeShader);
 
@@ -99,7 +102,29 @@ namespace Hidden.Editor
             KitScreen kitScreen;
             EscapedScreen escaped;
             KitHud kitHud;
-            BuildUi(config, square, disc, heart, shopArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop);
+            HomeScreen homeScreen;
+            JobsScreen jobsScreen;
+            LaundryScreen laundryScreen;
+            BuildUi(config, square, disc, heart, shopArt, prisonArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
+                out homeScreen, out jobsScreen, out laundryScreen);
+
+            // Asleep until the game opens it, so the level's own world is the only one drawn before that.
+            var prison = Child(game, "Prison");
+            var prisonView = Child(prison, "View").AddComponent<PrisonView>();
+            Set(prisonView, "config", config);
+            Set(prisonView, "art", figureArt);
+            Set(prisonView, "prisonArt", prisonArt);
+            Set(prisonView, "square", square);
+            Set(prisonView, "disc", disc);
+            Set(prisonView, "spriteMaterial", spriteMaterial);
+            Set(prisonView, "coneMaterial", coneMaterial);
+            prisonView.gameObject.SetActive(false);
+            var home = prison.AddComponent<HomeController>();
+            Set(home, "config", config);
+            Set(home, "prisonView", prisonView);
+            Set(home, "screen", homeScreen);
+            Set(home, "jobs", jobsScreen);
+            Set(home, "laundry", laundryScreen);
             BuildEventSystem();
 
             Set(controller, "config", config);
@@ -113,6 +138,7 @@ namespace Hidden.Editor
             Set(controller, "kitHud", kitHud);
             Set(controller, "kitScreen", kitScreen);
             Set(controller, "escaped", escaped);
+            Set(controller, "home", home);
             Set(controller, "hud", hud);
             Set(controller, "shop", shop);
             Set(controller, "boardCamera", camera);
@@ -122,8 +148,9 @@ namespace Hidden.Editor
                 throw new InvalidOperationException("Could not save " + ScenePath);
         }
 
-        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt,
-            out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop)
+        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt,
+            out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop,
+            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -177,7 +204,7 @@ namespace Hidden.Editor
             float barHeight = ReferenceResolution.y * view.topBarFraction;
 
             Panel(safe, "CaughtPanel", config, square, font, out GameObject caught, out Text caughtTitle, out Button caughtButton, out Text caughtLabel,
-                out Button caughtShop, out Text caughtShopLabel, out Button caughtKit, out Text caughtKitLabel);
+                out Button caughtShop, out Text caughtShopLabel, out Button caughtKit, out Text caughtKitLabel, out Button caughtBack, out Text caughtBackLabel);
 
             hud = canvasObject.AddComponent<Hud>();
             Set(hud, "levelLabel", label);
@@ -195,6 +222,10 @@ namespace Hidden.Editor
             Set(hud, "caughtShopLabel", caughtShopLabel);
             Set(hud, "caughtKitButton", caughtKit);
             Set(hud, "caughtKitLabel", caughtKitLabel);
+            Set(hud, "caughtBackButton", caughtBack);
+            Set(hud, "caughtBackLabel", caughtBackLabel);
+            Set(hud, "topBar", bar.gameObject);
+            Set(hud, "safeArea", safe);
 
             var stickObject = new GameObject("Stick", typeof(RectTransform));
             stickObject.transform.SetParent(canvasObject.transform, false);
@@ -223,10 +254,21 @@ namespace Hidden.Editor
             Set(itemButtons, "disc", disc);
             kitHud = itemButtons;
 
+            // Over the level's own buttons, which it replaces, and under the stick, which walks the player around it.
+            homeScreen = FullScreen<HomeScreen>(canvasObject, "Home", config, square, font, shopArt, prisonArt);
+            homeScreen.transform.SetSiblingIndex(stickObject.transform.GetSiblingIndex());
+            homeScreen.gameObject.SetActive(false);
+
             // Under the kit and the shop, which open over it from its buttons.
             escaped = FullScreen<EscapedScreen>(canvasObject, "Escaped", config, square, font, shopArt);
             Set(escaped, "heart", heart);
             escaped.gameObject.SetActive(false);
+
+            // Over the end screen and the home, so a job opens from either; the kit and the shop still open over them.
+            jobsScreen = FullScreen<JobsScreen>(canvasObject, "Jobs", config, square, font, shopArt, prisonArt);
+            jobsScreen.gameObject.SetActive(false);
+            laundryScreen = FullScreen<LaundryScreen>(canvasObject, "Laundry", config, square, font, shopArt, prisonArt);
+            laundryScreen.gameObject.SetActive(false);
 
             kitScreen = FullScreen<KitScreen>(canvasObject, "KitScreen", config, square, font, shopArt);
             kitScreen.gameObject.SetActive(false);
@@ -236,7 +278,8 @@ namespace Hidden.Editor
             shop.gameObject.SetActive(false);
         }
 
-        static T FullScreen<T>(GameObject canvas, string name, HiddenConfig config, Sprite square, Font font, ShopArtSet art) where T : MonoBehaviour
+        static T FullScreen<T>(GameObject canvas, string name, HiddenConfig config, Sprite square, Font font, ShopArtSet art, PrisonArtSet prisonArt = null)
+            where T : MonoBehaviour
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(canvas.transform, false);
@@ -246,11 +289,13 @@ namespace Hidden.Editor
             Set(made, "art", art);
             Set(made, "square", square);
             Set(made, "font", font);
+            if (prisonArt != null) Set(made, "prisonArt", prisonArt);
             return made;
         }
 
         static void Panel(GameObject parent, string name, HiddenConfig config, Sprite square, Font font,
-            out GameObject panel, out Text title, out Button button, out Text buttonLabel, out Button shopButton, out Text shopLabel, out Button kitButton, out Text kitLabel)
+            out GameObject panel, out Text title, out Button button, out Text buttonLabel, out Button shopButton, out Text shopLabel, out Button kitButton, out Text kitLabel,
+            out Button backButton, out Text backLabel)
         {
             ViewConfig view = config.view;
             Image background = NewImage(parent, name, square, view.panel);
@@ -269,6 +314,10 @@ namespace Hidden.Editor
             button = PanelButton(panel, "Button", square, font, view.button, view.buttonText, PanelButtonInset, out buttonLabel);
             kitButton = PanelButton(panel, "KitButton", square, font, view.wall, view.text, PanelKitInset, out kitLabel);
             shopButton = PanelButton(panel, "ShopButton", square, font, view.wall, view.text, PanelShopInset, out shopLabel);
+            backButton = PanelButton(panel, "BackButton", square, font, view.wall, view.text, PanelBackInset, out backLabel);
+            backLabel.resizeTextForBestFit = true;
+            backLabel.resizeTextMinSize = MinMoneyFont;
+            backLabel.resizeTextMaxSize = ButtonLabelSize;
             panel.SetActive(false);
         }
 

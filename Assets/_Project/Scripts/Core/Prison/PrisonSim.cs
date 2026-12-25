@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hidden.Core
+{
+    // The walk around the prison: cells are always safe, being seen in the corridor costs one request and nothing else.
+    public sealed class PrisonSim
+    {
+        const int Nobody = -1;
+
+        readonly PrisonConfig config;
+        readonly StealthConfig stealth;
+        readonly List<Cell> path;
+        readonly GridPath.Scratch scratch;
+        // The prisoner whose job was just left; he waits until the player has stepped away from him.
+        int leftRoom = Nobody;
+
+        public PrisonMap Map { get; }
+        public Letters Letters { get; }
+        public Officer Guard { get; private set; }
+        public Vec2 PlayerPosition { get; private set; }
+        public Stance Stance { get; private set; }
+        public PrisonState State { get; private set; }
+        // Whose request being seen cost, or -1 when nobody was asking.
+        public int LostRoom { get; private set; } = Nobody;
+        // Who is giving the job while the state is AtPrisoner.
+        public int JobRoom { get; private set; } = Nobody;
+        public bool PlayerSafe => Map.RoomAt(PlayerPosition) != PrisonMap.Corridor;
+
+        public PrisonSim(PrisonConfig config, StealthConfig stealth, ulong seed)
+        {
+            this.config = config;
+            this.stealth = stealth;
+            Map = new PrisonMap(config);
+            Letters = new Letters(config, new Rng(seed));
+            path = new List<Cell>(Map.Floor.Width * Map.Floor.Height);
+            scratch = new GridPath.Scratch(Map.Floor);
+            ReturnHome();
+        }
+
+        // The player in his own cell and the guard calm and walking away; the open requests stay.
+        public void ReturnHome()
+        {
+            PlayerPosition = Map.Home;
+            Stance = Stance.Still;
+            State = PrisonState.Walking;
+            JobRoom = leftRoom = Nobody;
+            Guard = new Officer(Map.Sight, Patrol(), stealth.officer.View(), stealth);
+        }
+
+        PatrolSchedule Patrol()
+        {
+            float leg = Vec2.Distance(Map.PatrolTop, Map.PatrolBottom) / config.patrolSpeed;
+            return new PatrolSchedule(new[] { Map.PatrolTop, Map.PatrolBottom }, config.patrolSpeed, config.patrolWaitSeconds,
+                stealth.officer.turnSpeed, leg * config.patrolStart);
+        }
+
+        public void Tick(Vec2 stick, float dt)
+        {
+            if (State != PrisonState.Walking) return;
+            Move(stick, dt);
+            int room = Map.RoomAt(PlayerPosition);
+            Watch(room == PrisonMap.Corridor, dt);
+            if (State != PrisonState.Walking) return;
+            Letters.Tick(dt, room);
+            Meet(room);
+        }
+
+        void Move(Vec2 stick, float dt)
+        {
+            float push = stick.Length;
+            Stance = MoveModel.StanceOf(push, stealth.move);
+            if (Stance == Stance.Still) return;
+            float distance = MoveModel.SpeedOf(Stance, stealth.move) * dt;
+            PlayerPosition = MoveModel.Slide(Map.Floor, PlayerPosition, stick * (distance / push), stealth.move.radius);
+        }
+
+        // A player in a cell does not exist for the guard, whatever the lines of sight say; even a touch needs the corridor.
+        void Watch(bool exposed, float dt)
+        {
+            Vec2 at = exposed ? Map.ToSight(PlayerPosition) : new Vec2(float.MaxValue, float.MaxValue);
+            Guard.Tick(at, exposed ? MoveModel.RangeMultiplier(Stance, false, stealth.visibility) : 0f, dt);
+            if (!exposed || Guard.State != OfficerState.Alert) return;
+            LostRoom = Nearest();
+            if (LostRoom != Nobody) Letters.Remove(LostRoom);
+            ReturnHome();
+            State = PrisonState.Seen;
+        }
+
+        // The open request with the shortest walk from the player, or -1.
+        int Nearest()
+        {
+            int best = Nobody;
+            int shortest = int.MaxValue;
+            for (int room = 1; room < PrisonMap.Rooms; room++)
+            {
+                if (!Letters.Open(room) || !GridPath.Find(Map.Floor, Cell.Of(PlayerPosition), Cell.Of(Map.Spot(room)), path, scratch)) continue;
+                if (path.Count >= shortest) continue;
+                shortest = path.Count;
+                best = room;
+            }
+            return best;
+        }
+
+        void Meet(int room)
+        {
+            bool near = room > 0 && Vec2.Distance(PlayerPosition, Map.Prisoner(room)) <= config.reachDistance;
+            if (!near) leftRoom = Nobody;
+            else if (Letters.Open(room) && room != leftRoom)
+            {
+                Stance = Stance.Still;
+                JobRoom = room;
+                State = PrisonState.AtPrisoner;
+            }
+        }
+
+        // The popup was read.
+        public void Continue()
+        {
+            if (State == PrisonState.Seen) State = PrisonState.Walking;
+        }
+
+        // A finished job uses the request up; one given up leaves it for when the player comes back.
+        public void EndJob(bool finished)
+        {
+            if (State != PrisonState.AtPrisoner) return;
+            if (finished) Letters.Remove(JobRoom);
+            leftRoom = JobRoom;
+            JobRoom = Nobody;
+            State = PrisonState.Walking;
+        }
+    }
+}

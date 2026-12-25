@@ -79,37 +79,17 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void PlayAgain_HidesThePanel()
+        public void BackToThePrison_HidesThePanel_AndOpensHome()
         {
             WinTheLevel();
             for (int i = 0; i < PanelTicks && !controller.Escaped.IsOpen; i++) controller.Advance(Vec2.Zero, Tick);
             Assert.IsTrue(controller.Escaped.IsOpen);
 
-            controller.Escaped.PlayAgainButton.onClick.Invoke();
+            controller.Escaped.BackButton.onClick.Invoke();
 
             Assert.IsFalse(controller.Escaped.IsOpen);
-            Assert.IsFalse(controller.Run.Over);
-            Assert.AreEqual(Outcome.Playing, controller.Sim.Outcome);
-        }
-
-        [Test]
-        public void TheShopOpensOverIt_AndComesBack()
-        {
-            WinTheLevel();
-            for (int i = 0; i < PanelTicks && !controller.Escaped.IsOpen; i++) controller.Advance(Vec2.Zero, Tick);
-
-            controller.Escaped.ShopButton.onClick.Invoke();
-            Assert.IsTrue(controller.Shop.IsOpen);
-            Assert.IsTrue(controller.Escaped.IsOpen, "it stays underneath");
-
-            controller.Shop.Close();
-            Assert.IsFalse(controller.Shop.IsOpen);
-            Assert.IsTrue(controller.Escaped.IsOpen);
-
-            controller.Escaped.KitButton.onClick.Invoke();
-            Assert.IsTrue(controller.KitScreen.IsOpen);
-            controller.KitScreen.Close();
-            Assert.IsTrue(controller.Escaped.IsOpen);
+            Assert.IsTrue(controller.Home.IsOpen);
+            Assert.IsNull(controller.Run, "the level is over");
         }
 
         void Advance(int ticks)

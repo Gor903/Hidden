@@ -29,6 +29,7 @@ namespace Hidden.Tests.Game
 
             Assert.AreEqual(JsonUtility.ToJson(new StealthConfig()), JsonUtility.ToJson(asset.stealth), "stealth tunables differ from the defaults");
             Assert.AreEqual(JsonUtility.ToJson(new ViewConfig()), JsonUtility.ToJson(asset.view), "view tunables differ from the defaults");
+            Assert.AreEqual(JsonUtility.ToJson(new PrisonConfig()), JsonUtility.ToJson(asset.prison), "prison tunables differ from the defaults");
         }
 
         [Test]
@@ -39,6 +40,7 @@ namespace Hidden.Tests.Game
 
             Walk(asset.stealth, "stealth", bad);
             Walk(asset.view, "view", bad);
+            Walk(asset.prison, "prison", bad);
 
             CollectionAssert.IsEmpty(bad, "numbers that are zero or negative");
         }
@@ -75,6 +77,10 @@ namespace Hidden.Tests.Game
                 else if (value is int i)
                 {
                     if (i <= 0) bad.Add(name + " = " + i);
+                }
+                else if (value is Array)
+                {
+                    // The map is rows of text, and a list of numbers has none here.
                 }
                 else if (value != null && field.FieldType.IsDefined(typeof(SerializableAttribute), false))
                 {

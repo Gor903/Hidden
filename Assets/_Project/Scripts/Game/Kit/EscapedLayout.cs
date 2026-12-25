@@ -12,8 +12,7 @@ namespace Hidden.Game
         public const float AmountFont = 50f;
         public const float TotalFont = 56f;
         public const float NothingFont = 42f;
-        public const float KitShopFont = 54f;
-        public const float PlayFont = 60f;
+        public const float BackFont = 56f;
         // Canvas pixels of the concept per art unit.
         public const float FigureArtUnit = 7.4f;
         public const float IconPixels = 90f;
@@ -52,12 +51,8 @@ namespace Hidden.Game
         // Wider than a row's: the sum is set larger, and a phone's font can be wider than the editor's.
         const float TotalAmountWidth = 330f;
         const float TotalTextX = 30f;
-        const float ButtonHeight = 150f;
-        const float ButtonWidth = 480f;
-        const float ButtonRightX = 552f;
-        const float ButtonsTopAboveBottom = 390f;
-        const float PlayHeight = 146f;
-        const float PlayAboveBottom = 70f;
+        const float BackHeight = 146f;
+        const float BackAboveBottom = 70f;
 
         readonly float columnX;
         readonly float width;
@@ -103,10 +98,8 @@ namespace Hidden.Game
         public Box TotalAmount => Amount(TotalAmountWidth);
         public Box Nothing => At(Side, RowsY, ConceptWidth - 2f * Side, RowHeight);
 
-        // The buttons are measured from the real bottom edge, so a tall screen keeps them under the thumb.
-        public Box KitButton => Bottom(Side, ButtonWidth, ButtonsTopAboveBottom, ButtonHeight);
-        public Box ShopButton => Bottom(ButtonRightX, ButtonWidth, ButtonsTopAboveBottom, ButtonHeight);
-        public Box PlayAgain => Bottom(Side, ConceptWidth - 2f * Side, PlayAboveBottom + PlayHeight, PlayHeight);
+        // Measured from the real bottom edge, so a tall screen keeps it under the thumb.
+        public Box Back => Bottom(Side, ConceptWidth - 2f * Side, BackAboveBottom + BackHeight, BackHeight);
 
         Box Amount(float w) => new Box((ConceptWidth - 2f * Side - AmountInset - w) * Unit, 0f, w * Unit, RowHeight * Unit);
 

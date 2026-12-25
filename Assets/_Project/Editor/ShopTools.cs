@@ -15,6 +15,7 @@ namespace Hidden.Editor
         public static void ResetPurchases()
         {
             PlayerPrefs.DeleteKey(ShopServices.EditorSaveKey);
+            PlayerPrefs.DeleteKey(EditorDays.Key);
             PlayerPrefs.Save();
             Debug.Log("[Hidden] the editor's purchases, money and items are gone; play mode shows it from the next start");
         }
@@ -22,6 +23,9 @@ namespace Hidden.Editor
         // While the game runs it still holds the old wardrobe and would write it back.
         [MenuItem("Hidden/Reset Purchases and Money", true)]
         static bool CanReset() => !EditorApplication.isPlaying;
+
+        [MenuItem("Hidden/Next Day")]
+        public static void NextDay() => Debug.Log("[Hidden] the editor's day is now " + EditorDays.Next() + "; play mode counts jobs from the next start");
 
         // This assembly is built for the editor only, so no phone build has a way to make money.
         [MenuItem("Hidden/Add 1000 Game Money")]

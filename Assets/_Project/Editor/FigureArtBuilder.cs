@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Hidden.Editor
 {
-    // Draws the level's and the shop's atlases from shape tables and slices them, so no hand-made art or external tool is involved.
+    // Draws the level's, the shop's and the prison's atlases from shape tables and slices them, so no hand-made art or external tool is involved.
     public static class FigureArtBuilder
     {
         public const string TexturePath = PlaceholderArt.Directory + "/figures.png";
@@ -22,6 +22,8 @@ namespace Hidden.Editor
         public const int ShopAtlasSize = 2048;
         // The shop's preview draws a figure about four times larger than the level does.
         public const int ShopPixelsPerUnit = 8;
+        public const string PrisonTexturePath = PlaceholderArt.Directory + "/figures_prison.png";
+        public const string PrisonSetPath = PlaceholderArt.Directory + "/figures_prison.asset";
 
         const int GapPixels = 2;
         const int BleedPasses = 2;
@@ -43,6 +45,19 @@ namespace Hidden.Editor
             {
                 Fill(set.prisoner, shop);
                 Fill(set, string.Empty, shop);
+            });
+
+            var prison = BuildAtlas(PrisonShapes.All(), PrisonTexturePath, PrisonShapes.AtlasSize, PrisonShapes.PixelsPerUnit, TextureImporterCompression.CompressedHQ);
+            UpdateSet<PrisonArtSet>(PrisonSetPath, set =>
+            {
+                set.inmates = PrisonShapes.Neighbours.Select(name =>
+                {
+                    var inmate = new InmateArt();
+                    Fill(inmate, "inmate_" + name + "_", prison);
+                    return inmate;
+                }).ToArray();
+                Fill(set.officer, "officer_", prison);
+                Fill(set, string.Empty, prison);
             });
         }
 

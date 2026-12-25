@@ -36,14 +36,9 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(layout.Row(Rows).Y, layout.Total(Rows).Y, Eps);
             Assert.AreEqual(1764f, layout.Total(Rows).Y, Eps);
             Assert.AreEqual(1074f, layout.Nothing.Y, Eps);
-            Assert.AreEqual(2010f, layout.KitButton.Y, Eps);
-            Assert.AreEqual(150f, layout.KitButton.H, Eps);
-            Assert.AreEqual(480f, layout.KitButton.W, Eps);
-            Assert.AreEqual(552f, layout.ShopButton.X, Eps);
-            Assert.AreEqual(2010f, layout.ShopButton.Y, Eps);
-            Assert.AreEqual(2184f, layout.PlayAgain.Y, Eps);
-            Assert.AreEqual(2330f, layout.PlayAgain.Bottom, Eps);
-            Assert.AreEqual(984f, layout.PlayAgain.W, Eps);
+            Assert.AreEqual(2184f, layout.Back.Y, Eps);
+            Assert.AreEqual(2330f, layout.Back.Bottom, Eps);
+            Assert.AreEqual(984f, layout.Back.W, Eps);
         }
 
         [TestCase(1080f, 2400f)]
@@ -55,7 +50,7 @@ namespace Hidden.Tests.Game
         public void NothingOverlaps_OrLeavesTheScreen(float width, float height)
         {
             var layout = new EscapedLayout(width, height);
-            var boxes = new List<Box> { layout.Header, layout.Stage, layout.Heading, layout.Total(Rows), layout.KitButton, layout.ShopButton, layout.PlayAgain };
+            var boxes = new List<Box> { layout.Header, layout.Stage, layout.Heading, layout.Total(Rows), layout.Back };
             for (int i = 0; i < Rows; i++) boxes.Add(layout.Row(i));
             for (int i = 0; i < boxes.Count; i++)
             {
@@ -63,7 +58,7 @@ namespace Hidden.Tests.Game
                 for (int j = 0; j < i; j++) Assert.IsFalse(Overlap(boxes[i], boxes[j]), i + " over " + j);
             }
             Assert.LessOrEqual(layout.Title.Right, layout.Balance.X + Eps);
-            Assert.IsTrue(layout.Nothing.Y >= layout.Heading.Bottom - Eps && layout.Nothing.Bottom <= layout.KitButton.Y + Eps);
+            Assert.IsTrue(layout.Nothing.Y >= layout.Heading.Bottom - Eps && layout.Nothing.Bottom <= layout.Back.Y + Eps);
         }
 
         [Test]

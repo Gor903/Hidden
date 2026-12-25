@@ -146,6 +146,54 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void APressOnTheBottomButtons_NeverStartsTheStick()
+        {
+            const float deadHeight = 300f;
+            BeginTouch(Other, new Vector2(500f, 200f));
+            input.Poll(Width, Height, true, null, deadHeight);
+            Assert.IsFalse(input.Stick.Active, "that is where the home screen's four buttons are");
+
+            BeginTouch(Thumb, new Vector2(500f, 400f));
+            input.Poll(Width, Height, true, null, deadHeight);
+            Assert.IsTrue(input.Stick.Active, "just above them is the thumb's place again");
+        }
+
+        [Test]
+        public void AFingerAlreadyDownWhenAScreenCloses_MustLiftBeforeItCanPress()
+        {
+            BeginTouch(Thumb, Low);
+
+            input.Absorb();
+            Poll();
+            Assert.IsFalse(input.Stick.Active, "it began on the screen that closed");
+
+            EndTouch(Thumb, Low);
+            Poll();
+            BeginTouch(Other, Low);
+            Poll();
+            Assert.IsTrue(input.Stick.Active);
+        }
+
+        [Test]
+        public void TheMouseHeldDownWhenAScreenCloses_MustLiftBeforeItCanPress()
+        {
+            InputSystem.RemoveDevice(Touchscreen.current);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            Set(mouse.position, Low);
+            Press(mouse.leftButton);
+
+            input.Absorb();
+            Poll();
+            Assert.IsFalse(input.Stick.Active);
+
+            Release(mouse.leftButton);
+            Poll();
+            Press(mouse.leftButton);
+            Poll();
+            Assert.IsTrue(input.Stick.Active);
+        }
+
+        [Test]
         public void Mouse_DrivesTheStick_WhenThereIsNoTouchscreen()
         {
             InputSystem.RemoveDevice(Touchscreen.current);

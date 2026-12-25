@@ -1,0 +1,2155 @@
+fileFormatVersion: 2
+guid: d9335adee9b48e68b8ec2ec5f4fcbf5e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 955772784972584230
+    second: figures_prison_0
+  - first:
+      213: -5886759197531573029
+    second: figures_prison_1
+  - first:
+      213: -1100710704106103592
+    second: figures_prison_2
+  - first:
+      213: 326251163318170053
+    second: figures_prison_3
+  - first:
+      213: -8625351295512955448
+    second: figures_prison_4
+  - first:
+      213: -4181072071937237534
+    second: figures_prison_5
+  - first:
+      213: -4178161625920649744
+    second: figures_prison_6
+  - first:
+      213: 3023662239361570775
+    second: figures_prison_7
+  - first:
+      213: -7024804386104316857
+    second: figures_prison_8
+  - first:
+      213: -8658518424993662134
+    second: figures_prison_9
+  - first:
+      213: -3212147302350507573
+    second: figures_prison_10
+  - first:
+      213: -2444374096867972665
+    second: figures_prison_11
+  - first:
+      213: -7232485947362968370
+    second: figures_prison_12
+  - first:
+      213: 7520081927066591920
+    second: figures_prison_13
+  - first:
+      213: -879472006814655957
+    second: figures_prison_14
+  - first:
+      213: -7119117143718461843
+    second: figures_prison_15
+  - first:
+      213: -2499566845203385435
+    second: figures_prison_16
+  - first:
+      213: 479790750974015177
+    second: figures_prison_17
+  - first:
+      213: 4389642245213397600
+    second: figures_prison_18
+  - first:
+      213: -8092215139098122543
+    second: figures_prison_19
+  - first:
+      213: 8529588624178888918
+    second: figures_prison_20
+  - first:
+      213: -3791450023769997698
+    second: figures_prison_21
+  - first:
+      213: 1177059633393066337
+    second: figures_prison_22
+  - first:
+      213: -8960949521086347473
+    second: figures_prison_23
+  - first:
+      213: -2942509971339790493
+    second: figures_prison_24
+  - first:
+      213: -3010378212836000004
+    second: figures_prison_25
+  - first:
+      213: -2439730707832913607
+    second: figures_prison_26
+  - first:
+      213: 6113959942082178440
+    second: figures_prison_27
+  - first:
+      213: -2547983963279471184
+    second: figures_prison_28
+  - first:
+      213: -6759187006590109143
+    second: figures_prison_29
+  - first:
+      213: -4228083291606137565
+    second: figures_prison_30
+  - first:
+      213: 7586513466554499116
+    second: figures_prison_31
+  - first:
+      213: -5961738030111072712
+    second: figures_prison_32
+  - first:
+      213: -5681599338671703970
+    second: figures_prison_33
+  - first:
+      213: 503598989044761258
+    second: figures_prison_34
+  - first:
+      213: 4735212864397380613
+    second: figures_prison_35
+  - first:
+      213: -8135129061221700447
+    second: figures_prison_36
+  - first:
+      213: 1345587020926112505
+    second: figures_prison_37
+  - first:
+      213: -1827290105697621938
+    second: figures_prison_38
+  - first:
+      213: 4760151448421953200
+    second: figures_prison_39
+  - first:
+      213: 1076043416375517566
+    second: figures_prison_40
+  - first:
+      213: 5782403372071974018
+    second: figures_prison_41
+  - first:
+      213: 3548685461319362991
+    second: figures_prison_42
+  - first:
+      213: 7121988939181343744
+    second: figures_prison_43
+  - first:
+      213: 7561001160047943593
+    second: figures_prison_44
+  - first:
+      213: 2330104686100556142
+    second: figures_prison_45
+  - first:
+      213: 2327732709802991702
+    second: figures_prison_46
+  - first:
+      213: -369441350992642328
+    second: figures_prison_47
+  - first:
+      213: -5402445405040892337
+    second: figures_prison_48
+  - first:
+      213: -4328416190051592632
+    second: figures_prison_49
+  - first:
+      213: 5755126032719972021
+    second: figures_prison_50
+  - first:
+      213: -2217570139579455067
+    second: figures_prison_51
+  - first:
+      213: -3297360548162378065
+    second: figures_prison_52
+  - first:
+      213: 2319634686064411762
+    second: figures_prison_53
+  - first:
+      213: 7678189589266932908
+    second: figures_prison_54
+  - first:
+      213: 2093886251236068024
+    second: figures_prison_55
+  - first:
+      213: -6961349714060833577
+    second: figures_prison_56
+  - first:
+      213: 3609472536912889928
+    second: figures_prison_57
+  - first:
+      213: 5465007476869565698
+    second: figures_prison_58
+  - first:
+      213: -574471121102525205
+    second: figures_prison_59
+  - first:
+      213: 1956224194031021972
+    second: figures_prison_60
+  - first:
+      213: -5072917017984892547
+    second: figures_prison_61
+  - first:
+      213: 6971861156917065610
+    second: figures_prison_62
+  - first:
+      213: -8184308852389050917
+    second: figures_prison_63
+  - first:
+      213: -863576590270354890
+    second: figures_prison_64
+  - first:
+      213: 6287393745953278428
+    second: figures_prison_65
+  - first:
+      213: 8875235817619316689
+    second: figures_prison_66
+  - first:
+      213: 9057560461272455712
+    second: figures_prison_67
+  - first:
+      213: -222288784088957792
+    second: figures_prison_68
+  - first:
+      213: 7201473491636317281
+    second: figures_prison_69
+  - first:
+      213: 8919705723332436331
+    second: figures_prison_70
+  - first:
+      213: -704587194449759774
+    second: figures_prison_71
+  - first:
+      213: -6482649251884120167
+    second: figures_prison_72
+  - first:
+      213: -3265192307603487958
+    second: figures_prison_73
+  - first:
+      213: -6683437049003855060
+    second: figures_prison_74
+  - first:
+      213: -8722025966734383225
+    second: figures_prison_75
+  - first:
+      213: -6321019910468564006
+    second: figures_prison_76
+  - first:
+      213: -7038284744574540992
+    second: figures_prison_77
+  - first:
+      213: -2519555393012563875
+    second: figures_prison_78
+  - first:
+      213: -4769485444242685427
+    second: figures_prison_79
+  - first:
+      213: 5122278108615593015
+    second: figures_prison_80
+  - first:
+      213: 6561133351386534552
+    second: figures_prison_81
+  - first:
+      213: -7062895314663589297
+    second: figures_prison_82
+  - first:
+      213: -2682698855760034354
+    second: figures_prison_83
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 6
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: inmate_nico_head
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 280
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1356ff84c6a2c0469dfd46357c2d9fd
+      internalID: 1651740701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_nico_neck
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abe5c756dbbeb252e54b6a9131e4b9a0
+      internalID: 1155766314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_nico_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1308
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4111b077352b08d6a3d5559df2258ac0
+      internalID: -147872974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_nico_farHand
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e5c0a115e69d3b3dd5f776849dcb8d2
+      internalID: 231777135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_tom_head
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 438
+        width: 156
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ac77c04c1ef44b4a0791e435f9ef5f
+      internalID: -1057693451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_tom_neck
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 269fcc209219a5e982c919c041839557
+      internalID: 996307975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_tom_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6ff5fbb01b94bf0c8c435e4d389b4a1
+      internalID: -1904285362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_tom_farHand
+      rect:
+        serializedVersion: 2
+        x: 1458
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 246acb8c5638d4375f46d653f293e946
+      internalID: 1845382561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_slick_head
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 280
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bddfebeed2d209e80ac3ff03567610d6
+      internalID: 1641310151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_slick_neck
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aec12e02dfa1a7a1c7456e8fc4325c29
+      internalID: 1430292335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_slick_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9f3be19a9e518a4819b525004a3ed8b
+      internalID: -320203344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_slick_farHand
+      rect:
+        serializedVersion: 2
+        x: 1558
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aeab1ed58d4b8e612642ef94f40a3382
+      internalID: -1166049249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_doc_head
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 280
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ba78a73a0ad4dd881180114bf708f45
+      internalID: 521579533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_doc_neck
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9317b673306fca26688c1bd003e91d18
+      internalID: 290460600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_doc_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1608
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ad9ba91276c5db8324507c75b185dfa
+      internalID: 893028485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_doc_farHand
+      rect:
+        serializedVersion: 2
+        x: 1658
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25945ebe4e63dca15d0b2f1d9cf4a160
+      internalID: 2052890126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_sam_head
+      rect:
+        serializedVersion: 2
+        x: 1498
+        y: 444
+        width: 156
+        height: 138
+      alignment: 9
+      pivot: {x: 0.5, y: 0.13043478}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6fdf44c97b0e60a15196a0324592a30
+      internalID: 264103284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_sam_neck
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0f6b18627dfa0ad9169aca90b26f869
+      internalID: 1036138739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_sam_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1708
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f4158dcf4692ca9d5eb9b27da182d8
+      internalID: 365082336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_sam_farHand
+      rect:
+        serializedVersion: 2
+        x: 1758
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4926e0e07d25da1a1f21c6f64cb96858
+      internalID: -1357418422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_red_head
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 426
+        width: 156
+        height: 156
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e8cd74723c56f910e42dcbc961c8f97
+      internalID: 1831954242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_red_neck
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf64c63f6d6215e455e6a660600817ff
+      internalID: 589554694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_red_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1808
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ca42da711d951f6d402df3059144e63
+      internalID: 1568318328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_red_farHand
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27bd31615f806a2660531dbb3ce20ca4
+      internalID: -1893702798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_rookie_head
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 608
+        width: 156
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed80da91e6bc37744048961e926e97cb
+      internalID: 1433346485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_rookie_neck
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7fd8ebe43bf352abc990d48e3e0c2a3
+      internalID: -916644050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_rookie_nearHand
+      rect:
+        serializedVersion: 2
+        x: 1908
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fbf861de68f378d69c661327e843504
+      internalID: 1314080739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_rookie_farHand
+      rect:
+        serializedVersion: 2
+        x: 1958
+        y: 364
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1576dab00f4c6b04eb30008bb1d35ddf
+      internalID: -1675680560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_chef_head
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 420
+        width: 156
+        height: 162
+      alignment: 9
+      pivot: {x: 0.5, y: 0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06da2d14ff656215ea25b4a960770597
+      internalID: -1313023713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_chef_neck
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bafab0bc658e484577d88b8aa1abbce9
+      internalID: -165149264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_chef_nearHand
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 224
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 103d3c6378011bfbbc1f198500677de1
+      internalID: 1542613301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_chef_farHand
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 224
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba64b14014b8aa458b488e395f691ca7
+      internalID: -978507869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_ed_head
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 280
+        width: 156
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f8f9050935154538f4372534878f370
+      internalID: 883030473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_ed_neck
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 230
+        width: 48
+        height: 42
+      alignment: 9
+      pivot: {x: 0.5, y: -3.4285715}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e86645baf6447edc527377bf385739b7
+      internalID: 331254051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_ed_nearHand
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 224
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d7215d6678142e1b5ab472e5d17629
+      internalID: -322130117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_ed_farHand
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 224
+        width: 48
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 3.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63a2c16766ec7e78cb51bc3c7045dd56
+      internalID: 738440563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_nico_prop
+      rect:
+        serializedVersion: 2
+        x: 1810
+        y: 838
+        width: 204
+        height: 204
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8901d236ef118a4dcae5d7ea0e7eff64
+      internalID: -1682398374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_tom_prop
+      rect:
+        serializedVersion: 2
+        x: 1656
+        y: 620
+        width: 156
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f88e6f08fac22988b8074d98e4b56d86
+      internalID: 1080533061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_slick_prop
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 590
+        width: 144
+        height: 198
+      alignment: 9
+      pivot: {x: 0.5, y: 0.121212125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9a64b09109a9650549f71b66c5a59f8
+      internalID: 1120899482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_doc_prop
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 426
+        width: 156
+        height: 156
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35be9d723bf58264119894510449b7dd
+      internalID: 1049278497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_sam_prop
+      rect:
+        serializedVersion: 2
+        x: 1656
+        y: 444
+        width: 300
+        height: 138
+      alignment: 9
+      pivot: {x: 0.5, y: 0.39130434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 541d8265b657c5c474126843a4b5b0be
+      internalID: -342868437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_red_prop
+      rect:
+        serializedVersion: 2
+        x: 1764
+        y: 1764
+        width: 162
+        height: 282
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.31914893}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21322eb90fb6931674917a637131c0af
+      internalID: 265701254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_rookie_prop
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 596
+        width: 156
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f7cae7066f52733cdff102da8e24d1
+      internalID: -457857306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_chef_prop
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 438
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac8a4ca4c4c214ed59b07f1d25e6225b
+      internalID: 1869949205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inmate_ed_prop
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 298
+        width: 144
+        height: 114
+      alignment: 9
+      pivot: {x: 0.5, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2378d40becfd6fbf8660f124f5753b29
+      internalID: -2110447053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cell_bed
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 1428
+        width: 294
+        height: 618
+      alignment: 9
+      pivot: {x: 0, y: 1.2815534}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a72e95699f7b332d9d2bcae0401dc97
+      internalID: 3685377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cell_ownBed
+      rect:
+        serializedVersion: 2
+        x: 1226
+        y: 1428
+        width: 294
+        height: 618
+      alignment: 9
+      pivot: {x: 0, y: 1.2815534}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c48740b613c42449feb81f0572655a4a
+      internalID: -1950367991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cell_locker
+      rect:
+        serializedVersion: 2
+        x: 1522
+        y: 1716
+        width: 240
+        height: 330
+      alignment: 9
+      pivot: {x: 0.5, y: 1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 834505316d62d81a90a04ec6a9ba7831
+      internalID: -2110522199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cell_bars
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1044
+        width: 60
+        height: 1002
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb3aea89c754552f2ab40c29c3406a2f
+      internalID: 570628625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_laundry
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 802
+        width: 228
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f896d465ac6ea1966fb6939f1ce3c771
+      internalID: -1092433818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_dishes
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 808
+        width: 240
+        height: 234
+      alignment: 9
+      pivot: {x: 0.5, y: 0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98eeb328868a8a88e1a8d0b630e6c36c
+      internalID: 1316449336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_workshop
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 280
+        width: 252
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6f28a3794e2714834cab1f265cbbb25
+      internalID: 1216745631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_cooking
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 808
+        width: 252
+        height: 234
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43589744}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 472b0674d6f32e46f1db355ebc2dc255
+      internalID: -1620440663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_mail_room
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 414
+        width: 252
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a62a8eeaa4bb79574608963dbb8243d0
+      internalID: -499330361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_library
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 802
+        width: 282
+        height: 240
+      alignment: 9
+      pivot: {x: 0.4680851, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a81cdbb9eb578396c8d0e34f09317bd3
+      internalID: 1693519760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_garden
+      rect:
+        serializedVersion: 2
+        x: 1616
+        y: 808
+        width: 192
+        height: 234
+      alignment: 9
+      pivot: {x: 0.5, y: 0.4871795}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76b9fc085481f943c61da08b5811f5b7
+      internalID: -311257721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: job_cleaning
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 790
+        width: 234
+        height: 252
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9e23788c6a813502b7b131a7f6b29df
+      internalID: 82383024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clothes_prisoners
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 596
+        width: 240
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07eca40619aed2e5279bed5aa391bd19
+      internalID: -1800853143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clothes_sheets
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 596
+        width: 240
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7b03e0929ae8cdd7fd9c210129cf95e
+      internalID: 380252118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clothes_guards
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 596
+        width: 240
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.53125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8800315471ecc93872f679b3ae1b97be
+      internalID: -1292792914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: laundry_basket
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 1368
+        width: 864
+        height: 678
+      alignment: 9
+      pivot: {x: 0.5, y: 0.9292035}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1da48927fbb0387c4b646c2d3808701d
+      internalID: -63351115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sign_letter
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 802
+        width: 366
+        height: 240
+      alignment: 9
+      pivot: {x: 0.4262295, y: 0.425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bd53b5f9b7ca20d471dc3bbc91ad8f5
+      internalID: 555713850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sign_alert
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 316
+        width: 96
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30b79d0274db98e913b3e815108ed3c7
+      internalID: 206686108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearLeg
+      rect:
+        serializedVersion: 2
+        x: 1556
+        y: 608
+        width: 48
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8d34974be50457c4388ce8ecc3fd35d
+      internalID: 597887103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farLeg
+      rect:
+        serializedVersion: 2
+        x: 1606
+        y: 608
+        width: 48
+        height: 180
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d47206ec60a0b0581890054d9ddbb31e
+      internalID: 1660934627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearArm
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 414
+        width: 48
+        height: 168
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acf52d0bf18623d577c5b5b05e39b134
+      internalID: -1233124589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farArm
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 426
+        width: 48
+        height: 156
+      alignment: 9
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9171b86cb7a9c5d72732c58d41654a11
+      internalID: 458617040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearShoe
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 242
+        width: 66
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64cbdf8dadb76c6277de9ae9cb0ec9b3
+      internalID: 1148265387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farShoe
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 242
+        width: 66
+        height: 30
+      alignment: 9
+      pivot: {x: 0.6363636, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6ebe9642e6edeb13601513464296ec8
+      internalID: -1603502630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_nearShoeFront
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 242
+        width: 60
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55d7dd1df8782f0a2c4b1b7110ca4993
+      internalID: -915401163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_farShoeFront
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 242
+        width: 60
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5, y: 0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6cba93837d0177eaa10e7049aa21531
+      internalID: -1391200549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoSide
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 584
+        width: 96
+        height: 204
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 619f2eedcec51a88dc14afe6b3c61f70
+      internalID: 1205538912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoFront
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 584
+        width: 132
+        height: 204
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a034328724132e32dfa21bc92b46cae5
+      internalID: 993857579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_torsoBack
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 584
+        width: 132
+        height: 204
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a309a17d24f4fd7e04d194ddc9721115
+      internalID: 60223596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headSide
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 274
+        width: 174
+        height: 138
+      alignment: 9
+      pivot: {x: 0.5862069, y: 0.04347826}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ced3d61d2af8f98e9e42c44e31e48f3
+      internalID: -744018600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headFront
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 438
+        width: 156
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c96f4e50ac4d802039703bf6215e01e7
+      internalID: 854262475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: officer_headBack
+      rect:
+        serializedVersion: 2
+        x: 1340
+        y: 438
+        width: 156
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.041666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33d9eb65ab06905c96a672a85dee6d22
+      internalID: 1988295029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: fdfdffe8291d6eea09713b24a6a802d9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cell_bars: 570628625
+      cell_bed: 3685377
+      cell_locker: -2110522199
+      cell_ownBed: -1950367991
+      clothes_guards: -1292792914
+      clothes_prisoners: -1800853143
+      clothes_sheets: 380252118
+      inmate_chef_farHand: -978507869
+      inmate_chef_head: -1313023713
+      inmate_chef_nearHand: 1542613301
+      inmate_chef_neck: -165149264
+      inmate_chef_prop: 1869949205
+      inmate_doc_farHand: 2052890126
+      inmate_doc_head: 521579533
+      inmate_doc_nearHand: 893028485
+      inmate_doc_neck: 290460600
+      inmate_doc_prop: 1049278497
+      inmate_ed_farHand: 738440563
+      inmate_ed_head: 883030473
+      inmate_ed_nearHand: -322130117
+      inmate_ed_neck: 331254051
+      inmate_ed_prop: -2110447053
+      inmate_nico_farHand: 231777135
+      inmate_nico_head: 1651740701
+      inmate_nico_nearHand: -147872974
+      inmate_nico_neck: 1155766314
+      inmate_nico_prop: -1682398374
+      inmate_red_farHand: -1893702798
+      inmate_red_head: 1831954242
+      inmate_red_nearHand: 1568318328
+      inmate_red_neck: 589554694
+      inmate_red_prop: 265701254
+      inmate_rookie_farHand: -1675680560
+      inmate_rookie_head: 1433346485
+      inmate_rookie_nearHand: 1314080739
+      inmate_rookie_neck: -916644050
+      inmate_rookie_prop: -457857306
+      inmate_sam_farHand: -1357418422
+      inmate_sam_head: 264103284
+      inmate_sam_nearHand: 365082336
+      inmate_sam_neck: 1036138739
+      inmate_sam_prop: -342868437
+      inmate_slick_farHand: -1166049249
+      inmate_slick_head: 1641310151
+      inmate_slick_nearHand: -320203344
+      inmate_slick_neck: 1430292335
+      inmate_slick_prop: 1120899482
+      inmate_tom_farHand: 1845382561
+      inmate_tom_head: -1057693451
+      inmate_tom_nearHand: -1904285362
+      inmate_tom_neck: 996307975
+      inmate_tom_prop: 1080533061
+      job_cleaning: 82383024
+      job_cooking: -1620440663
+      job_dishes: 1316449336
+      job_garden: -311257721
+      job_laundry: -1092433818
+      job_library: 1693519760
+      job_mail_room: -499330361
+      job_workshop: 1216745631
+      laundry_basket: -63351115
+      officer_farArm: 458617040
+      officer_farLeg: 1660934627
+      officer_farShoe: -1603502630
+      officer_farShoeFront: -1391200549
+      officer_headBack: 1988295029
+      officer_headFront: 854262475
+      officer_headSide: -744018600
+      officer_nearArm: -1233124589
+      officer_nearLeg: 597887103
+      officer_nearShoe: 1148265387
+      officer_nearShoeFront: -915401163
+      officer_torsoBack: 60223596
+      officer_torsoFront: 993857579
+      officer_torsoSide: 1205538912
+      sign_alert: 206686108
+      sign_letter: 555713850
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

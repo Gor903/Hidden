@@ -26,6 +26,10 @@ namespace Hidden.Game
         [SerializeField] Text caughtShopLabel;
         [SerializeField] Button caughtKitButton;
         [SerializeField] Text caughtKitLabel;
+        [SerializeField] Button caughtBackButton;
+        [SerializeField] Text caughtBackLabel;
+        [SerializeField] GameObject topBar;
+        [SerializeField] GameObject safeArea;
 
         Image[] hearts = new Image[0];
         ViewConfig view;
@@ -33,11 +37,13 @@ namespace Hidden.Game
         public event Action RestartRequested;
         public event Action ShopRequested;
         public event Action KitRequested;
+        public event Action BackRequested;
 
         public GameObject CaughtPanel => caughtPanel;
         public Button CaughtButton => caughtButton;
         public Button CaughtShopButton => caughtShopButton;
         public Button CaughtKitButton => caughtKitButton;
+        public Button CaughtBackButton => caughtBackButton;
         public Image MoneyBill => moneyBill;
         public Text MoneyLabel => moneyLabel;
         public RectTransform HeartRow => heartRow;
@@ -54,11 +60,13 @@ namespace Hidden.Game
             caughtButtonLabel.text = Strings.Get(Strings.Key.TryAgain);
             caughtShopLabel.text = Strings.Get(Strings.Key.Shop);
             caughtKitLabel.text = Strings.Get(Strings.Key.EscapeKit);
+            caughtBackLabel.text = Strings.Get(Strings.Key.BackToPrison);
             PlaceMoney(lives);
 
             Listen(caughtButton, RaiseRestart);
             Listen(caughtShopButton, RaiseShop);
             Listen(caughtKitButton, RaiseKit);
+            Listen(caughtBackButton, RaiseBack);
             Hide();
         }
 
@@ -111,11 +119,20 @@ namespace Hidden.Game
             caughtPanel.SetActive(false);
         }
 
+        // The prison has its own screen, so the level's bar and labels go away while it shows.
+        public void SetShown(bool shown)
+        {
+            topBar.SetActive(shown);
+            safeArea.SetActive(shown);
+        }
+
         static void Listen(Button button, UnityEngine.Events.UnityAction pressed)
         {
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(pressed);
         }
+
+        void RaiseBack() => BackRequested?.Invoke();
 
         void RaiseKit() => KitRequested?.Invoke();
 

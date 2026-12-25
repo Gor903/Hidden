@@ -22,8 +22,13 @@
     "gun": { "rangeCells": 20, "hearCells": 40 },
     "jobs": [
         { "id": "laundry", "pay": 20 },
-        { "id": "kitchen", "pay": 20 },
-        { "id": "workshop", "pay": 30 }
+        { "id": "dishes", "pay": 20 },
+        { "id": "workshop", "pay": 30 },
+        { "id": "cooking", "pay": 25 },
+        { "id": "mail_room", "pay": 25 },
+        { "id": "library", "pay": 20 },
+        { "id": "garden", "pay": 20 },
+        { "id": "cleaning", "pay": 15 }
     ],
     "jobsAtFullPayPerDay": 3,
     "laterJobShare": 0.5,

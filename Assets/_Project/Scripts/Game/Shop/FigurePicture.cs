@@ -21,7 +21,21 @@ namespace Hidden.Game
         DressedArt dressed;
         Facing4 facing;
         FigurePose shown = Pose;
+        ArmTurns? turns;
         float unit = 1f;
+
+        // How far each arm swings out sideways, in degrees; positive is toward the screen's right, so a hand held out to the left is negative.
+        public readonly struct ArmTurns
+        {
+            public readonly float Near;
+            public readonly float Far;
+
+            public ArmTurns(float near, float far)
+            {
+                Near = near;
+                Far = far;
+            }
+        }
 
         public RectTransform Root { get; }
 
@@ -38,10 +52,11 @@ namespace Hidden.Game
             }
         }
 
-        public void Show(DressedArt dressed, Facing4 facing, FigurePose? pose = null)
+        public void Show(DressedArt dressed, Facing4 facing, FigurePose? pose = null, ArmTurns? armTurns = null)
         {
             this.dressed = dressed;
             this.facing = facing;
+            turns = armTurns;
             shown = pose ?? Pose;
             Draw();
         }
@@ -56,6 +71,11 @@ namespace Hidden.Game
         void Draw()
         {
             FigureRig.Solve(shown, facing, anim, body);
+            if (turns.HasValue)
+            {
+                body[(int)FigurePart.NearArm].Rotation = turns.Value.Near;
+                body[(int)FigurePart.FarArm].Rotation = turns.Value.Far;
+            }
             FigurePart[] ranks = FigureRig.DrawOrder(facing);
             HeadKind head = FigureRig.HeadSprite(facing, shown.HeadTurn, out _);
             for (int rank = 0; rank < ranks.Length; rank++)

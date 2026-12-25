@@ -37,6 +37,13 @@ namespace Hidden.Core
             throw new InvalidOperationException("The economy file has no price for '" + id + "'.");
         }
 
+        public int JobPay(string job)
+        {
+            foreach (PayDef paid in jobs)
+                if (paid.id == job) return paid.pay;
+            throw new InvalidOperationException("The economy file has no pay for '" + job + "'.");
+        }
+
         // Returns every authoring problem found, or an empty list when the file is usable.
         public List<string> Validate()
         {
@@ -103,7 +110,15 @@ namespace Hidden.Core
                 Above(problems, "gun.hearCells", gun.hearCells);
             }
 
-            foreach (PayDef job in jobs ?? Missing<PayDef>(problems, "jobs")) Above(problems, "jobs: pay of '" + job.id + "'", job.pay);
+            var paidJobs = new HashSet<string>();
+            foreach (PayDef job in jobs ?? Missing<PayDef>(problems, "jobs"))
+            {
+                if (!JobCatalogue.TryGet(job.id, out _)) problems.Add("jobs: unknown id '" + job.id + "'");
+                if (!paidJobs.Add(job.id)) problems.Add("jobs: '" + job.id + "' is listed twice");
+                Above(problems, "jobs: pay of '" + job.id + "'", job.pay);
+            }
+            foreach (JobDef def in JobCatalogue.All)
+                if (!paidJobs.Contains(def.Id)) problems.Add("jobs: no pay for '" + def.Id + "'");
             if (steal == null) problems.Add("steal is missing");
             else
             {

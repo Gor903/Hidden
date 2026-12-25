@@ -9,5 +9,6 @@ namespace Hidden.Game
     {
         public StealthConfig stealth = new StealthConfig();
         public ViewConfig view = new ViewConfig();
+        public PrisonConfig prison = new PrisonConfig();
     }
 }

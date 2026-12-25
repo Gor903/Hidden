@@ -31,6 +31,11 @@ namespace Hidden.Tests.Game
             AssertWired<EscapedScreen>();
             AssertWired<KitHud>();
             AssertWired<KitInput>();
+            AssertWired<HomeController>();
+            AssertWired<PrisonView>();
+            AssertWired<HomeScreen>();
+            AssertWired<JobsScreen>();
+            AssertWired<LaundryScreen>();
         }
 
         [Test]
@@ -137,6 +142,39 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void GameScene_TheHomeJobsAndLaundryScreens_StartClosed_InTheirPlaceOnTheCanvas()
+        {
+            var home = AssertWired<HomeScreen>();
+            var jobs = AssertWired<JobsScreen>();
+            var laundry = AssertWired<LaundryScreen>();
+            var escaped = AssertWired<EscapedScreen>();
+            var kitScreen = AssertWired<KitScreen>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+
+            foreach (MonoBehaviour screen in new MonoBehaviour[] { home, jobs, laundry })
+            {
+                Assert.IsFalse(screen.gameObject.activeSelf, screen.name);
+                Assert.AreEqual(canvas.transform, screen.transform.parent, screen.name + " sits outside the safe area, so its header reaches the cutout");
+            }
+            Assert.Greater(home.transform.GetSiblingIndex(), AssertWired<Hud>().CaughtPanel.transform.parent.GetSiblingIndex(), "over the level's buttons, which it replaces");
+            Assert.Less(home.transform.GetSiblingIndex(), canvas.transform.Find("Stick").GetSiblingIndex(), "the stick and its drawing sit over the prison");
+            Assert.Less(escaped.transform.GetSiblingIndex(), jobs.transform.GetSiblingIndex());
+            Assert.Less(jobs.transform.GetSiblingIndex(), laundry.transform.GetSiblingIndex());
+            Assert.Less(laundry.transform.GetSiblingIndex(), kitScreen.transform.GetSiblingIndex());
+        }
+
+        [Test]
+        public void GameScene_ThePrisonSleepsUntilTheGameOpensIt()
+        {
+            var home = AssertWired<HomeController>();
+
+            Assert.IsFalse(home.IsOpen);
+            Assert.IsFalse(home.View.gameObject.activeSelf);
+            Assert.AreEqual(home, AssertWired<GameController>().Home);
+            Assert.AreEqual(0, home.View.transform.childCount, "nothing is drawn before the first visit");
+        }
+
+        [Test]
         public void GameScene_TheEconomyIsTheShippedFile()
         {
             var serialized = new SerializedObject(AssertWired<GameController>());
@@ -149,6 +187,49 @@ namespace Hidden.Tests.Game
             var hud = AssertWired<Hud>();
             AssertShopButton(hud.CaughtPanel, hud.CaughtButton, hud.CaughtKitButton);
             AssertShopButton(hud.CaughtPanel, hud.CaughtShopButton, hud.CaughtKitButton);
+        }
+
+        [Test]
+        public void GameScene_TheCaughtPanelHasABackButton_ApartFromTheOthers()
+        {
+            var hud = AssertWired<Hud>();
+            Button back = hud.CaughtBackButton;
+            AssertShopButton(hud.CaughtPanel, hud.CaughtButton, back);
+            AssertShopButton(hud.CaughtPanel, hud.CaughtKitButton, back);
+            AssertShopButton(hud.CaughtPanel, hud.CaughtShopButton, back);
+        }
+
+        [Test]
+        public void GameScene_TheBackLabel_FitsItsButton()
+        {
+            var hud = AssertWired<Hud>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+            canvas.GetComponent<CanvasScaler>().enabled = false;
+            canvas.renderMode = RenderMode.WorldSpace;
+            ((RectTransform)canvas.transform).sizeDelta = new Vector2(1080f, 2400f);
+            hud.Bind(1, 3, AssetDatabase.LoadAssetAtPath<HiddenConfig>(ConfigBuilder.ConfigPath).view);
+            Text label = hud.CaughtBackButton.GetComponentInChildren<Text>();
+
+            Assert.AreEqual("Back to the prison", label.text);
+            Assert.IsTrue(label.resizeTextForBestFit, "a longer word shrinks instead of overflowing");
+            var drawn = new TextGenerator();
+            drawn.Populate(label.text, label.GetGenerationSettings(label.rectTransform.rect.size));
+            Assert.AreEqual(label.text.Length, drawn.characterCountVisible);
+        }
+
+        [Test]
+        public void GameScene_TheLevelsTopBarAndSafeArea_CanBeHiddenForTheHome()
+        {
+            var hud = AssertWired<Hud>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+
+            hud.SetShown(false);
+            Assert.IsFalse(canvas.transform.Find("TopBar").gameObject.activeSelf);
+            Assert.IsFalse(canvas.transform.Find("SafeArea").gameObject.activeSelf);
+
+            hud.SetShown(true);
+            Assert.IsTrue(canvas.transform.Find("TopBar").gameObject.activeSelf);
+            Assert.IsTrue(canvas.transform.Find("SafeArea").gameObject.activeSelf);
         }
 
         [Test]

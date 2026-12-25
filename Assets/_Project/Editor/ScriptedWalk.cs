@@ -11,6 +11,10 @@ namespace Hidden.Editor
         const float CreepPush = 0.5f;
         const float CreepWithin = 1f;
         const float ArrivedDistance = 0.1f;
+        const int FirstLevel = 1;
+        // The prisoner right across the corridor from the player's own cell.
+        const int AcrossRoom = 1;
+        const int FirstLetterTicks = 600;
 
         // False when the attempt ended, the target cannot be reached, or the ticks ran out first.
         public static bool WalkTo(GameController controller, Cell target, int maxTicks, float dt)
@@ -91,6 +95,20 @@ namespace Hidden.Editor
                 controller.Advance(toGoal * (RunPush / toGoal.Length), dt);
             }
             return controller.Run.Loot.Thefts > 0;
+        }
+
+        // Rebinds the prison with the first seed whose first request is the prisoner across from his own cell, and waits until it is made; false when none is.
+        public static bool AskFirst(GameController controller, int seeds, float dt)
+        {
+            HomeController home = controller.Home;
+            for (int seed = 1; seed <= seeds; seed++)
+            {
+                home.Bind(controller.Save, new UnknownDay(), (ulong)seed, FirstLevel);
+                home.Open();
+                for (int i = 0; i < FirstLetterTicks && home.Sim.Letters.Count == 0; i++) controller.HomeAdvance(Vec2.Zero, dt);
+                if (home.Sim.Letters.Open(AcrossRoom)) return true;
+            }
+            return false;
         }
 
         public static bool TryNearestShadow(GridMap map, Cell from, out Cell nearest)

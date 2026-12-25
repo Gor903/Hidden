@@ -28,6 +28,12 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void TheLaundryHint_BreaksAfterTheFirstSentence()
+        {
+            Assert.AreEqual("Drag each piece to its basket.\nYou are paid when all 12 are sorted.", Strings.Get(Strings.Key.LaundryHint, 12));
+        }
+
+        [Test]
         public void Get_UnknownKey_ReturnsTheKey()
         {
             Assert.AreEqual("no_such_key", Strings.Get("no_such_key"));
