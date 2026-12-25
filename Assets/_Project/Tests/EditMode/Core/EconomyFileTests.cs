@@ -43,12 +43,14 @@ namespace Hidden.Tests.Core
             def.items = def.items.Skip(1).Concat(new[] { new PriceDef { id = "sword", price = -1 } }).ToArray();
             def.kindsPerLevel = 3;
             def.shock = null;
-            def.gift[0].id = "gun";
+            def.gift[0].id = "rope";
+            def.gun = null;
+            def.smoke.cellsPerSecond = 0f;
             def.bottle.hearCells = 0f;
 
             List<string> problems = def.Validate();
 
-            foreach (string part in new[] { "no price for 'bottle'", "unknown id 'sword'", "price of 'sword'", "kindsPerLevel", "shock is missing", "'gun' cannot be given", "bottle.hearCells" })
+            foreach (string part in new[] { "no price for 'bottle'", "unknown id 'sword'", "price of 'sword'", "kindsPerLevel", "shock is missing", "'rope' cannot be given", "gun is missing", "smoke.cellsPerSecond", "bottle.hearCells" })
                 Assert.IsTrue(problems.Any(p => p.Contains(part)), part);
         }
 

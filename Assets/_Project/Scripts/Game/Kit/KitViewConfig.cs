@@ -36,8 +36,27 @@ namespace Hidden.Game
         public float pieDisc = 0.27f;
         public float pieWedge = 0.215f;
         public int pieSteps = 40;
+        public float cameraPieY = 0.65f;
+
+        public float smokeAlpha = 0.72f;
+        public float smokeThinnest = 0.45f;
+        public float smokeFadeSeconds = 0.8f;
+        public int puffs = 9;
+        public float puffSize = 0.8f;
+        public float puffAlpha = 0.5f;
+        public float puffSeconds = 0.25f;
+        public float puffTurnDegrees = 14f;
+
+        public float shotNoiseWidth = 2.5f;
 
         public Color frozen = new Color32(0x5C, 0xCB, 0xF5, 255);
+        public Color held = new Color32(0xFF, 0xD9, 0x8A, 255);
+        public Color down = new Color32(0x56, 0x61, 0x75, 255);
+        public Color smoke = new Color32(0x9A, 0xA5, 0xB8, 255);
+        public Color puff = new Color32(0xC9, 0xCE, 0xD8, 255);
+        public Color shotNoise = new Color32(0xE2, 0x4B, 0x4A, 255);
+        public Color cameraOff = new Color32(0x7B, 0x87, 0x9C, 255);
+        public Color cameraOffLed = new Color32(0x4A, 0x51, 0x63, 255);
         public Color aim = new Color32(0xF1, 0xEF, 0xE8, 255);
         public Color noise = new Color32(0x8F, 0xD9, 0xB2, 255);
         public Color shard = new Color32(0x7F, 0xD3, 0xA6, 255);

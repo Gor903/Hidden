@@ -21,6 +21,7 @@ namespace Hidden.Core
         public JammerDef jammer;
         public ShockDef shock;
         public KnifeDef knife;
+        public GunDef gun;
         public PayDef[] jobs;
         public int jobsAtFullPayPerDay;
         public float laterJobShare;
@@ -59,7 +60,7 @@ namespace Hidden.Core
 
             foreach (GiftDef given in gift ?? Missing<GiftDef>(problems, "gift"))
             {
-                if (!KitCatalogue.TryGet(given.id, out KitItemDef def) || !def.Ready) problems.Add("gift: '" + given.id + "' cannot be given");
+                if (!KitCatalogue.TryGet(given.id, out _)) problems.Add("gift: '" + given.id + "' cannot be given");
                 Above(problems, "gift: count of '" + given.id + "'", given.count);
             }
 
@@ -77,6 +78,8 @@ namespace Hidden.Core
                 Above(problems, "smoke.throwCells", smoke.throwCells);
                 Above(problems, "smoke.widthCells", smoke.widthCells);
                 Above(problems, "smoke.seconds", smoke.seconds);
+                Above(problems, "smoke.cellsPerSecond", smoke.cellsPerSecond);
+                Above(problems, "smoke.minSeconds", smoke.minSeconds);
             }
             if (jammer == null) problems.Add("jammer is missing");
             else Above(problems, "jammer.seconds", jammer.seconds);
@@ -91,6 +94,12 @@ namespace Hidden.Core
             {
                 Above(problems, "knife.rangeCells", knife.rangeCells);
                 Above(problems, "knife.seconds", knife.seconds);
+            }
+            if (gun == null) problems.Add("gun is missing");
+            else
+            {
+                Above(problems, "gun.rangeCells", gun.rangeCells);
+                Above(problems, "gun.hearCells", gun.hearCells);
             }
 
             foreach (PayDef job in jobs ?? Missing<PayDef>(problems, "jobs")) Above(problems, "jobs: pay of '" + job.id + "'", job.pay);
@@ -157,6 +166,8 @@ namespace Hidden.Core
         public float throwCells;
         public float widthCells;
         public float seconds;
+        public float cellsPerSecond;
+        public float minSeconds;
     }
 
     [Serializable]
@@ -177,5 +188,13 @@ namespace Hidden.Core
     {
         public float rangeCells;
         public float seconds;
+    }
+
+    // Both reach across any level of today's size.
+    [Serializable]
+    public class GunDef
+    {
+        public float rangeCells;
+        public float hearCells;
     }
 }

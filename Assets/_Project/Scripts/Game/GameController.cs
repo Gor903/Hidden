@@ -193,16 +193,35 @@ namespace Hidden.Game
 
         void UseItems()
         {
-            if (kitInput.Pad.TryTakeThrow(out int thrown, out Vec2 aim)) Run.Throw(thrown, aim);
-            if (kitInput.Pad.TryTakeTap(out int tapped)) Shock(tapped);
+            if (kitInput.Pad.TryTakeThrow(out int thrown, out Vec2 aim)) Throw(thrown, aim);
+            if (kitInput.Pad.TryTakeTap(out int tapped)) Tap(tapped);
         }
 
-        // Public so a test and the editor capture can use it without a finger.
-        public void Shock(int slot)
+        // Both are public so a test and the editor capture can use an item without a finger.
+        public void Throw(int slot, Vec2 aim)
         {
-            int guard = Run.Shock(slot);
-            if (guard >= 0) actors.ShockOfficer(guard);
-            else if (Run.Kit.Left(slot) > 0) kitHud.Say(Strings.Key.HintShock);
+            if (Run.Kit.Left(slot) <= 0) return;
+            Vec2 to = Run.ThrowLanding(slot, aim);
+            if (Run.Throw(slot, aim)) actors.Throw(to);
+        }
+
+        public void Tap(int slot)
+        {
+            if (Run.Kit.Left(slot) <= 0) return;
+            KitItem item = Run.Kit.ItemIn(slot);
+            if (Run.Tap(slot, out int guard)) actors.Use(item, guard);
+            else kitHud.Say(WhyNot(item));
+        }
+
+        string WhyNot(KitItem item)
+        {
+            switch (item)
+            {
+                case KitItem.Jammer: return Sim.Jammed ? Strings.Key.HintJammed : Strings.Key.HintNoCamera;
+                case KitItem.Knife: return Strings.Key.HintKnife;
+                case KitItem.Gun: return Strings.Key.HintGun;
+                default: return Strings.Key.HintShock;
+            }
         }
 
         void LetGo()
@@ -255,8 +274,17 @@ namespace Hidden.Game
             FitCamera();
             LayKit();
             KitPad pad = kitInput.Pad;
-            if (pad.Aiming && Run.Kit.Left(pad.HeldSlot) > 0) actors.Thrown.ShowAim(Sim.PlayerPosition, Run.BottleLanding(pad.Aim));
-            else actors.Thrown.HideAim();
+            if (pad.Aiming && Run.Kit.Left(pad.HeldSlot) > 0)
+            {
+                Vec2 to = Run.ThrowLanding(pad.HeldSlot, pad.Aim);
+                actors.Thrown.ShowAim(Sim.PlayerPosition, to);
+                actors.Aim(Run.Kit.ItemIn(pad.HeldSlot), to);
+            }
+            else
+            {
+                actors.Thrown.HideAim();
+                actors.StopAiming();
+            }
             kitHud.Refresh(Run, actors.Thrown, frame, screenWidth, screenHeight, dt);
         }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    // The one shot of an attempt: a flash at the muzzle and a streak to the target, both gone within a few frames.
+    // One gun's shot: a flash at the muzzle and a streak to the target, both gone within a few frames.
     public sealed class ShotView
     {
         readonly SpriteRenderer flash;
@@ -13,12 +13,12 @@ namespace Hidden.Game
 
         public bool Fired { get; private set; }
 
-        public ShotView(Transform parent, Sprite disc, Material material, ViewConfig view)
+        public ShotView(Transform parent, Sprite disc, Material material, ViewConfig view, string prefix = "")
         {
             this.view = view;
             anim = view.anim;
-            tracer = ViewUtil.Quad(parent, "Tracer", disc, material, view.gunFlash, Vector2.zero, Vector2.zero, SortOrder.Shot);
-            flash = ViewUtil.Quad(parent, "Flash", disc, material, view.gunFlash, Vector2.zero, Vector2.zero, SortOrder.Shot);
+            tracer = ViewUtil.Quad(parent, prefix + "Tracer", disc, material, view.gunFlash, Vector2.zero, Vector2.zero, SortOrder.Shot);
+            flash = ViewUtil.Quad(parent, prefix + "Flash", disc, material, view.gunFlash, Vector2.zero, Vector2.zero, SortOrder.Shot);
             tracer.enabled = false;
             flash.enabled = false;
         }

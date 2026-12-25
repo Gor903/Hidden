@@ -17,14 +17,15 @@ namespace Hidden.Tests.Core
             gift = new[] { new GiftDef { id = "bottle", count = 1 } },
             items = new[]
             {
-                new PriceDef { id = "bottle", price = BottlePrice }, new PriceDef { id = "smoke", price = 1 }, new PriceDef { id = "jammer", price = 1 },
-                new PriceDef { id = "shock", price = ShockPrice }, new PriceDef { id = "knife", price = 1 }, new PriceDef { id = "gun", price = 1 },
+                new PriceDef { id = "bottle", price = BottlePrice }, new PriceDef { id = "smoke", price = 3 }, new PriceDef { id = "jammer", price = 5 },
+                new PriceDef { id = "shock", price = ShockPrice }, new PriceDef { id = "knife", price = 13 }, new PriceDef { id = "gun", price = 17 },
             },
             bottle = new BottleDef { throwCells = 10f, hearCells = 5f, cellsPerSecond = 10f, minSeconds = 0.3f },
-            smoke = new SmokeDef { throwCells = 2f, widthCells = 1f, seconds = 4f },
+            smoke = new SmokeDef { throwCells = 2f, widthCells = 1.6f, seconds = 3f, cellsPerSecond = 5f, minSeconds = 0.3f },
             jammer = new JammerDef { seconds = 7f },
             shock = new ShockDef { rangeCells = 2.5f, seconds = 4f },
             knife = new KnifeDef { rangeCells = 0.8f, seconds = 9f },
+            gun = new GunDef { rangeCells = 12f, hearCells = 30f },
             jobs = new[] { new PayDef { id = "laundry", pay = 3 } },
             jobsAtFullPayPerDay = 2,
             laterJobShare = 0.25f,

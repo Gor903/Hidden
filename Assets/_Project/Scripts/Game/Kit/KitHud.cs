@@ -186,9 +186,9 @@ namespace Hidden.Game
             }
             KitViewConfig look = config.view.kit;
             bool held = pad.HeldSlot == slot && left > 0;
-            bool target = run.ShockTarget(slot) >= 0;
-            b.Rim.color = held && pad.Cancelling ? look.cancel : held || target ? config.view.button : look.buttonRim;
-            bool usable = target || left > 0 && KitCatalogue.Of(kit.ItemIn(slot)).Thrown;
+            bool works = run.CanTap(slot);
+            b.Rim.color = held && pad.Cancelling ? look.cancel : held || works ? config.view.button : look.buttonRim;
+            bool usable = works || left > 0 && KitCatalogue.Of(kit.ItemIn(slot)).Thrown;
             b.Icon.color = new Color(1f, 1f, 1f, usable ? 1f : look.unlitAlpha);
         }
 

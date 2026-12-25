@@ -33,9 +33,9 @@ namespace Hidden.Editor
             { FigureClip.Walk, FigureClip.Run, FigureClip.Sneak, FigureClip.Idle, FigureClip.Hide, FigureClip.Caught, FigureClip.Down, FigureClip.Escaped, FigureClip.Shocked };
 
         static readonly FigureClip[] OfficerRows =
-            { FigureClip.Walk, FigureClip.Run, FigureClip.Idle, FigureClip.Turn, FigureClip.Look, FigureClip.Startle, FigureClip.Aim, FigureClip.Catch };
+            { FigureClip.Walk, FigureClip.Run, FigureClip.Idle, FigureClip.Turn, FigureClip.Look, FigureClip.Startle, FigureClip.Aim, FigureClip.Catch, FigureClip.HandsUp, FigureClip.Fallen };
 
-        static readonly CameraMood[] CameraRows = { CameraMood.Calm, CameraMood.Suspicious, CameraMood.Alarmed };
+        static readonly CameraMood[] CameraRows = { CameraMood.Calm, CameraMood.Suspicious, CameraMood.Alarmed, CameraMood.Off };
 
         public static int Columns => ViewDegrees.Length * Moments;
 
@@ -144,6 +144,7 @@ namespace Hidden.Editor
                     float quarter = 1f / (ShakeQuarters * anim.shakeHertz);
                     return new[] { SettleSeconds, SettleSeconds + quarter, SettleSeconds + 2f * quarter, SettleSeconds + 3f * quarter };
                 case FigureClip.Down:
+                case FigureClip.Fallen:
                     return new[] { anim.downSeconds * 0.4f, anim.downSeconds * 0.7f, anim.downSeconds, SettleSeconds + anim.downSeconds };
                 case FigureClip.Startle:
                     return new[] { SettleSeconds, SettleSeconds + 0.05f, SettleSeconds + 0.1f, SettleSeconds + 0.2f };

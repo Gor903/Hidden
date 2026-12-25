@@ -30,16 +30,15 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void EveryCard_ShowsItsPrice_OrThatItIsComing()
+        public void EveryCard_ShowsItsPrice_AndCanBeBought()
         {
             Open("cash:100");
             Assert.AreEqual("100", screen.BalanceText);
             foreach (KitItemDef item in KitCatalogue.All)
             {
-                string expected = item.Ready ? MoneyText.Of(TestEconomy.Def().Price(item.Item)) : "Coming soon";
-                Assert.AreEqual(expected, screen.PriceText(item.Item), item.Id);
+                Assert.AreEqual(MoneyText.Of(TestEconomy.Def().Price(item.Item)), screen.PriceText(item.Item), item.Id);
                 screen.CardButton(item.Item).onClick.Invoke();
-                Assert.AreEqual(item.Ready, screen.BuyButton.interactable, item.Id);
+                Assert.IsTrue(screen.BuyButton.interactable, item.Id);
             }
         }
 

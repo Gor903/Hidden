@@ -201,5 +201,7 @@ MonoBehaviour:
   kit_knife: {fileID: 634947313, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   kit_gun: {fileID: 1858868001, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   kit_shard: {fileID: 799686979, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  guard_headOut: {fileID: 1546819964, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
+  guard_capOff: {fileID: -1683775038, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_bill: {fileID: 2116543709, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}
   ui_ring: {fileID: -1880604621, guid: 4f6d0323a07dd51309ff312acd2d4e7e, type: 3}

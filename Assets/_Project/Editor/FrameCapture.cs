@@ -73,7 +73,11 @@ namespace Hidden.Editor
         };
 
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
-        const int CaptureMoney = 1000;
+        const int CaptureMoney = 3000;
+        const int MaxCatchUpTicks = 1500;
+        const int PoseTicks = 8;
+        const int ItemSequenceTicks = 150;
+        const float SmokeThrowShare = 0.5f;
         const int CaptureFinger = 1;
         static readonly Vec2 CaptureDrag = new Vec2(210f, 300f);
 
@@ -168,6 +172,7 @@ namespace Hidden.Editor
             CaptureShop(directory, controller, canvas, camera);
             CaptureWorn(directory, controller, canvas, camera);
             CaptureKit(directory, controller, canvas, camera);
+            CaptureItems(directory, controller, canvas, camera);
             // Last, because the sheets switch the game and its canvas off.
             CaptureSheets(directory, controller, canvas, camera);
         }
@@ -236,7 +241,7 @@ namespace Hidden.Editor
             screen.Open();
             Save(directory, "35-kit", Width, TallHeight, canvas, camera, null, screen);
             model.Tap(KitItem.Smoke);
-            Save(directory, "36-kit-coming-9x16", Width, Height, canvas, camera, null, screen);
+            Save(directory, "36-kit-9x16", Width, Height, canvas, camera, null, screen);
             screen.Close();
 
             controller.Save.Earn("capture", CaptureMoney);
@@ -254,7 +259,7 @@ namespace Hidden.Editor
 
             Vec2 aim = controller.Pad.Aim;
             controller.Pad.Cancel();
-            controller.Run.Throw(0, aim);
+            controller.Throw(0, aim);
             Flight flight = controller.Sim.Flights[0];
             for (int i = 0; i < MaxForceTicks && flight.Landings == 0; i++) controller.Advance(Vec2.Zero, Tick);
             Ticks(controller, SettleTicks);
@@ -262,7 +267,7 @@ namespace Hidden.Editor
 
             controller.StartAttempt(Seed);
             if (!ScriptedWalk.MeetOfficer(controller, 1, MaxAimTicks, Tick)) throw new InvalidOperationException("The officer never came within reach.");
-            controller.Shock(1);
+            controller.Tap(1);
             Ticks(controller, ShockTicks);
             Save(directory, "39-electroshock", Width, TallHeight, canvas, camera);
             Ticks(controller, StunTicks * 2);
@@ -273,7 +278,7 @@ namespace Hidden.Editor
             SetScreen(controller, canvas, Width, Height);
             controller.StartAttempt(Seed);
             Walk(controller, Width, Height);
-            controller.Run.Throw(0, aim);
+            controller.Throw(0, aim);
             int ticks = 0;
             CaptureSequence(sequence, "03-bottle", controller, canvas, camera, () => ++ticks > BottleSequenceTicks);
             // Both, so the electroshock is in the second place again.
@@ -281,8 +286,69 @@ namespace Hidden.Editor
             controller.Save.Buy(KitItem.Shock);
             controller.StartAttempt(Seed);
             if (!ScriptedWalk.MeetOfficer(controller, 1, MaxAimTicks, Tick)) throw new InvalidOperationException("The officer never came within reach.");
-            controller.Shock(1);
+            controller.Tap(1);
             CaptureSequence(sequence, "04-electroshock", controller, canvas, camera, () => !controller.Sim.Officers[0].Stopped);
+        }
+
+        // The knife, the gun, the smoke and the jammer: a picture and a sequence of each.
+        static void CaptureItems(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            string sequence = Path.Combine(directory, SequenceFolder);
+            var tapped = new (KitItem Item, string Picture, string Sequence)[] { (KitItem.Knife, "41-knife", "05-knife"), (KitItem.Gun, "42-gun", "06-gun") };
+            foreach (var (item, picture, prefix) in tapped)
+            {
+                StartWith(controller, item);
+                if (!ScriptedWalk.CatchUp(controller, 0, MaxCatchUpTicks, Tick)) throw new InvalidOperationException("The guard was not reached with the " + item + ".");
+                controller.Tap(0);
+                Ticks(controller, item == KitItem.Gun ? TracerTicks : PoseTicks);
+                Save(directory, picture, Width, Height, canvas, camera);
+                if (!controller.Sim.Officers[0].Stopped) throw new InvalidOperationException("The " + item + " stopped nobody.");
+
+                StartWith(controller, item);
+                ScriptedWalk.CatchUp(controller, 0, MaxCatchUpTicks, Tick);
+                controller.Tap(0);
+                int tick = 0;
+                CaptureSequence(sequence, prefix, controller, canvas, camera, () => ++tick > ItemSequenceTicks);
+            }
+            Ticks(controller, StunTicks);
+            Save(directory, "43-guard-down", Width, Height, canvas, camera);
+
+            StartWith(controller, KitItem.Smoke);
+            AimQuietly(controller);
+            ThrowBetween(controller);
+            Flight can = controller.Sim.Flights[0];
+            for (int i = 0; i < MaxForceTicks && can.Landings == 0; i++) controller.Advance(Vec2.Zero, Tick);
+            Ticks(controller, SettleTicks);
+            Save(directory, "44-smoke", Width, Height, canvas, camera);
+            StartWith(controller, KitItem.Smoke);
+            AimQuietly(controller);
+            ThrowBetween(controller);
+            int smoked = 0;
+            CaptureSequence(sequence, "07-smoke", controller, canvas, camera, () => ++smoked > ItemSequenceTicks);
+
+            StartWith(controller, KitItem.Jammer);
+            Walk(controller, Width, Height);
+            controller.Tap(0);
+            Ticks(controller, PoseTicks);
+            Save(directory, "45-jammer", Width, Height, canvas, camera);
+            if (!controller.Sim.Jammed) throw new InvalidOperationException("The jammer switched nothing off.");
+            int jammed = 0;
+            CaptureSequence(sequence, "08-jammer", controller, canvas, camera, () => ++jammed > ItemSequenceTicks);
+        }
+
+        // One item alone in the pockets, so it is always in slot 0.
+        static void StartWith(GameController controller, KitItem item)
+        {
+            foreach (KitItemDef def in KitCatalogue.All) controller.Save.Leave(def.Item);
+            controller.Save.Buy(item);
+            controller.Save.Take(item);
+            controller.StartAttempt(Seed);
+        }
+
+        static void ThrowBetween(GameController controller)
+        {
+            Vec2 toGuard = controller.Sim.Officers[0].Pose.Position - controller.Sim.PlayerPosition;
+            controller.Throw(0, toGuard * (SmokeThrowShare / controller.Save.Economy.smoke.throwCells));
         }
 
         // He wears everything, walking to each of the four views, then shocked, lying down and behind the panel.

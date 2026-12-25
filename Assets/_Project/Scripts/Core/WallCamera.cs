@@ -8,6 +8,7 @@ namespace Hidden.Core
         readonly ViewField view;
         readonly SuspicionConfig thresholds;
         readonly SuspicionMeter meter;
+        readonly Smoke smoke;
 
         float time;
 
@@ -15,11 +16,12 @@ namespace Hidden.Core
         public float Suspicion => meter.Value;
         public bool Alarmed => meter.Value >= thresholds.alertAt;
 
-        public WallCamera(GridMap map, ICalmMotion motion, ViewField view, StealthConfig config)
+        public WallCamera(GridMap map, ICalmMotion motion, ViewField view, StealthConfig config, Smoke smoke = null)
         {
             this.map = map;
             this.motion = motion;
             this.view = view;
+            this.smoke = smoke;
             thresholds = config.suspicion;
             meter = new SuspicionMeter(config.suspicion);
             Pose = motion.PoseAt(0f);
@@ -29,7 +31,15 @@ namespace Hidden.Core
         {
             time += dt;
             Pose = motion.PoseAt(time);
-            meter.Tick(Vision.Exposure(map, Pose, view, player, rangeMultiplier), dt);
+            meter.Tick(Vision.Exposure(map, Pose, view, player, rangeMultiplier, smoke), dt);
+        }
+
+        // Switched off: it still swings, so its sweep is where it would have been when it comes back.
+        public void TickBlind(float dt)
+        {
+            time += dt;
+            Pose = motion.PoseAt(time);
+            meter.Set(0f);
         }
     }
 }

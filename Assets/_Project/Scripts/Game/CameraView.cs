@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    public enum CameraMood { Calm, Suspicious, Alarmed }
+    public enum CameraMood { Calm, Suspicious, Alarmed, Off }
 
     // The wall camera: a body turned along its cone, a blinking LED whose rhythm tells the mood, and the same badge the officers get.
     public sealed class CameraView
@@ -17,6 +17,7 @@ namespace Hidden.Game
 
         readonly Transform root;
         readonly Transform body;
+        readonly SpriteRenderer bodyRenderer;
         readonly SpriteRenderer led;
         readonly SpriteRenderer badge;
         readonly Transform badgeTransform;
@@ -39,7 +40,7 @@ namespace Hidden.Game
             root = go.transform;
 
             float scale = view.cameraSize / BodyUnits;
-            SpriteRenderer bodyRenderer = ViewUtil.Quad(root, "Body", set.cameraBody, material, Color.white, Vector2.zero,
+            bodyRenderer = ViewUtil.Quad(root, "Body", set.cameraBody, material, Color.white, Vector2.zero,
                 new Vector2(scale, scale), SortOrder.Camera);
             body = bodyRenderer.transform;
             led = ViewUtil.Quad(body, "Led", disc, material, view.cameraLed, new Vector2(LedX, LedY),
@@ -60,8 +61,10 @@ namespace Hidden.Game
             body.localRotation = Quaternion.Euler(0f, 0f, facingDegrees + TurnToFacing);
 
             float period = mood == CameraMood.Alarmed ? anim.ledAlarmSeconds : mood == CameraMood.Suspicious ? anim.ledSuspiciousSeconds : anim.ledCalmSeconds;
-            Color color = mood == CameraMood.Suspicious ? view.suspicious : view.cameraLed;
-            bool on = seconds % period < period * Half;
+            bool off = mood == CameraMood.Off;
+            Color color = off ? view.kit.cameraOffLed : mood == CameraMood.Suspicious ? view.suspicious : view.cameraLed;
+            bool on = off || seconds % period < period * Half;
+            bodyRenderer.color = off ? view.kit.cameraOff : Color.white;
             float level = on ? 1f : anim.ledOffBrightness;
             led.color = new Color(color.r * level, color.g * level, color.b * level, 1f);
 

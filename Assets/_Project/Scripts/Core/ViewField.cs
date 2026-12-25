@@ -9,6 +9,9 @@ namespace Hidden.Core
 
         public bool HasPeripheral => Peripheral.Range > 0f;
 
+        // Beyond this angle either side of the facing is his back.
+        public float WidestHalfAngle => HasPeripheral ? Peripheral.HalfAngle : Focus.HalfAngle;
+
         public ViewField(ViewCone focus) : this(focus, default, 0f) { }
 
         public ViewField(ViewCone focus, ViewCone peripheral, float peripheralFill)

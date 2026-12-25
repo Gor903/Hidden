@@ -3,13 +3,15 @@ using UnityEngine;
 
 namespace Hidden.Game
 {
-    // The dark disc and the wedge over a stopped guard; the mesh is refilled in place, so a frame allocates nothing.
+    // The dark disc and the wedge over a stopped guard or a camera that is off; the mesh is refilled in place, so a frame allocates nothing.
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class PieView : MonoBehaviour
     {
         static readonly int Tint = Shader.PropertyToID(ConeView.TintProperty);
 
         KitViewConfig look;
+        Vector2 offset;
+        MaterialPropertyBlock block;
         SpriteRenderer back;
         Mesh mesh;
         MeshRenderer wedge;
@@ -17,11 +19,12 @@ namespace Hidden.Game
 
         public bool Shown => wedge.enabled;
 
-        public static PieView Create(Transform parent, string name, Sprite disc, Material sprites, Material meshes, ViewConfig view)
+        public static PieView Create(Transform parent, string name, Sprite disc, Material sprites, Material meshes, ViewConfig view, Vector2 offset)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
             var pie = go.AddComponent<PieView>();
+            pie.offset = offset;
             pie.Setup(disc, sprites, meshes, view);
             return pie;
         }
@@ -37,20 +40,20 @@ namespace Hidden.Game
             wedge = GetComponent<MeshRenderer>();
             wedge.sharedMaterial = meshes;
             wedge.sortingOrder = SortOrder.Badge + 1;
-            var block = new MaterialPropertyBlock();
-            block.SetColor(Tint, look.frozen);
-            wedge.SetPropertyBlock(block);
-            Show(Vec2.Zero, 0f);
+            block = new MaterialPropertyBlock();
+            Show(Vec2.Zero, 0f, look.frozen);
         }
 
         // Nothing is drawn once the share is used up.
-        public void Show(Vec2 guard, float share)
+        public void Show(Vec2 over, float share, Color colour)
         {
             bool on = share > 0f;
             back.enabled = on;
             wedge.enabled = on;
             if (!on) return;
-            transform.localPosition = new Vector3(guard.X + look.pieX, guard.Y + look.pieY, 0f);
+            transform.localPosition = new Vector3(over.X + offset.x, over.Y + offset.y, 0f);
+            block.SetColor(Tint, colour);
+            wedge.SetPropertyBlock(block);
             PieShape.Outline(Vec2.Zero, look.pieWedge, share, outline);
             ConeMesh.Fill(mesh, outline);
         }

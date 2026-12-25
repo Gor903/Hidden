@@ -5,8 +5,12 @@ namespace Hidden.Game
     // Turns what the sim reports each frame into a pose: clip choice is made outside, this keeps the clock, the blend and the facing.
     public sealed class FigureAnimator
     {
+        const float RightHalf = 90f;
+
         readonly AnimConfig config;
         readonly bool torch;
+        // The clip's own pose, before the item arm is laid over it.
+        FigurePose body;
         FigurePose blendFrom;
         float blendSeconds;
         bool blending;
@@ -16,10 +20,12 @@ namespace Hidden.Game
         {
             this.config = config;
             this.torch = torch;
+            Arm = new ItemArm(config);
             Reset(Facing4.Front);
         }
 
         public FigurePose Pose { get; private set; }
+        public ItemArm Arm { get; }
         public Facing4 Facing { get; private set; }
         public FigureClip Clip { get; private set; }
         public float Phase { get; private set; }
@@ -33,14 +39,24 @@ namespace Hidden.Game
             HideAmount = 0f;
             clipSeconds = 0f;
             blending = false;
-            Pose = Target(0f);
+            Arm.Start(ItemGesture.None);
+            Pose = body = Target(0f);
+        }
+
+        // Already that far into a clip, for a figure that was in it before it was drawn.
+        public void Settle(FigureClip clip, float facingDegrees, float seconds)
+        {
+            Reset(clip == FigureClip.Fallen ? Facing4.Front : FacingPicker.Nearest(facingDegrees));
+            Clip = clip;
+            clipSeconds = seconds;
+            Pose = body = Target(facingDegrees);
         }
 
         public void Tick(FigureClip clip, float facingDegrees, float distanceCells, float turnedDegrees, float dt)
         {
             if (dt <= 0f) return;
 
-            Facing = FacingPicker.Pick(Facing, facingDegrees, config.facingHysteresis);
+            Facing = clip == FigureClip.Fallen ? Facing4.Front : FacingPicker.Pick(Facing, facingDegrees, config.facingHysteresis);
 
             if (clip != Clip) Begin(clip);
             else clipSeconds += dt;
@@ -52,10 +68,12 @@ namespace Hidden.Game
             {
                 blendSeconds += dt;
                 float t = Math.Min(1f, blendSeconds / config.poseBlendSeconds);
-                Pose = FigurePose.Lerp(blendFrom, target, t * t * (3f - 2f * t));
+                body = FigurePose.Lerp(blendFrom, target, t * t * (3f - 2f * t));
                 if (t >= 1f) blending = false;
             }
-            else Pose = target;
+            else body = target;
+            Arm.Tick(dt);
+            Pose = Arm.Over(body, Facing, facingDegrees);
 
             float fade = dt / config.hideFadeSeconds;
             HideAmount = clip == FigureClip.Hide ? Math.Min(1f, HideAmount + fade) : Math.Max(0f, HideAmount - fade);
@@ -64,7 +82,7 @@ namespace Hidden.Game
         void Begin(FigureClip clip)
         {
             if (!IsCycle(clip) || !IsCycle(Clip)) Phase = 0f;
-            blendFrom = Pose;
+            blendFrom = body;
             blendSeconds = 0f;
             blending = true;
             clipSeconds = 0f;
@@ -78,6 +96,8 @@ namespace Hidden.Game
                 pose = pose.With(nearArm: config.torchArmDegrees + config.torchFollow * FacingPicker.Raise(Facing, facingDegrees));
             // The gun points along the exact facing, which the four drawn views only approximate.
             if (Clip == FigureClip.Aim) pose = pose.With(farArm: pose.FarArm + FacingPicker.Raise(Facing, facingDegrees));
+            // He tips toward whichever side he was heading, as the sim's right half-plane.
+            if (Clip == FigureClip.Fallen) pose = pose.WithRoll(Math.Abs(Hidden.Core.Angles.Wrap(facingDegrees)) <= RightHalf ? pose.Roll : -pose.Roll);
             return pose;
         }
 
