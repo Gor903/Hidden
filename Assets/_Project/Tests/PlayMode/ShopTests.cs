@@ -220,14 +220,46 @@ namespace Hidden.Tests.PlayMode
                     object old = cached.GetValue(control);
                     if (!now.Equals(old)) seen.Add(control.path + " cached=" + old + " state=" + now + " block=" + control.stateBlock.byteOffset + "/" + control.stateBlock.sizeInBits);
                 }
-            Debug.Log("[probe] " + where + " frame=" + Time.frameCount + " screen=" + Screen.width + "x" + Screen.height + " mismatches=" + seen.Count + (seen.Count > 0 ? "\n   " + string.Join("\n   ", seen) : ""));
+            self = this;
+            Debug.Log("[probe] " + where + " " + Owner() + " frame=" + Time.frameCount + " screen=" + Screen.width + "x" + Screen.height + " mismatches=" + seen.Count + (seen.Count > 0 ? "\n   " + string.Join("\n   ", seen) : ""));
+        }
+        static ShopTests self;
+        static object Get(object of, string name) => Field(of.GetType(), name).GetValue(of);
+        static unsafe string Mapping(object doubleBuffers)
+        {
+            object p = Get(doubleBuffers, "deviceToBufferMapping");
+            if (p is System.Reflection.Pointer boxed) p = (System.IntPtr)System.Reflection.Pointer.Unbox(boxed);
+            return p + "(devices " + Get(doubleBuffers, "deviceCount") + ")";
+        }
+        static string Owner()
+        {
+            var buffers = typeof(InputControl).Assembly.GetType("UnityEngine.InputSystem.LowLevel.InputStateBuffers");
+            object current = buffers.GetField("s_CurrentBuffers", All | System.Reflection.BindingFlags.Static).GetValue(null);
+            object inner = typeof(InputSystem).GetField("s_Manager", All | System.Reflection.BindingFlags.Static).GetValue(null);
+            object stack = Get(typeof(InputTestFixture).GetField("m_StateManager", All).GetValue(self), "m_SavedStateStack");
+            object saved = stack.GetType().GetMethod("Peek").Invoke(stack, null);
+            object outer = Get(saved, "manager");
+            string text = "current=" + Mapping(current);
+            foreach (var pair in new[] { ("test", inner), ("real", outer) })
+            {
+                object held = Get(pair.Item2, "m_StateBuffers");
+                text += " " + pair.Item1 + ".player=" + Mapping(Get(held, "m_PlayerStateBuffers")) + " " + pair.Item1 + ".editor=" + Mapping(Get(held, "m_EditorStateBuffers"));
+            }
+            var before = typeof(InputControl).Assembly.GetType("UnityEngine.InputSystem.LowLevel.NativeInputRuntime");
+            object native = before.GetProperty("instance", All | System.Reflection.BindingFlags.Static).GetValue(null);
+            foreach (string hook in new[] { "m_OnBeforeUpdate", "m_PlayerLoopInitialization" })
+            {
+                var d = (System.Delegate)Get(native, hook);
+                text += " native." + hook + "=" + (d == null ? "none" : d.Method.Name + " of " + (ReferenceEquals(d.Target, inner) ? "test" : ReferenceEquals(d.Target, outer) ? "real" : "other"));
+            }
+            return text + " latestUpdate=" + UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType;
         }
         static bool probing;
         static void OnLog(string message, string stack, LogType type)
         {
             if (probing || type != LogType.Error) return;
             probing = true;
-            Debug.Log("[probe] error raised: " + message + "\n" + System.Environment.StackTrace);
+            Debug.Log("[probe] error raised: " + message + "\n" + Owner() + "\n" + System.Environment.StackTrace);
             probing = false;
         }
 
