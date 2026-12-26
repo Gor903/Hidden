@@ -127,7 +127,7 @@ namespace Hidden.Tests.Game
 
         static IEnumerable<object[]> LimitedOnScreens => Limited.SelectMany(job => new[] { new object[] { job, 1080f, 2400f }, new object[] { job, 1080f, 1920f } });
 
-        static readonly string[] Limited = { JobCatalogue.Dishes };
+        static readonly string[] Limited = { JobCatalogue.Dishes, JobCatalogue.Garden };
 
         [TestCaseSource(nameof(LimitedOnScreens))]
         public void WhenTimeRunsOut_ItOffersAnotherTry_AndNothingIsFinished(string job, float width, float height)

@@ -10,7 +10,7 @@ namespace Hidden.Editor
         public const int AtlasSize = 2048;
         public const int PixelsPerUnit = 6;
 
-        public static IReadOnlyList<PartArt> All() => Shared().Concat(Mail()).Concat(Cooking()).Concat(Dishes()).Concat(Cleaning()).ToList();
+        public static IReadOnlyList<PartArt> All() => Shared().Concat(Mail()).Concat(Cooking()).Concat(Dishes()).Concat(Cleaning()).Concat(Workshop()).Concat(Library()).Concat(Garden()).ToList();
 
         static IEnumerable<PartArt> Shared()
         {
@@ -98,6 +98,69 @@ namespace Hidden.Editor
             {
                 E(-10, -7, 7, 10, "#c9ced8"), E(-9, 8, 5.5f, 5.5f, "#c9ced8"), E(10, -3, 7, 10, "#c9ced8"), E(11, 12, 5.5f, 5.5f, "#c9ced8"),
             });
+        }
+
+        static IEnumerable<PartArt> Workshop()
+        {
+            // Its middle stays empty for the number.
+            yield return new PartArt("work_plate", new[]
+            {
+                R(-30, -16, 60, 32, 4, "#8d96a8"), R(-28.5f, -14.5f, 57, 29, 3, "#F1EFE8"), E(-24, 0, 1.4f, 1.4f, "#8d96a8"), E(24, 0, 1.4f, 1.4f, "#8d96a8"),
+            });
+            // Its pivot is the middle of the lower edge, which is what stamps.
+            yield return new PartArt("work_press", new[]
+            {
+                R(-6, -38, 12, 26, 1, "#c9ced8"), R(0, -38, 6, 26, 1, "#a9b0bf"), R(-26, -14, 52, 9, 2, "#69748a"), R(-24, -6, 48, 6, 1, "#566175"), R(-34, -46, 68, 10, 3, "#69748a"), E(-28, -41, 1.8f, 1.8f, "#c9ced8"), E(28, -41, 1.8f, 1.8f, "#c9ced8"),
+            });
+        }
+
+        // The spines differ in height and pattern; the pale label is for the number, and the pivot is the middle of the foot.
+        static IEnumerable<PartArt> Library()
+        {
+            yield return new PartArt("book_bands", Spine("#a83a2a", "#8c2f22", 120).Concat(new[] { R(-13, -106, 26, 4, 0, "#FFD98A"), R(-13, -98, 26, 4, 0, "#FFD98A"), R(-13, -46, 26, 4, 0, "#FFD98A") }));
+            yield return new PartArt("book_star", Spine("#26628f", "#1f5177", 108).Concat(new[] { Poly("#F1EFE8", 0, -98, 3, -90, 11, -90, 5, -85, 7, -77, 0, -82, -7, -77, -5, -85, -11, -90, -3, -90) }));
+            yield return new PartArt("book_stripe", Spine("#4f7a3a", "#41652f", 114).Concat(new[] { R(-7, -108, 3, 64, 0, "#EFE6CF"), R(4, -108, 3, 64, 0, "#EFE6CF") }));
+        }
+
+        static IEnumerable<Shape> Spine(string colour, string shade, float height)
+        {
+            yield return R(-13, -height, 26, height, 3, colour);
+            yield return R(7, -height, 6, height, 3, shade);
+            yield return R(-12, -36, 24, 26, 2, "#F1EFE8");
+        }
+
+        // All stand on the middle of the same pot's foot.
+        static IEnumerable<PartArt> Garden()
+        {
+            yield return new PartArt("garden_fresh", Stroke("#4f7a3a", 2.4f, 0, -18, 0, -38).Concat(new[]
+            {
+                new ShapePath(0, -20).Quad(-18, -22, -19, -38).Quad(-4, -36, 0, -20).Fill(H("#6E8F4B")), new ShapePath(0, -20).Quad(18, -22, 19, -38).Quad(4, -36, 0, -20).Fill(H("#97C459")),
+                new ShapePath(0, -32).Quad(-9, -42, 0, -52).Quad(9, -42, 0, -32).Fill(H("#97C459")),
+            }).Concat(Pot()));
+            yield return new PartArt("garden_thirsty", Stroke("#8f8a3f", 2.4f, 0, -18, 0, -30, 5, -36).Concat(new[]
+            {
+                new ShapePath(0, -24).Quad(-16, -32, -22, -8).Quad(-8, -12, 0, -24).Fill(H("#a89f45")), new ShapePath(0, -26).Quad(16, -34, 23, -9).Quad(9, -13, 0, -26).Fill(H("#c2b85a")),
+                new ShapePath(4, -36).Quad(14, -40, 15, -25).Quad(6, -26, 4, -36).Fill(H("#c2b85a")),
+            }).Concat(Pot()));
+            yield return new PartArt("garden_dry", Stroke("#75502e", 2.2f, 0, -18, 0, -32, 7, -40).Concat(Stroke("#75502e", 1.8f, 0, -26, -8, -33)).Concat(new[]
+            {
+                E(-20, -2, 5, 2, "#8a5e36"), E(21, -2, 5, 2, "#8a5e36"),
+            }).Concat(Pot()));
+            yield return new PartArt("garden_bloom", Stroke("#4f7a3a", 2.4f, 0, -18, 0, -42).Concat(new[]
+            {
+                new ShapePath(0, -20).Quad(-18, -20, -20, -32).Quad(-5, -32, 0, -20).Fill(H("#6E8F4B")), new ShapePath(0, -20).Quad(18, -20, 20, -32).Quad(5, -32, 0, -20).Fill(H("#97C459")),
+                E(0, -49, 5, 5, "#f2a7bd"), E(9, -42, 5, 5, "#f2a7bd"), E(6, -32, 5, 5, "#f2a7bd"), E(-6, -32, 5, 5, "#f2a7bd"), E(-9, -42, 5, 5, "#f2a7bd"), E(0, -40, 5, 5, "#FFD98A"),
+            }).Concat(Pot()));
+            // Its pivot is the rose of the spout, which is where the finger is; the body lies up and to the right.
+            yield return new PartArt("garden_can", new[] { ShapePath.Arc(36, -20, 13, 12, 270, 450, 3f, H("#566175")) }.Concat(Stroke("#8d96a8", 4f, 3, -4, 16, -12))
+                .Concat(new[] { Poly("#8d96a8", 14, -32, 36, -32, 38, -8, 12, -8), Poly("#7b8598", 26, -32, 36, -32, 38, -8, 26, -8), E(25, -32, 11, 3, "#c9ced8"), Poly("#69748a", -4, -4, 3, -9, 5, -2, 0, 2) }));
+            yield return new PartArt("garden_drops", new[] { E(-5, 5, 1.8f, 3, "#BFE6F7"), E(1, 9, 1.8f, 3, "#6FB8E8"), E(-1, 17, 1.8f, 3, "#BFE6F7"), E(5, 15, 1.8f, 3, "#6FB8E8") });
+        }
+
+        static IEnumerable<Shape> Pot()
+        {
+            yield return Poly("#b5653a", -13, -18, 13, -18, 10, 0, -10, 0);
+            yield return R(-15, -21, 30, 6, 1.5f, "#c97a4c");
         }
     }
 }

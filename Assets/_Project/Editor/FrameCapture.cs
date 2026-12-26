@@ -99,6 +99,9 @@ namespace Hidden.Editor
         const int CookedForPicture = 6;
         const int WashedForPicture = 3;
         const int MoppedForPicture = 5;
+        const int StampedForPicture = 5;
+        const int ShelvedForPicture = 4;
+        const int WateredForPicture = 3;
         const string MoneySave = "1|money=cash:95";
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
@@ -273,9 +276,16 @@ namespace Hidden.Editor
             CaptureJob(directory, "111-cooking", "112-cooking-9x16", JobCatalogue.Cooking, CookedForPicture, controller, canvas, camera);
             CaptureJob(directory, "113-dishes", "114-dishes-9x16", JobCatalogue.Dishes, WashedForPicture, controller, canvas, camera);
             CaptureJob(directory, "115-cleaning", "116-cleaning-9x16", JobCatalogue.Cleaning, MoppedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "119-workshop", "120-workshop-9x16", JobCatalogue.Workshop, StampedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "121-library", "122-library-9x16", JobCatalogue.Library, ShelvedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "123-garden", "124-garden-9x16", JobCatalogue.Garden, WateredForPicture, controller, canvas, camera);
             home.Jobs.WorkButton(JobCatalogue.Dishes).onClick.Invoke();
             home.Job.Step(home.Task.ClockSeconds);
             Pair(directory, "117-time-ran-out", "118-time-ran-out-9x16", controller, canvas, camera, home);
+            home.Job.BackButton.onClick.Invoke();
+            home.Jobs.WorkButton(JobCatalogue.Garden).onClick.Invoke();
+            home.Job.Step(home.Task.ClockSeconds);
+            Pair(directory, "125-plant-dried", "126-plant-dried-9x16", controller, canvas, camera, home);
             home.Job.BackButton.onClick.Invoke();
             home.Jobs.BackButton.onClick.Invoke();
 

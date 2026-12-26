@@ -10,6 +10,9 @@ namespace Hidden.Core
         public CookingConfig cooking = new CookingConfig();
         public DishesConfig dishes = new DishesConfig();
         public CleaningConfig cleaning = new CleaningConfig();
+        public WorkshopConfig workshop = new WorkshopConfig();
+        public LibraryConfig library = new LibraryConfig();
+        public GardenConfig garden = new GardenConfig();
     }
 
     [Serializable]
@@ -46,5 +49,28 @@ namespace Hidden.Core
         public float spotMax = 80f;
         public float reach = 80f;
         public float passes = 8f;
+    }
+
+    [Serializable]
+    public class WorkshopConfig
+    {
+        public int plates = 12;
+    }
+
+    [Serializable]
+    public class LibraryConfig
+    {
+        public int shelves = 2;
+        public int booksPerShelf = 6;
+    }
+
+    // The first plant dries after so many seconds, each other one a step later.
+    [Serializable]
+    public class GardenConfig
+    {
+        public int plants = 9;
+        public float firstSeconds = 6f;
+        public float stepSeconds = 3f;
+        public float waterSeconds = 1.6f;
     }
 }

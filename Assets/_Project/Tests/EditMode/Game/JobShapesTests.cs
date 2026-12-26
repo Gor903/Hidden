@@ -33,16 +33,53 @@ namespace Hidden.Tests.Game
         [Test]
         public void TheIngredients_DifferInOutline_NotOnlyInColour()
         {
+            AssertUnlike(Enum.GetValues(typeof(Ingredient)).Cast<Ingredient>().Select(food => "food_" + food.ToString().ToLowerInvariant()).ToArray(), BoxHalf, BoxHalf);
+        }
+
+        // A plant's state is seen from its shape too; the pot is the same for all.
+        [Test]
+        public void APlantsStates_DifferInOutline()
+        {
+            AssertUnlike(new[] { "garden_fresh", "garden_thirsty", "garden_dry", "garden_bloom" }, 60, 0);
+        }
+
+        static void AssertUnlike(string[] names, int up, int down)
+        {
             const float MostAlike = 0.8f;
-            bool[][] outlines = Enum.GetValues(typeof(Ingredient)).Cast<Ingredient>().Select(food =>
-                FigureRaster.Render(Part("food_" + food.ToString().ToLowerInvariant()).Shapes, -BoxHalf, -BoxHalf, BoxHalf, BoxHalf, 1).Select(p => p.A > 127).ToArray()).ToArray();
+            bool[][] outlines = names.Select(name => FigureRaster.Render(Part(name).Shapes, -BoxHalf - 4, -up, BoxHalf + 4, down, 1).Select(p => p.A > 127).ToArray()).ToArray();
             for (int i = 0; i < outlines.Length; i++)
                 for (int j = 0; j < i; j++)
                 {
                     int both = outlines[i].Zip(outlines[j], (a, b) => a && b).Count(x => x);
                     int any = outlines[i].Zip(outlines[j], (a, b) => a || b).Count(x => x);
-                    Assert.Less((float)both / any, MostAlike, (Ingredient)i + " and " + (Ingredient)j);
+                    Assert.Less((float)both / any, MostAlike, names[i] + " and " + names[j]);
                 }
+        }
+
+        // The art has to fit the boxes the layouts give it.
+        [Test]
+        public void PlatesBooksAndPlants_FitTheirPlaces()
+        {
+            var workshop = new WorkshopLayout(1080f, 2400f);
+            var library = new LibraryLayout(1080f, 2400f, LibraryLayout.MostBooks);
+            var garden = new GardenLayout(1080f, 2400f);
+            foreach (string name in new[] { "book_bands", "book_star", "book_stripe" }) AssertFits(name, LibraryLayout.BookUnit, library.Place(0), library.Foot(0));
+            foreach (string name in new[] { "garden_fresh", "garden_thirsty", "garden_dry", "garden_bloom" })
+            {
+                Box cell = garden.Cell(0);
+                AssertFits(name, GardenLayout.PlantUnit, new Box(cell.X, garden.Moist(0).Bottom, cell.W, garden.Water(0).Y - garden.Moist(0).Bottom), garden.Foot(0));
+            }
+            // The raised press must clear the bar of what is done.
+            Assert.Greater(workshop.HeadUp.Y + Bounds(Part("work_press")).Y0 * WorkshopLayout.PressUnit, workshop.Bar.Bottom);
+            Box plate = workshop.Plate(0);
+            AssertFits("work_plate", WorkshopLayout.PlateUnit, plate, new Box(plate.X + plate.W / 2f, plate.Y + plate.H / 2f, 0f, 0f));
+        }
+
+        static void AssertFits(string name, float unit, Box place, Box pivot)
+        {
+            var art = Bounds(Part(name));
+            var box = new Box(pivot.X + art.X0 * unit, pivot.Y + art.Y0 * unit, (art.X1 - art.X0) * unit, (art.Y1 - art.Y0) * unit);
+            Assert.IsTrue(place.Contains(box), name + " " + box.X + " " + box.Y + " " + box.W + " " + box.H + " in " + place.X + " " + place.Y + " " + place.W + " " + place.H);
         }
 
         // The rules say how big a spot is, so its drawing has to be as big as the screens believe.

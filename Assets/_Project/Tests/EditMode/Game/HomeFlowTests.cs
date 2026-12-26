@@ -348,6 +348,7 @@ namespace Hidden.Tests.Game
         }
 
         [TestCase(JobCatalogue.Dishes)]
+        [TestCase(JobCatalogue.Garden)]
         public void WhenTimeRunsOut_HeTriesAgainAtOnce_AndLosesNothing(string job)
         {
             Assert.IsTrue(GoToAPrisoner(out int room, job));
@@ -394,11 +395,25 @@ namespace Hidden.Tests.Game
             Assert.IsTrue(home.Sim.Letters.Open(room));
         }
 
+        // Every job in the catalogue is ready now, so the guard is tried with a name the catalogue does not have.
+        const string NoSuchJob = "plumbing";
+
         [Test]
-        public void ALetterForAJobWithNoGameYet_OpensTheLaundry()
+        public void ALetterForAJobWithNoGame_OpensTheLaundry()
         {
-            Assert.IsTrue(GoToAPrisoner(out _, JobCatalogue.Garden));
+            Assert.IsTrue(GoToAPrisoner(out _, NoSuchJob));
             Assert.AreEqual(JobCatalogue.Laundry, home.Job.Job);
+        }
+
+        [Test]
+        public void AskingTheListForAJobWithNoGame_OpensNothing()
+        {
+            home.Screen.JobsButton.onClick.Invoke();
+
+            typeof(HomeController).GetMethod("Work", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(home, new object[] { NoSuchJob });
+
+            Assert.IsNull(home.Job);
+            Assert.IsTrue(home.Jobs.IsOpen);
         }
 
         [Test]

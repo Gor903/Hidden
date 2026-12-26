@@ -60,7 +60,19 @@ namespace Hidden.Tests.Game
                 }
             }
             for (int i = 0; i < floor.Total; i++) Assert.AreEqual(1f, floor.Spots.Left(i));
-            Assert.IsFalse(screen.Grab(new Vector2(box.X + 1f, box.Y - 1f)), "the mop stays on the floor");
+        }
+
+        [Test]
+        public void TheMop_IsTakenWhereItRests_AndNotFromTheHeader()
+        {
+            var screen = (CleaningScreen)JobStage.Open(JobCatalogue.Cleaning);
+            var floor = (FloorMop)screen.Running;
+            Vector2 spot = new Vector2(screen.Layout.Floor.X, screen.Layout.Floor.Y) + new Vector2(floor.Spots.At(0).X, floor.Spots.At(0).Y) * screen.Layout.Unit;
+
+            Assert.IsFalse(screen.Grab(JobHands.Middle(screen.Layout.Bar)));
+            Assert.IsTrue(screen.Grab(JobHands.Middle(screen.Layout.Mop)));
+            screen.Drag(spot);
+            Assert.Less(floor.Spots.Left(0), 1f);
         }
 
         [Test]

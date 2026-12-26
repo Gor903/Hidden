@@ -28,17 +28,39 @@ namespace Hidden.Game
         public Sprite clean_mud;
         public Sprite clean_puddle;
         public Sprite clean_prints;
+        public Sprite work_plate;
+        public Sprite work_press;
+        public Sprite book_bands;
+        public Sprite book_star;
+        public Sprite book_stripe;
+        public Sprite garden_fresh;
+        public Sprite garden_thirsty;
+        public Sprite garden_dry;
+        public Sprite garden_bloom;
+        public Sprite garden_can;
+        public Sprite garden_drops;
 
-        const int PlateSpotLooks = 3;
+        // Spots and books take turns between this many looks.
+        const int Looks = 3;
 
-        // The spots of a plate take turns between the looks.
         public Sprite PlateSpot(int spot)
         {
-            switch (spot % PlateSpotLooks)
+            switch (spot % Looks)
             {
                 case 0: return dish_sauce;
                 case 1: return dish_crumbs;
                 default: return dish_grease;
+            }
+        }
+
+        // A book keeps its look wherever it stands.
+        public Sprite Book(int number)
+        {
+            switch (number % Looks)
+            {
+                case 0: return book_bands;
+                case 1: return book_star;
+                default: return book_stripe;
             }
         }
 

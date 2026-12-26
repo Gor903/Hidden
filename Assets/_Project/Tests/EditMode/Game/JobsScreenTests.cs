@@ -37,7 +37,7 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void AReadyJob_CanBeWorked_TheRestAreComingSoon()
+        public void EveryJob_CanBeWorked()
         {
             Open();
             string asked = null;
@@ -117,7 +117,7 @@ namespace Hidden.Tests.Game
             Open(null, width, height);
             foreach (string words in new[] { "", " yes" })
             {
-                Text label = screen.WorkLabel("dishes");
+                Text label = screen.WorkLabel(JobCatalogue.Dishes);
                 label.text = Strings.Get(Strings.Key.ComingSoon) + words;
                 screen.Relayout();
                 Canvas.ForceUpdateCanvases();
@@ -130,7 +130,7 @@ namespace Hidden.Tests.Game
                 Assert.AreEqual(button.width, box.width + 2f * JobsLayout.WorkMargin * new JobsLayout(width, height).Unit, 1f);
                 Assert.IsFalse(label.resizeTextForBestFit, "it is sized to one line, not wrapped");
             }
-            Assert.Less(screen.WorkLabel("dishes").fontSize, Mathf.RoundToInt(JobsLayout.WorkFont * new JobsLayout(width, height).Unit), "smaller than a short word");
+            Assert.Less(screen.WorkLabel(JobCatalogue.Dishes).fontSize, Mathf.RoundToInt(JobsLayout.WorkFont * new JobsLayout(width, height).Unit), "smaller than a short word");
         }
 
         // A longer text stands in for a phone's wider font.
