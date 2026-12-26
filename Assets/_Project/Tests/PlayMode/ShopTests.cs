@@ -46,9 +46,12 @@ namespace Hidden.Tests.PlayMode
             GameController.SeedOverride = KnownSeed;
             if (screen == null) screen = InputSystem.AddDevice<Touchscreen>();
             Time.captureFramerate = CaptureFramerate;
+            Scan("before load");
             SceneManager.LoadScene(GameScene);
             yield return null;
+            Scan("load+1");
             yield return null;
+            Scan("load+2");
             game = Object.FindAnyObjectByType<GameController>();
             Assert.IsNotNull(game, "Game scene has no GameController.");
             Assert.IsTrue(game.Home.IsOpen, "the game opens at the prison");
@@ -86,11 +89,16 @@ namespace Hidden.Tests.PlayMode
             Assert.IsTrue(new Rect(0f, 0f, Screen.width, Screen.height).Contains(point), "the touch point " + point + " is off the screen");
             int id = nextTouchId++;
             BeginTouch(id, point);
+            Scan("begin " + id + " at " + point);
             yield return null;
+            Scan("begin+1 " + id);
             Assert.IsFalse(game.Stick.Stick.Active, "a tap on a panel or the shop must not start the stick");
             EndTouch(id, point);
+            Scan("end " + id);
             yield return null;
+            Scan("end+1 " + id);
             yield return null;
+            Scan("end+2 " + id);
         }
 
         // A real touch on the control's centre, so the event system and the raycaster are in the path.
@@ -189,6 +197,63 @@ namespace Hidden.Tests.PlayMode
             Assert.IsFalse(Worn("Crown").enabled, "no cap");
         }
 
+        // PROBE
+        static readonly System.Reflection.BindingFlags All = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        static System.Reflection.FieldInfo Field(System.Type t, string name)
+        {
+            for (; t != null; t = t.BaseType) { var f = t.GetField(name, All | System.Reflection.BindingFlags.DeclaredOnly); if (f != null) return f; }
+            return null;
+        }
+        void Scan(string where)
+        {
+            var seen = new List<string>();
+            foreach (InputDevice device in InputSystem.devices)
+                foreach (InputControl control in device.allControls)
+                {
+                    var stale = Field(control.GetType(), "m_UnprocessedCachedValueIsStale");
+                    var cached = Field(control.GetType(), "m_UnprocessedCachedValue");
+                    if (stale == null || cached == null || (bool)stale.GetValue(control)) continue;
+                    var ptr = typeof(InputControl).GetProperty("currentStatePtr", All).GetValue(control);
+                    var read = control.GetType().GetMethods(All).First(m => m.Name == "ReadUnprocessedValueFromState" && m.GetParameters().Length == 1);
+                    object now = read.Invoke(control, new object[] { ptr });
+                    object old = cached.GetValue(control);
+                    if (!now.Equals(old)) seen.Add(control.path + " cached=" + old + " state=" + now + " block=" + control.stateBlock.byteOffset + "/" + control.stateBlock.sizeInBits);
+                }
+            Debug.Log("[probe] " + where + " frame=" + Time.frameCount + " screen=" + Screen.width + "x" + Screen.height + " mismatches=" + seen.Count + (seen.Count > 0 ? "\n   " + string.Join("\n   ", seen) : ""));
+        }
+        static bool probing;
+        static void OnLog(string message, string stack, LogType type)
+        {
+            if (probing || type != LogType.Error) return;
+            probing = true;
+            Debug.Log("[probe] error raised: " + message + "\n" + System.Environment.StackTrace);
+            probing = false;
+        }
+
+        [UnityTest]
+        public IEnumerator Probe_BootTwice_SameScreen()
+        {
+            Application.logMessageReceived += OnLog;
+            yield return Boot(new EditorPurchaseService());
+            Scan("booted");
+            yield return Boot(new EditorPurchaseService(), restart: true);
+            Scan("rebooted");
+            Application.logMessageReceived -= OnLog;
+        }
+
+        [UnityTest]
+        public IEnumerator Probe_BootTwice_NewScreen()
+        {
+            Application.logMessageReceived += OnLog;
+            yield return Boot(new EditorPurchaseService());
+            Scan("booted");
+            InputSystem.RemoveDevice(screen);
+            screen = null;
+            yield return Boot(new EditorPurchaseService(), restart: true);
+            Scan("rebooted");
+            Application.logMessageReceived -= OnLog;
+        }
+
         static int MoneyTabIndex => ShopTab.All.ToList().IndexOf(ShopTab.Money);
 
         [UnityTest]
@@ -219,6 +284,7 @@ namespace Hidden.Tests.PlayMode
         [UnityTest]
         public IEnumerator APackPaidWhileTheGameClosed_ArrivesOnce_AfterTwoRestarts()
         {
+            Application.logMessageReceived += OnLog;
             var memory = new MemoryWardrobeStore();
             yield return Boot(new EditorPurchaseService(true, memory, () => StoreAnswer.ClosesBeforePaying));
             yield return EndTheRun();
