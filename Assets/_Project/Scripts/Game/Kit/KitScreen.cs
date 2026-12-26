@@ -45,17 +45,24 @@ namespace Hidden.Game
         KitScreenLayout layout;
         RectTransform content;
         Vector2 laidOut;
+        int openedFrame;
         Card[] cards = new Card[0];
         readonly List<Chip> chips = new List<Chip>();
-        Image header, backIcon, balanceBill, buyBill;
+        Image header, backIcon, balanceBill, buyBill, plusFace, plusAcross, plusUp;
         Text title, balance, heading, sub, itemName, info, choiceLabel, buyLabel, buyPrice;
 
         public event Action Closed;
+        // The way to the shop's money tab; the screen is hidden, not closed, so whoever listens brings it back.
+        public event Action MoneyRequested;
+
+        // Set by the game: false or unset hides the plus, so a build without a store has no dead end.
+        public Func<bool> MoneyOnSale { get; set; }
 
         public bool IsOpen => gameObject.activeSelf;
         public Button BackButton { get; private set; }
         public Button BuyButton { get; private set; }
         public Button ChoiceButton { get; private set; }
+        public Button PlusButton { get; private set; }
         public string BalanceText => balance.text;
         public string BuyText => (buyLabel.text + " " + buyPrice.text).TrimEnd();
         public string ChoiceText => ChoiceButton.gameObject.activeSelf ? choiceLabel.text : "";
@@ -83,9 +90,12 @@ namespace Hidden.Game
 
         public void Open()
         {
+            openedFrame = Time.frameCount;
             gameObject.SetActive(true);
             Relayout();
         }
+
+        public void Hide() => gameObject.SetActive(false);
 
         public void Close()
         {
@@ -96,7 +106,8 @@ namespace Hidden.Game
 
         void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            // The press that closed the shop over this screen must not close it too.
+            if (Time.frameCount != openedFrame && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 Close();
                 return;
@@ -120,6 +131,11 @@ namespace Hidden.Game
             title = Words(content, "Title", view.text, TextAnchor.MiddleLeft, Strings.Get(Strings.Key.EscapeKit));
             balance = Words(content, "Balance", view.kit.money, TextAnchor.MiddleRight);
             balanceBill = ShopUi.Picture(content, "BalanceBill", art.ui_bill, Color.white);
+            Image plus = ShopUi.Picture(content, "Plus", square, Color.clear);
+            PlusButton = ShopUi.Press(plus, () => MoneyRequested?.Invoke());
+            plusFace = ShopUi.Picture(plus.transform, "Face", square, view.button);
+            plusAcross = ShopUi.Picture(plusFace.transform, "Across", square, view.buttonText);
+            plusUp = ShopUi.Picture(plusFace.transform, "Up", square, view.buttonText);
             heading = Words(content, "Heading", view.text, TextAnchor.MiddleLeft, Strings.Get(Strings.Key.KitTitle));
             sub = Words(content, "Sub", view.shop.muted, TextAnchor.MiddleLeft, Strings.Get(Strings.Key.KitSub, kit.KindsPerLevel));
 
@@ -263,7 +279,8 @@ namespace Hidden.Game
         public void Relayout()
         {
             laidOut = content.rect.size;
-            layout = new KitScreenLayout(laidOut.x, laidOut.y);
+            bool plus = MoneyOnSale != null && MoneyOnSale();
+            layout = new KitScreenLayout(laidOut.x, laidOut.y, plus);
             float unit = layout.Unit;
 
             // The header's colour goes on above the safe area, up behind a cutout.
@@ -275,6 +292,7 @@ namespace Hidden.Game
             ShopUi.Fit(backIcon, back.W / BackIconUnits, back.X + back.W / 2f - tap.X - tap.W / 2f, tap.Y + tap.H / 2f - back.Y - back.H / 2f);
             ShopUi.Place(title, layout.Title, KitScreenLayout.TitleFont * unit);
             ShopUi.Place(balance, layout.Balance, KitScreenLayout.BalanceFont * unit);
+            PlacePlus(plus);
             ShopUi.Place(heading, layout.Heading, KitScreenLayout.HeadingFont * unit);
             ShopUi.Place(sub, layout.Sub, KitScreenLayout.SubFont * unit);
             for (int i = 0; i < cards.Length; i++) PlaceCard(cards[i], layout.Card(i));
@@ -284,6 +302,20 @@ namespace Hidden.Game
             choiceLabel.fontSize = Mathf.RoundToInt(KitScreenLayout.ChoiceFont * unit);
             ShopUi.Place((RectTransform)BuyButton.transform, layout.Button);
             Refresh();
+        }
+
+        void PlacePlus(bool shown)
+        {
+            PlusButton.gameObject.SetActive(shown);
+            if (!shown) return;
+            Box tap = layout.PlusTap;
+            Box face = layout.Plus;
+            ShopUi.Place((RectTransform)PlusButton.transform, tap);
+            ShopUi.Place(plusFace.rectTransform, new Box(face.X - tap.X, face.Y - tap.Y, face.W, face.H));
+            Box across = layout.PlusAcross;
+            Box up = layout.PlusUp;
+            ShopUi.Place(plusAcross.rectTransform, new Box(across.X - face.X, across.Y - face.Y, across.W, across.H));
+            ShopUi.Place(plusUp.rectTransform, new Box(up.X - face.X, up.Y - face.Y, up.W, up.H));
         }
 
         void PlaceCard(Card card, Box box)

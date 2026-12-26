@@ -76,6 +76,7 @@ namespace Hidden.Tests.Core
             Assert.AreEqual(5, Catalogue.InSlot(ItemSlot.Outfit).Count());
             Assert.AreEqual(6, Catalogue.InSlot(ItemSlot.Cap).Count());
             Assert.AreEqual(5, Catalogue.InSlot(ItemSlot.Extra).Count());
+            Assert.IsEmpty(Catalogue.InSlot(null));
         }
 
         [Test]

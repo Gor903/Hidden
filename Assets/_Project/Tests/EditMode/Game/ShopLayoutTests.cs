@@ -10,11 +10,11 @@ namespace Hidden.Tests.Game
     {
         const float Eps = 0.01f;
         const int MostCards = 6;
-        const int FiveTabs = 5;
+        const int SixTabs = 6;
 
         // Width, height, tabs: the concept's phone, an old short one, a tall one, a tablet and a small canvas, each with a tab to spare.
         static readonly object[] Screens = new[] { (1080f, 2400f), (1080f, 1920f), (1080f, 2640f), (1600f, 2560f), (966f, 2147f) }
-            .SelectMany(s => new[] { ShopTab.All.Count, FiveTabs }.Select(tabs => (object)new object[] { s.Item1, s.Item2, tabs })).ToArray();
+            .SelectMany(s => new[] { ShopTab.All.Count, SixTabs }.Select(tabs => (object)new object[] { s.Item1, s.Item2, tabs })).ToArray();
 
         static void AssertBox(float x, float y, float w, float h, Box box, string name)
         {
@@ -125,6 +125,77 @@ namespace Hidden.Tests.Game
             Assert.IsTrue(card.Contains(l.CardPicture) && card.Contains(l.CardName) && card.Contains(l.CardPrice) && card.Contains(l.CardTag));
             Assert.LessOrEqual(l.CardPicture.Bottom, l.CardName.Y + Eps);
             Assert.LessOrEqual(l.CardName.Bottom, l.CardPrice.Y + Eps);
+        }
+
+        // Width, height, ad card: every screen with and without the ad card above the packs.
+        static readonly object[] PackScreens = new[] { (1080f, 2400f), (1080f, 1920f), (1080f, 2640f), (1600f, 2560f), (966f, 2147f) }
+            .SelectMany(s => new[] { false, true }.Select(ad => (object)new object[] { s.Item1, s.Item2, ad })).ToArray();
+
+        [Test]
+        public void ThePacks_AtTheConceptSize_MatchTheConcept()
+        {
+            var plain = new ShopLayout(1080f, 2400f, 5);
+            AssertBox(40, 1208, 488, 374, plain.PackCard(0), "first pack");
+            AssertBox(552, 1208, 488, 374, plain.PackCard(1), "second pack");
+            AssertBox(40, 1606, 488, 374, plain.PackCard(2), "third pack");
+            AssertBox(552, 1606, 488, 374, plain.PackCard(3), "fourth pack");
+            AssertBox(592, 0, 440, 192, plain.Balance, "balance");
+
+            var withAd = new ShopLayout(1080f, 2400f, 5, true);
+            AssertBox(40, 1204, 1000, 180, withAd.AdCard, "ad card");
+            AssertBox(40, 1408, 488, 274, withAd.PackCard(0), "first pack under the ad");
+            AssertBox(552, 1706, 488, 274, withAd.PackCard(3), "fourth pack under the ad");
+        }
+
+        [Test]
+        public void WithoutTheAd_ThePacksStartWhereTheItemCardsStart()
+        {
+            var l = new ShopLayout(1080f, 2400f, 5);
+
+            Assert.AreEqual(l.Card(0).Y, l.PackCard(0).Y, Eps);
+            Assert.AreEqual(l.Card(0).H, l.PackCard(0).H, Eps);
+            Assert.AreEqual(l.Card(3).Y, l.PackCard(2).Y, Eps);
+        }
+
+        [TestCaseSource(nameof(PackScreens))]
+        public void ThePacks_StayInTheGrid_ApartAndBigEnoughToTap(float width, float height, bool ad)
+        {
+            var l = new ShopLayout(width, height, 5, ad);
+            var areas = new List<Box> { l.PackCard(0), l.PackCard(1), l.PackCard(2), l.PackCard(3) };
+            if (ad) areas.Add(l.AdCard);
+
+            for (int i = 0; i < areas.Count; i++)
+            {
+                Assert.IsTrue(l.Grid.Contains(areas[i]), "area " + i);
+                Assert.GreaterOrEqual(areas[i].W, l.SmallestTap - Eps, "area " + i + " width");
+                Assert.GreaterOrEqual(areas[i].H, l.SmallestTap - Eps, "area " + i + " height");
+                for (int j = i + 1; j < areas.Count; j++) Assert.IsFalse(areas[i].Overlaps(areas[j]), i + " overlaps " + j);
+            }
+        }
+
+        [TestCaseSource(nameof(PackScreens))]
+        public void APack_HoldsItsStackAmountAndPrice_InOrder(float width, float height, bool ad)
+        {
+            var l = new ShopLayout(width, height, 5, ad);
+            var card = new Box(0f, 0f, l.PackCard(0).W, l.PackCard(0).H);
+
+            Assert.IsTrue(card.Contains(l.PackPicture) && card.Contains(l.PackAmount) && card.Contains(l.PackPrice));
+            Assert.Greater(l.PackPicture.H, 0f);
+            Assert.LessOrEqual(l.PackPicture.Bottom, l.PackAmount.Y + Eps);
+            Assert.LessOrEqual(l.PackAmount.Bottom, l.PackPrice.Y + Eps);
+        }
+
+        [TestCaseSource(nameof(Screens))]
+        public void TheBalance_AndTheMessageBesideIt_StayInTheHeader(float width, float height, int tabs)
+        {
+            var l = new ShopLayout(width, height, tabs);
+            Box message = l.MessageBeside(l.Balance.X + 100f * l.Unit);
+
+            Assert.IsTrue(l.Header.Contains(l.Balance) && l.Header.Contains(message));
+            Assert.IsFalse(l.Balance.Overlaps(l.Title) || l.Balance.Overlaps(l.BackTap));
+            Assert.IsFalse(message.Overlaps(l.Title));
+            Assert.LessOrEqual(message.Right, l.Balance.X + 100f * l.Unit - 24f * l.Unit + Eps);
+            Assert.Greater(message.W, 0f);
         }
 
         [Test]

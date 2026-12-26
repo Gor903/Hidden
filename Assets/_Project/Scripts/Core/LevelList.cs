@@ -44,7 +44,7 @@ namespace Hidden.Core
         readonly PlayerSave save;
         readonly int fullHearts;
         readonly string[] ids;
-        readonly List<string> open = new List<string>();
+        readonly List<string> forThings = new List<string>();
 
         public LevelList(IReadOnlyList<LevelDef> levels, PlayerSave save, int fullHearts)
         {
@@ -62,8 +62,8 @@ namespace Hidden.Core
         // All of them, in order; a level's number is its place here.
         public IReadOnlyList<string> Ids => ids;
 
-        // The same list for good, so whoever holds it sees a level open.
-        public IReadOnlyList<string> OpenIds => open;
+        // Where a prisoner's thing may lie; the same list for good, so whoever holds it sees a level open.
+        public IReadOnlyList<string> ThingIds => forThings;
 
         // A level already won stays open, whatever a later build puts before it.
         public bool IsOpen(int index) => index == 0 || save.HasWon(ids[index - 1]) || save.HasWon(ids[index]);
@@ -73,9 +73,9 @@ namespace Hidden.Core
         // After a win.
         public void Refresh()
         {
-            open.Clear();
+            forThings.Clear();
             for (int i = 0; i < ids.Length; i++)
-                if (IsOpen(i)) open.Add(ids[i]);
+                if (IsOpen(i) && !levels[i].NeedsItems) forThings.Add(ids[i]);
         }
 
         public LevelCard Card(int index)

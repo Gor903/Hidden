@@ -73,6 +73,9 @@ namespace Hidden.Core
             return true;
         }
 
+        // Paid with real money, so all of it arrives, even above the most that can be earned.
+        internal void AddBought(int amount) => Money = (int)Math.Min((long)Money + Math.Max(0, amount), int.MaxValue);
+
         public bool Spend(int amount)
         {
             if (amount <= 0 || amount > Money) return false;

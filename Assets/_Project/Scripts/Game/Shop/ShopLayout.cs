@@ -45,6 +45,14 @@ namespace Hidden.Game
         public const float TabLine = 8f;
         public const float MessageLine = 6f;
         public const float CardBorder = 6f;
+        public const float BalanceFont = 60f;
+        public const float PackAmountFont = 56f;
+        public const float PackPriceFont = 42f;
+        // The bills drawn beside a number, in the concept's pixels.
+        public const float BalanceBillWidth = 82f;
+        public const float AmountBillWidth = 63f;
+        public const float BillGap = 14f;
+        public const float NameBillWidth = 76f;
 
         const float ConceptWidth = 1080f;
         const float ConceptHeight = 2400f;
@@ -79,6 +87,19 @@ namespace Hidden.Game
         const float ButtonHeight = 148f;
         const float RestoreTapHeight = 140f;
         const float RestoreTextTop = 26f;
+        const float BalanceWidth = 440f;
+        const float MessageGap = 24f;
+        const int PackColumns = 2;
+        const float AdTop = 28f;
+        const float AdHeight = 180f;
+        const float PackHeightUnderAd = 274f;
+        const float PackTopUnderAd = 232f;
+        const float PackPriceUp = 58f;
+        const float PackPriceHeight = 48f;
+        const float PackAmountUp = 122f;
+        const float PackAmountHeight = 62f;
+        // What a pack card keeps below its picture: the amount and the price.
+        const float PackFooter = 148f;
 
         // The preview is drawn in the art's own units: 8 pixels each, x from the middle, feet near y 30.
         const float ArtPixels = 8f;
@@ -91,6 +112,7 @@ namespace Hidden.Game
 
         readonly float columnX;
         readonly int tabs;
+        readonly bool adCard;
 
         public float Unit { get; }
         public float SmallestTap { get; }
@@ -101,9 +123,11 @@ namespace Hidden.Game
         public Box Grid { get; }
         public Box Bottom { get; }
 
-        public ShopLayout(float width, float height, int tabs)
+        // The ad card, when it is on, takes the top of the grid and the packs move down under it.
+        public ShopLayout(float width, float height, int tabs, bool adCard = false)
         {
             this.tabs = tabs;
+            this.adCard = adCard;
             Unit = Math.Min(width / ConceptWidth, height / ConceptHeight);
             SmallestTap = MinTap * Math.Min(1f, width / ConceptWidth);
             columnX = (width - ConceptWidth * Unit) / 2f;
@@ -126,6 +150,14 @@ namespace Hidden.Game
         public Box BackTap => new Box(Header.X + columnX, Header.Y, Tappable(BackTapWidth), Header.H);
         public Box Title => Column(BackTapWidth, 0f, TitleWidth, HeaderHeight);
         public Box Message => Column(MessageX, MessageY, ConceptWidth - HeaderInset - MessageX, MessageHeight);
+        public Box Balance => Column(ConceptWidth - HeaderInset - BalanceWidth, 0f, BalanceWidth, HeaderHeight);
+
+        // Where the balance stands the message ends, a little before it.
+        public Box MessageBeside(float balanceLeft)
+        {
+            Box full = Message;
+            return new Box(full.X, full.Y, Math.Max(0f, balanceLeft - MessageGap * Unit - full.X), full.H);
+        }
 
         public Box Tab(int i) => new Box(TabBar.X + i * TabBar.W / tabs, TabBar.Y, TabBar.W / tabs, TabBar.H);
 
@@ -134,6 +166,21 @@ namespace Hidden.Game
             float width = (ConceptWidth - 2f * Side - (CardColumns - 1) * Gap) / CardColumns;
             return Below(Grid, Side + i % CardColumns * (width + Gap), GridTop + i / CardColumns * (CardHeight + Gap), width, CardHeight);
         }
+
+        public Box AdCard => Below(Grid, Side, AdTop, ConceptWidth - 2f * Side, AdHeight);
+
+        public Box PackCard(int i)
+        {
+            float width = (ConceptWidth - 2f * Side - (PackColumns - 1) * Gap) / PackColumns;
+            float height = adCard ? PackHeightUnderAd : CardHeight;
+            float top = adCard ? PackTopUnderAd : GridTop;
+            return Below(Grid, Side + i % PackColumns * (width + Gap), top + i / PackColumns * (height + Gap), width, height);
+        }
+
+        // The pieces of a pack card are measured from its corner, like those of an item card.
+        public Box PackPicture => InPack(CardBorder, PictureTop, PackCard(0).H / Unit - PackFooter);
+        public Box PackAmount => InPack(CardBorder, PackCard(0).H / Unit - PackAmountUp, PackAmountHeight);
+        public Box PackPrice => InPack(CardBorder, PackCard(0).H / Unit - PackPriceUp, PackPriceHeight);
 
         // The pieces of a card are measured from the card's own corner.
         public Box CardPicture => InCard(CardBorder, PictureTop, PictureHeight);
@@ -171,6 +218,8 @@ namespace Hidden.Game
         Box Column(float x, float y, float w, float h) => new Box(columnX + x * Unit, y * Unit, w * Unit, h * Unit);
 
         Box Below(Box band, float x, float y, float w, float h) => new Box(columnX + x * Unit, band.Y + y * Unit, w * Unit, h * Unit);
+
+        Box InPack(float x, float y, float h) => new Box(x * Unit, y * Unit, PackCard(0).W - 2f * x * Unit, h * Unit);
 
         Box InCard(float x, float y, float h) => new Box(x * Unit, y * Unit, Card(0).W - 2f * x * Unit, h * Unit);
 

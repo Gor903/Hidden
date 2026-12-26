@@ -18,6 +18,8 @@ namespace Hidden.Editor
         {
             PlayerPrefs.DeleteKey(ShopServices.EditorSaveKey);
             PlayerPrefs.DeleteKey(EditorDays.Key);
+            PlayerPrefs.DeleteKey(EditorStore.Key);
+            PlayerPrefs.DeleteKey(EditorStore.AnswerKey);
             EditorDays.Offline = false;
             PlayerPrefs.Save();
             Debug.Log("[Hidden] the editor's purchases, money and items are gone; play mode shows it from the next start");
@@ -39,6 +41,65 @@ namespace Hidden.Editor
         {
             Menu.SetChecked("Hidden/No Internet", EditorDays.Offline);
             return true;
+        }
+
+        const string AnswerMenu = "Hidden/Next Purchase/";
+
+        // What the fake store does with the next purchase, kept until changed.
+        [MenuItem(AnswerMenu + "Goes Through")]
+        static void GoesThrough() => EditorStore.Answer = StoreAnswer.Pays;
+
+        [MenuItem(AnswerMenu + "Is Cancelled")]
+        static void IsCancelled() => EditorStore.Answer = StoreAnswer.Cancels;
+
+        [MenuItem(AnswerMenu + "Fails")]
+        static void Fails() => EditorStore.Answer = StoreAnswer.Fails;
+
+        [MenuItem(AnswerMenu + "Game Closes Before Paying")]
+        static void ClosesBeforePaying() => EditorStore.Answer = StoreAnswer.ClosesBeforePaying;
+
+        [MenuItem(AnswerMenu + "Game Closes After Paying")]
+        static void ClosesBeforeFinishing() => EditorStore.Answer = StoreAnswer.ClosesBeforeFinishing;
+
+        [MenuItem(AnswerMenu + "Needs Approval")]
+        static void NeedsApproval() => EditorStore.Answer = StoreAnswer.Waits;
+
+        [MenuItem(AnswerMenu + "Goes Through", true)]
+        static bool MarkGoesThrough() => MarkAnswer("Goes Through", StoreAnswer.Pays);
+
+        [MenuItem(AnswerMenu + "Is Cancelled", true)]
+        static bool MarkIsCancelled() => MarkAnswer("Is Cancelled", StoreAnswer.Cancels);
+
+        [MenuItem(AnswerMenu + "Fails", true)]
+        static bool MarkFails() => MarkAnswer("Fails", StoreAnswer.Fails);
+
+        [MenuItem(AnswerMenu + "Game Closes Before Paying", true)]
+        static bool MarkClosesBeforePaying() => MarkAnswer("Game Closes Before Paying", StoreAnswer.ClosesBeforePaying);
+
+        [MenuItem(AnswerMenu + "Game Closes After Paying", true)]
+        static bool MarkClosesBeforeFinishing() => MarkAnswer("Game Closes After Paying", StoreAnswer.ClosesBeforeFinishing);
+
+        [MenuItem(AnswerMenu + "Needs Approval", true)]
+        static bool MarkNeedsApproval() => MarkAnswer("Needs Approval", StoreAnswer.Waits);
+
+        static bool MarkAnswer(string name, StoreAnswer answer)
+        {
+            Menu.SetChecked(AnswerMenu + name, EditorStore.Answer == answer);
+            return true;
+        }
+
+        // What a parent or the bank does later; with the game shut the next start delivers.
+        [MenuItem("Hidden/Approve Waiting Purchases")]
+        public static void ApproveWaiting() => Store().Approve();
+
+        [MenuItem("Hidden/Decline Waiting Purchases")]
+        public static void DeclineWaiting() => Store().Decline();
+
+        // The running game's own store, which holds the waiting purchases in memory; else one on the saved memory.
+        static EditorPurchaseService Store()
+        {
+            var running = EditorApplication.isPlaying ? Object.FindAnyObjectByType<GameController>()?.Purchases as EditorPurchaseService : null;
+            return running ?? new EditorPurchaseService(true, new PrefsWardrobeStore(EditorStore.Key));
         }
 
         // This assembly is built for the editor only, so no phone build has a way to make money.

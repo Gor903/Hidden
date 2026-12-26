@@ -39,6 +39,7 @@ namespace Hidden.Tests.Game
             {
                 Strings.Get(Strings.Key.HintSteal, 10, 40), Strings.Get(Strings.Key.HintStealTurns), Strings.Get(Strings.Key.HintLetGo),
                 Strings.Get(Strings.Key.HintThrow), Strings.Get(Strings.Key.HintThing, "Old Tom", "letter"),
+                Strings.Get(Strings.Key.HintNeedBottle), Strings.Get(Strings.Key.HintNeedJammer),
             };
             foreach (string text in hints)
                 Assert.LessOrEqual(Lines(text, hint.W / (hint.Font * LetterWidth)) * hint.Font * LineHeight, hint.H, text);

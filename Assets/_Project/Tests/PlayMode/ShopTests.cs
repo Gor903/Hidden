@@ -34,16 +34,17 @@ namespace Hidden.Tests.PlayMode
             ShopServices.Override = null;
             GameController.SeedOverride = null;
             Time.captureFramerate = 0;
+            screen = null;
             base.TearDown();
         }
 
-        // The override is set before the scene loads, so the game never reads or writes the PlayerPrefs.
-        IEnumerator Boot(IPurchaseService purchases)
+        // The override is set before the scene loads, so the game never reads or writes the PlayerPrefs; a restart keeps the save and the touchscreen.
+        IEnumerator Boot(IPurchaseService purchases, bool restart = false)
         {
-            store = new MemoryWardrobeStore();
+            if (!restart) store = new MemoryWardrobeStore();
             ShopServices.Override = () => new ShopServices(store, purchases);
             GameController.SeedOverride = KnownSeed;
-            screen = InputSystem.AddDevice<Touchscreen>();
+            if (screen == null) screen = InputSystem.AddDevice<Touchscreen>();
             Time.captureFramerate = CaptureFramerate;
             SceneManager.LoadScene(GameScene);
             yield return null;
@@ -161,18 +162,78 @@ namespace Hidden.Tests.PlayMode
                     Assert.AreEqual("", game.Shop.PriceText(item.Id), "a price for " + item.Id);
                     visited.Add(item.Id);
                 }
+                if (game.ShopModel.Tabs[i] != ShopTab.Money) continue;
+                foreach (PackDef pack in game.ShopModel.Packs)
+                {
+                    yield return Tap(game.Shop.PackButton(pack.id));
+                    Assert.AreSame(pack, game.ShopModel.Pack, pack.id + " should be chosen");
+                    Assert.IsFalse(game.Shop.ActionButton.gameObject.activeSelf, "a buy button for " + pack.id);
+                    Assert.AreEqual("", game.Shop.PackPriceText(pack.id), "a price for " + pack.id);
+                }
             }
+            // The money tab, the last one looked at, has no restore link.
+            yield return Tap(game.Shop.TabButton(0));
+            Assert.IsTrue(game.Shop.RestoreButton.gameObject.activeSelf);
             yield return Tap(game.Shop.RestoreButton);
+            Assert.AreEqual(Strings.Get(Strings.Key.StoreUnreachable), game.Shop.Message);
 
             CollectionAssert.AreEquivalent(Catalogue.Items.Where(item => !item.Free).Select(item => item.Id), visited, "every paid item has to be looked at");
             foreach (string id in visited) Assert.IsFalse(game.ShopModel.Owns(id), id + " was granted");
             Assert.AreEqual(Look.Default, game.ShopModel.Worn);
             Assert.AreEqual(0, store.Saves);
+            Assert.AreEqual(0, game.Save.Money, "no pack paid anything");
 
             yield return Tap(game.Shop.BackButton);
             Assert.IsTrue(game.Hud.CaughtPanel.activeSelf);
             Assert.IsFalse(Worn("Chest").enabled, "no chain");
             Assert.IsFalse(Worn("Crown").enabled, "no cap");
+        }
+
+        static int MoneyTabIndex => ShopTab.All.ToList().IndexOf(ShopTab.Money);
+
+        [UnityTest]
+        public IEnumerator BuyingAPack_FromTheKit_ComesBackToTheKit()
+        {
+            yield return Boot(new EditorPurchaseService());
+            yield return EndTheRun();
+            yield return Tap(game.Hud.CaughtKitButton);
+            Assert.IsTrue(game.KitScreen.IsOpen);
+            int before = game.Save.Money;
+
+            yield return Tap(game.KitScreen.PlusButton);
+            Assert.IsTrue(game.Shop.IsOpen && !game.KitScreen.IsOpen, "the plus leads to the shop");
+            Assert.AreSame(ShopTab.Money, game.ShopModel.Tab);
+            int pack = game.ShopModel.Pack.money;
+
+            yield return Tap(game.Shop.ActionButton);
+            Assert.AreEqual(before + pack, game.Save.Money);
+            Assert.AreEqual("You got " + MoneyText.Of(pack) + "!", game.Shop.Message);
+
+            yield return Tap(game.Shop.BackButton);
+            Assert.IsFalse(game.Shop.IsOpen);
+            Assert.IsTrue(game.KitScreen.IsOpen, "back comes to the kit");
+            Assert.AreEqual(MoneyText.Of(before + pack), game.KitScreen.BalanceText);
+            Assert.IsTrue(game.Hud.CaughtPanel.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator APackPaidWhileTheGameClosed_ArrivesOnce_AfterTwoRestarts()
+        {
+            var memory = new MemoryWardrobeStore();
+            yield return Boot(new EditorPurchaseService(true, memory, () => StoreAnswer.ClosesBeforePaying));
+            yield return EndTheRun();
+            yield return OpenTheShop();
+            yield return Tap(game.Shop.TabButton(MoneyTabIndex));
+            int before = game.Save.Money;
+            int pack = game.ShopModel.Pack.money;
+            yield return Tap(game.Shop.ActionButton);
+            Assert.AreEqual(before, game.Save.Money, "the game closed before the store paid");
+
+            yield return Boot(new EditorPurchaseService(true, memory), restart: true);
+            Assert.AreEqual(before + pack, game.Save.Money, "the first start delivers it");
+
+            yield return Boot(new EditorPurchaseService(true, memory), restart: true);
+            Assert.AreEqual(before + pack, game.Save.Money, "the second does not pay it again");
         }
 
         [UnityTest]

@@ -499,7 +499,9 @@ namespace Hidden.Tests.Core
 
             Make(service);
 
-            CollectionAssert.AreEqual(Catalogue.Products, service.Inited);
+            CollectionAssert.AreEqual(Catalogue.Products, service.Inited.Take(Catalogue.Products.Count));
+            CollectionAssert.AreEqual(TestEconomy.Def().packs.Select(p => (p.id, ProductKind.Repeatable, p.editorPrice)),
+                service.Inited.Skip(Catalogue.Products.Count).Select(p => (p.Id, p.Kind, p.EditorPrice)));
         }
 
         [Test]
@@ -513,18 +515,18 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
-        public void Tabs_AreTheListGiven_AndTheDefaultHasOnePerSlot()
+        public void Tabs_AreTheListGiven_AndTheDefaultHasOnePerSlot_ThenMoney()
         {
-            CollectionAssert.AreEqual(new[] { ItemSlot.Skin, ItemSlot.Outfit, ItemSlot.Cap, ItemSlot.Extra }, shop.Tabs.Select(t => t.Slot));
+            CollectionAssert.AreEqual(new ItemSlot?[] { ItemSlot.Skin, ItemSlot.Outfit, ItemSlot.Cap, ItemSlot.Extra, null }, shop.Tabs.Select(t => t.Slot));
 
-            var fifth = new ShopTab(Strings.Key.Shop, ItemSlot.Skin);
-            var model = new ShopModel(new PlayerSave(store, TestEconomy.Def()), editor, ShopTab.All.Concat(new[] { fifth }).ToArray());
-            model.SelectTab(fifth);
-            Assert.AreSame(fifth, model.Tab);
+            var sixth = new ShopTab(Strings.Key.Shop, ItemSlot.Skin);
+            var model = new ShopModel(new PlayerSave(store, TestEconomy.Def()), editor, ShopTab.All.Concat(new[] { sixth }).ToArray());
+            model.SelectTab(sixth);
+            Assert.AreSame(sixth, model.Tab);
             Assert.AreEqual("skin_tone_1", model.Selected.Id);
 
             model.Tap("skin_tone_2");
-            Assert.AreSame(fifth, model.Tab, "a tap on one of its own items keeps the tab");
+            Assert.AreSame(sixth, model.Tab, "a tap on one of its own items keeps the tab");
         }
 
         [Test]
@@ -541,9 +543,90 @@ namespace Hidden.Tests.Core
 
             service.RaiseBought("money_test");
             service.RaiseRestored("money_test");
+            service.RaiseRestored("money_small");
 
             Assert.AreEqual(0, store.Saves);
+            Assert.IsEmpty(service.Finished, "a build that knows it can still give it");
             Assert.IsEmpty(said);
+        }
+
+        [Test]
+        public void TheMoneyTab_StartsOnTheFirstPack_AndHasNoItem()
+        {
+            shop.Open(ShopTab.Money);
+            Assert.AreSame(ShopTab.Money, shop.Tab);
+            Assert.IsNull(shop.Selected);
+            Assert.AreEqual("money_small", shop.Pack.id);
+            Assert.AreEqual(4, shop.Packs.Count);
+            Assert.AreEqual("$0.99", shop.Price("money_small"));
+            Assert.IsTrue(shop.SellsMoney);
+
+            shop.TapPack("money_large");
+            shop.TapPack("no_such_pack");
+            Assert.AreEqual("money_large", shop.Pack.id);
+            Assert.AreEqual(Look.Default, shop.Shown);
+
+            shop.Tap("cap_red");
+            Assert.IsNull(shop.Pack);
+            Assert.AreEqual("cap_red", shop.Selected.Id);
+            shop.SelectTab(ShopTab.Money);
+            Assert.AreEqual("money_small", shop.Pack.id);
+            Assert.IsNull(shop.Selected);
+            shop.Open();
+            Assert.IsNull(shop.Pack);
+        }
+
+        [TestCase(true, false, "$0.99", 0, ShopButton.Buy, Strings.Key.ForEscapeItems)]
+        [TestCase(false, true, "$0.99", 0, ShopButton.Hidden, Strings.Key.WaitingForApproval)]
+        [TestCase(false, true, "$0.99", 1000, ShopButton.Hidden, Strings.Key.WaitingForApproval)]
+        [TestCase(true, false, "$0.99", 951, ShopButton.Hidden, Strings.Key.MoneyFull)]
+        [TestCase(true, false, "", 951, ShopButton.Hidden, Strings.Key.NotAvailableYet)]
+        [TestCase(true, false, "", 0, ShopButton.Hidden, Strings.Key.NotAvailableYet)]
+        [TestCase(false, false, "$0.99", 0, ShopButton.Hidden, Strings.Key.NotAvailableYet)]
+        public void APack_SaysWhyItCanOrCannotBeBought(bool sells, bool waits, string price, int money, ShopButton button, string note)
+        {
+            store.Text = "1|money=cash:" + money;
+            shop = Make(new FakeService { Sells = sells, Waits = waits, ShownPrice = price });
+            shop.Open(ShopTab.Money);
+            Assert.AreEqual(button, shop.Button);
+            Assert.AreEqual(note, shop.Note);
+            Assert.AreEqual(price.Length > 0, shop.SellsMoney);
+        }
+
+        [TestCase(BuyEnd.Cancelled, "")]
+        [TestCase(BuyEnd.Failed, "Purchase failed")]
+        [TestCase(BuyEnd.Waiting, "Waiting for approval")]
+        public void AStoppedPurchase_SaysWhatHappened(BuyEnd end, string words)
+        {
+            var service = new FakeService();
+            shop = Make(service);
+            int changes = 0;
+            shop.Changed += () => changes++;
+            service.RaiseStopped("money_small", end);
+            Assert.AreEqual(words, shop.Message);
+            Assert.AreEqual(1, changes);
+            Assert.AreEqual(0, store.Saves);
+        }
+
+        [Test]
+        public void MoneyFromElsewhere_ReachesTheScreen()
+        {
+            var save = new PlayerSave(store, TestEconomy.Def());
+            var model = new ShopModel(save, editor);
+            int shown = -1;
+            model.Changed += () => shown = model.Money;
+            save.Earn("job", 9);
+            Assert.AreEqual(9, shown);
+        }
+
+        [Test]
+        public void Clothes_AreFinishedOnceSaved()
+        {
+            var service = new FakeService();
+            shop = Make(service);
+            service.RaiseBought("cap_red");
+            CollectionAssert.AreEqual(new[] { "cap_red" }, service.Finished);
+            Assert.AreEqual(1, store.Saves);
         }
 
         sealed class FakeService : IPurchaseService
@@ -551,14 +634,19 @@ namespace Hidden.Tests.Core
             public IReadOnlyList<ProductDef> Inited;
             public bool Sells = true;
             public string ShownPrice = "";
+            public bool Waits;
+            public readonly List<string> Finished = new List<string>();
 
-            public event System.Action<string> Bought;
+            public event System.Action<Purchase> Bought;
             public event System.Action<string> Restored;
+            public event System.Action<string, BuyEnd> Stopped;
             public event System.Action Changed;
 
             public void Init(IReadOnlyList<ProductDef> products) => Inited = products;
 
             public bool CanBuy(string productId) => Sells;
+
+            public bool IsWaiting(string productId) => Waits;
 
             public string Price(string productId) => ShownPrice;
 
@@ -566,9 +654,13 @@ namespace Hidden.Tests.Core
             {
             }
 
+            public void Finish(Purchase purchase) => Finished.Add(purchase.ProductId);
+
             public void Restore(System.Action<RestoreResult> onDone) => onDone(RestoreResult.NothingToRestore);
 
-            public void RaiseBought(string id) => Bought?.Invoke(id);
+            public void RaiseBought(string id) => Bought?.Invoke(new Purchase(id, System.Guid.NewGuid().ToString("N")));
+
+            public void RaiseStopped(string id, BuyEnd end) => Stopped?.Invoke(id, end);
 
             public void RaiseRestored(string id) => Restored?.Invoke(id);
 

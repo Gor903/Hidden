@@ -184,6 +184,18 @@ namespace Hidden.Tests.Core
             Assert.IsTrue(save.Help.HiddenIn("level01"));
         }
 
+        [TestCase("0")]
+        [TestCase("1")]
+        public void ARequestForALevelWithNeeds_MovesToTheNewestPlainOne(string found)
+        {
+            PlayerSave save = Load("1|money=cash:0|levels=level01,level02,level03|help=who:nico,what:radio,where:level04,pay:13,found:" + found);
+            var list = new LevelList(new[] { LevelOne.Def(), LaterLevels.Two(), LaterLevels.Three(), LaterLevels.Four() }, save, 3);
+            save.KeepHelpIn(list.ThingIds);
+            Assert.AreEqual(("level03", 13, found == "1"), (save.Help.Level, save.Help.Pay, save.Help.Found));
+            Assert.AreEqual(found == "0", list.Card(2).HidesThing);
+            Assert.IsFalse(list.Card(3).HidesThing);
+        }
+
         [Test]
         public void TheThingsPlace_IsASpot_NeverTheEnvelopes_AndTheSeedMovesIt()
         {

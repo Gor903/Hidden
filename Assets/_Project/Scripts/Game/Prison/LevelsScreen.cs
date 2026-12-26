@@ -42,8 +42,8 @@ namespace Hidden.Game
             public RectTransform Root;
             public CanvasGroup Group;
             public Image Border, Frame, Bill;
-            public Text Name, Line, Play, Buy, Price, Earn;
-            public Button PlayButton, BuyButton, EarnButton;
+            public Text Name, Line, Play, Buy, Price, Earn, Get;
+            public Button PlayButton, BuyButton, EarnButton, GetButton;
             public Reward[] Rewards;
             public Need[] Needs;
         }
@@ -62,6 +62,11 @@ namespace Hidden.Game
         // The place in the list of the level he starts, from 0.
         public event Action<int> PlayRequested;
         public event Action EarnRequested;
+        // The way to the shop's money tab; the list is hidden by whoever listens, as for the jobs.
+        public event Action MoneyRequested;
+
+        // Set by the game: false or unset leaves out Get money, so a build without a store has no dead end.
+        public Func<bool> MoneyOnSale { get; set; }
 
         public bool IsOpen => gameObject.activeSelf;
         public Button BackButton { get; private set; }
@@ -73,6 +78,7 @@ namespace Hidden.Game
         public Button PlayButton(int level) => cards[level].PlayButton;
         public Button BuyButton(int level) => cards[level].BuyButton;
         public Button EarnButton(int level) => cards[level].EarnButton;
+        public Button GetMoneyButton(int level) => cards[level].GetButton;
         public string PriceText(int level) => cards[level].Price.text;
         public string OwnedText(int level, int need) => cards[level].Needs[need].Owned.text;
         public Color OwnedColour(int level, int need) => cards[level].Needs[need].Owned.color;
@@ -179,6 +185,7 @@ namespace Hidden.Game
             card.Bill = ShopUi.Picture(card.BuyButton.transform, "Bill", art.ui_bill, Color.white);
             card.Price = Words(card.BuyButton.transform, "Price", view.buttonText, TextAnchor.MiddleLeft);
             card.EarnButton = Press(card.Root, "Earn", view.wall, view.text, Strings.Key.EarnMoney, () => EarnRequested?.Invoke(), out card.Earn);
+            card.GetButton = Press(card.Root, "Get", view.button, view.buttonText, Strings.Key.GetMoney, () => MoneyRequested?.Invoke(), out card.Get);
             return card;
         }
 
@@ -269,23 +276,27 @@ namespace Hidden.Game
             }
 
             bool lacking = needs && level.MissingPrice > 0;
+            // Too poor to buy it, and money can be bought: the three buttons share the row.
+            bool getting = lacking && !level.CanBuy && MoneyOnSale != null && MoneyOnSale();
             card.PlayButton.gameObject.SetActive(level.Playable);
             card.BuyButton.gameObject.SetActive(lacking);
             card.EarnButton.gameObject.SetActive(lacking);
+            card.GetButton.gameObject.SetActive(getting);
             if (level.Playable) PlaceButton(card.PlayButton, card.Play, layout.Play(i));
             if (!lacking) return;
-            PlaceButton(card.EarnButton, card.Earn, layout.Earn);
+            PlaceButton(card.EarnButton, card.Earn, getting ? layout.EarnShort : layout.Earn);
+            if (getting) PlaceButton(card.GetButton, card.Get, layout.GetMoney);
             card.BuyButton.interactable = level.CanBuy;
             card.BuyButton.targetGraphic.color = level.CanBuy ? view.button : view.wall;
-            PlacePrice(card, level.MissingPrice, layout.Buy);
+            PlacePrice(card, level.MissingPrice, getting ? layout.BuyShort : layout.Buy);
         }
 
         string LineOf(LevelCard level)
         {
             if (!level.Open) return Strings.Get(Strings.Key.LevelLocked, level.Number - 1);
-            bool needs = level.Needs.Count > 0;
-            if (!level.HidesThing) return Strings.Get(needs ? Strings.Key.LevelNeedsItems : Strings.Key.LevelNoItems);
-            return Strings.Get(needs ? Strings.Key.LevelThingNeeds : Strings.Key.LevelThing, Roster.Name(save.Help.Room), ThingCatalogue.Name(save.Help.Thing));
+            if (level.Needs.Count > 0) return Strings.Get(Strings.Key.LevelNeedsItems);
+            if (!level.HidesThing) return Strings.Get(Strings.Key.LevelNoItems);
+            return Strings.Get(Strings.Key.LevelThing, Roster.Name(save.Help.Room), ThingCatalogue.Name(save.Help.Thing));
         }
 
         void ShowReward(Reward view, RewardLine line, Box box)

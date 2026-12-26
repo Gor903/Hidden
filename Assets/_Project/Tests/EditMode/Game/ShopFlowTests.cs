@@ -175,6 +175,26 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void APurchaseLeftOpenInOneBoot_IsInTheWalletAfterTheNext_AndOnlyOnce()
+        {
+            var memory = new MemoryWardrobeStore();
+            Boot(new EditorPurchaseService(true, memory, () => StoreAnswer.ClosesBeforePaying));
+            UntilThePanel();
+            controller.Hud.CaughtShopButton.onClick.Invoke();
+            controller.ShopModel.SelectTab(ShopTab.Money);
+            int before = controller.Save.Money;
+            int pack = controller.ShopModel.Pack.money;
+            controller.ShopModel.Press();
+            Assert.AreEqual(before, controller.Save.Money, "the game closed before the store paid");
+
+            Boot(new EditorPurchaseService(true, memory));
+            Assert.AreEqual(before + pack, controller.Save.Money);
+
+            Boot(new EditorPurchaseService(true, memory));
+            Assert.AreEqual(before + pack, controller.Save.Money, "paid once");
+        }
+
+        [Test]
         public void Escape_ClosesTheShop_AndDoesNothingElse()
         {
             var keyboard = InputSystem.AddDevice<Keyboard>();
