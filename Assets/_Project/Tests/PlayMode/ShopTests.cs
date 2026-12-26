@@ -38,13 +38,15 @@ namespace Hidden.Tests.PlayMode
             base.TearDown();
         }
 
-        // The override is set before the scene loads, so the game never reads or writes the PlayerPrefs; a restart keeps the save and the touchscreen.
+        // The override is set before the scene loads, so the game never reads or writes the PlayerPrefs; a restart keeps the save and nothing else.
         IEnumerator Boot(IPurchaseService purchases, bool restart = false)
         {
             if (!restart) store = new MemoryWardrobeStore();
             ShopServices.Override = () => new ShopServices(store, purchases);
             GameController.SeedOverride = KnownSeed;
-            if (screen == null) screen = InputSystem.AddDevice<Touchscreen>();
+            // A phone reports a new touchscreen to a restarted game, and a kept one is read from the wrong memory while the old scene unloads.
+            if (screen != null) InputSystem.RemoveDevice(screen);
+            screen = InputSystem.AddDevice<Touchscreen>();
             Time.captureFramerate = CaptureFramerate;
             SceneManager.LoadScene(GameScene);
             yield return null;
