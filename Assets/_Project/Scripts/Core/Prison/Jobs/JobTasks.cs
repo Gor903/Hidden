@@ -12,6 +12,8 @@ namespace Hidden.Core
                 case JobCatalogue.Laundry: return new LaundrySort(config.laundryEach, seed);
                 case JobCatalogue.MailRoom: return new MailSort(config.jobs.mail, seed);
                 case JobCatalogue.Cooking: return new SoupCooking(config.jobs.cooking, seed);
+                case JobCatalogue.Dishes: return new DishWash(config.jobs.dishes, seed);
+                case JobCatalogue.Cleaning: return new FloorMop(config.jobs.cleaning, seed);
                 default: throw new ArgumentOutOfRangeException(nameof(job), job, "No game for this job.");
             }
         }

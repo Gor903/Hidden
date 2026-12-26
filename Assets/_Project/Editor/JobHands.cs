@@ -10,6 +10,7 @@ namespace Hidden.Editor
     {
         // Enough for any job of the shipped size, so a move that does nothing fails instead of hanging.
         const int MostMoves = 500;
+        const int Strokes = 4;
 
         // The next right move: where the finger comes down, where it goes and where it leaves.
         public static Vector2[] Move(JobScreen screen)
@@ -24,9 +25,24 @@ namespace Hidden.Editor
                 case CookingScreen cooking:
                     var soup = (SoupCooking)cooking.Running;
                     return new[] { Middle(cooking.Layout.Ingredient((int)soup.At(soup.Added))), Middle(cooking.Layout.PotFrame) };
+                case DishesScreen dishes:
+                    return Rub(((DishWash)dishes.Running).Plate, Middle(dishes.Layout.Plate), dishes.Layout.Unit);
+                case CleaningScreen cleaning:
+                    return Rub(((FloorMop)cleaning.Running).Spots, new Vector2(cleaning.Layout.Floor.X, cleaning.Layout.Floor.Y), cleaning.Layout.Unit);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(screen), screen.Job, "Nobody plays this job.");
             }
+        }
+
+        // Some strokes left and right over the first spot still there.
+        static Vector2[] Rub(RubSpots spots, Vector2 origin, float unit)
+        {
+            int spot = 0;
+            while (spots.Left(spot) <= 0f) spot++;
+            Vector2 middle = origin + new Vector2(spots.At(spot).X, spots.At(spot).Y) * unit;
+            var path = new Vector2[Strokes + 1];
+            for (int i = 0; i < path.Length; i++) path[i] = middle + new Vector2((i % 2 == 0 ? -1f : 1f) * spots.Radius(spot) * unit, 0f);
+            return path;
         }
 
         public static void Play(JobScreen screen)

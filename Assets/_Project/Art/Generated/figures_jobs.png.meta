@@ -142,8 +142,8 @@ TextureImporter:
       name: sign_tick
       rect:
         serializedVersion: 2
-        x: 1872
-        y: 1938
+        x: 964
+        y: 1214
         width: 108
         height: 108
       alignment: 9
@@ -164,8 +164,8 @@ TextureImporter:
       name: mail_letter
       rect:
         serializedVersion: 2
-        x: 1116
-        y: 1866
+        x: 1630
+        y: 1384
         width: 252
         height: 180
       alignment: 9
@@ -186,7 +186,7 @@ TextureImporter:
       name: food_carrot
       rect:
         serializedVersion: 2
-        x: 412
+        x: 1336
         y: 1794
         width: 120
         height: 252
@@ -208,7 +208,7 @@ TextureImporter:
       name: food_onion
       rect:
         serializedVersion: 2
-        x: 534
+        x: 1458
         y: 1794
         width: 192
         height: 252
@@ -230,8 +230,8 @@ TextureImporter:
       name: food_fish
       rect:
         serializedVersion: 2
-        x: 1612
-        y: 1896
+        x: 704
+        y: 1172
         width: 258
         height: 150
       alignment: 9
@@ -252,8 +252,8 @@ TextureImporter:
       name: food_mushroom
       rect:
         serializedVersion: 2
-        x: 874
-        y: 1830
+        x: 292
+        y: 1348
         width: 240
         height: 216
       alignment: 9
@@ -274,8 +274,8 @@ TextureImporter:
       name: food_cheese
       rect:
         serializedVersion: 2
-        x: 1370
-        y: 1866
+        x: 2
+        y: 1142
         width: 240
         height: 180
       alignment: 9
@@ -296,7 +296,7 @@ TextureImporter:
       name: food_salt
       rect:
         serializedVersion: 2
-        x: 728
+        x: 1652
         y: 1806
         width: 144
         height: 240
@@ -318,7 +318,7 @@ TextureImporter:
       name: cook_pot
       rect:
         serializedVersion: 2
-        x: 2
+        x: 484
         y: 1698
         width: 408
         height: 348
@@ -332,6 +332,248 @@ TextureImporter:
       bones: []
       spriteID: aaff29f14911e36386473d02d09a93d3
       internalID: 913809619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dish_plate
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1566
+        width: 480
+        height: 480
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a2381b82ec0708056012f3b7ef61c5
+      internalID: 1275894883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dish_sponge
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 1166
+        width: 216
+        height: 156
+      alignment: 9
+      pivot: {x: 0.5277778, y: 0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4fa89db46aeb153dea3ff17fc5aa444
+      internalID: -1216400258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dish_sauce
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 1378
+        width: 216
+        height: 186
+      alignment: 9
+      pivot: {x: 0.5, y: 0.48387095}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a15dcc4c27d09a5bec0bfd034c75279
+      internalID: 1587609433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dish_crumbs
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 1348
+        width: 216
+        height: 216
+      alignment: 9
+      pivot: {x: 0.4722222, y: 0.5277778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea9c53d06502c35c31202b784b179aa1
+      internalID: 1235766339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dish_grease
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 1372
+        width: 228
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89d9fd478cfb64693b4bd89809b63449
+      internalID: -213911753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_window
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1324
+        width: 288
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e9a2901b3ce31a8730c9a558ee57510
+      internalID: -366677588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_bucket
+      rect:
+        serializedVersion: 2
+        x: 1094
+        y: 1764
+        width: 240
+        height: 282
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c82938f1c66b718c456514ea454bb5b
+      internalID: 2092605327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_mop
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 1716
+        width: 198
+        height: 330
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.16363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74b71505647435df19598ad71227f12a
+      internalID: 1346162089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_mud
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 1378
+        width: 222
+        height: 186
+      alignment: 9
+      pivot: {x: 0.4864865, y: 0.516129}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4e67ee81e8a345fbfaccd4f92bfe99d
+      internalID: -151448096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_puddle
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1166
+        width: 240
+        height: 156
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c7b257bad3c919c3798fe3edc4c45cf
+      internalID: 664170159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clean_prints
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 1354
+        width: 204
+        height: 210
+      alignment: 9
+      pivot: {x: 0.5, y: 0.51428574}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b27aad94c17b3312047a45d133081fc2
+      internalID: 1713290584
       vertices: []
       indices: 
       edges: []
@@ -350,7 +592,18 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+      clean_bucket: 2092605327
+      clean_mop: 1346162089
+      clean_mud: -151448096
+      clean_prints: 1713290584
+      clean_puddle: 664170159
+      clean_window: -366677588
       cook_pot: 913809619
+      dish_crumbs: 1235766339
+      dish_grease: -213911753
+      dish_plate: 1275894883
+      dish_sauce: 1587609433
+      dish_sponge: -1216400258
       food_carrot: 838820105
       food_cheese: 1352229798
       food_fish: 463684268

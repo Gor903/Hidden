@@ -262,6 +262,7 @@ MonoBehaviour:
       dimAlpha: 0.72
       ownRingAlpha: 0.6
       breathStaggerSeconds: 0.37
+      smallestSpot: 0.45
       corridor: {r: 0.12156863, g: 0.15294118, b: 0.20784314, a: 1}
       bars: {r: 0.22745098, g: 0.2627451, b: 0.32941177, a: 1}
       ownCell: {r: 0.17254902, g: 0.22745098, b: 0.20392157, a: 1}
@@ -270,6 +271,7 @@ MonoBehaviour:
       laundryWall: {r: 0.27450982, g: 0.3137255, b: 0.39607844, a: 1}
       beltTop: {r: 0.5529412, g: 0.5882353, b: 0.65882355, a: 1}
       barFill: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
+      dishWater: {r: 0.30980393, g: 0.56078434, b: 0.72156864, a: 1}
       giftBlanket: {r: 0.3647059, g: 0.47843137, b: 0.6, a: 1}
       speaker: {r: 0.41960785, g: 0.2901961, b: 0.12156863, a: 1}
       loss: {r: 1, g: 0.5568628, b: 0.5411765, a: 1}
@@ -359,3 +361,17 @@ MonoBehaviour:
       cooking:
         recipes: 3
         steps: 4
+      dishes:
+        plates: 6
+        spots: 4
+        spotMin: 45
+        spotMax: 60
+        reach: 80
+        passes: 4
+        seconds: 35
+      cleaning:
+        spots: 12
+        spotMin: 50
+        spotMax: 80
+        reach: 80
+        passes: 8

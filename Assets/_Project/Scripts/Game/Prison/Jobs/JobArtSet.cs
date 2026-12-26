@@ -17,6 +17,41 @@ namespace Hidden.Game
         public Sprite food_cheese;
         public Sprite food_salt;
         public Sprite cook_pot;
+        public Sprite dish_plate;
+        public Sprite dish_sponge;
+        public Sprite dish_sauce;
+        public Sprite dish_crumbs;
+        public Sprite dish_grease;
+        public Sprite clean_window;
+        public Sprite clean_bucket;
+        public Sprite clean_mop;
+        public Sprite clean_mud;
+        public Sprite clean_puddle;
+        public Sprite clean_prints;
+
+        const int PlateSpotLooks = 3;
+
+        // The spots of a plate take turns between the looks.
+        public Sprite PlateSpot(int spot)
+        {
+            switch (spot % PlateSpotLooks)
+            {
+                case 0: return dish_sauce;
+                case 1: return dish_crumbs;
+                default: return dish_grease;
+            }
+        }
+
+        public Sprite FloorSpot(int kind)
+        {
+            switch (kind)
+            {
+                case 0: return clean_mud;
+                case 1: return clean_puddle;
+                case 2: return clean_prints;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
 
         public Sprite Food(Ingredient ingredient)
         {

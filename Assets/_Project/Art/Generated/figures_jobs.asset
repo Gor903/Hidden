@@ -21,3 +21,14 @@ MonoBehaviour:
   food_cheese: {fileID: 1352229798, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
   food_salt: {fileID: 1589772667, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
   cook_pot: {fileID: 913809619, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  dish_plate: {fileID: 1275894883, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  dish_sponge: {fileID: -1216400258, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  dish_sauce: {fileID: 1587609433, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  dish_crumbs: {fileID: 1235766339, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  dish_grease: {fileID: -213911753, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_window: {fileID: -366677588, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_bucket: {fileID: 2092605327, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_mop: {fileID: 1346162089, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_mud: {fileID: -151448096, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_puddle: {fileID: 664170159, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  clean_prints: {fileID: 1713290584, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
