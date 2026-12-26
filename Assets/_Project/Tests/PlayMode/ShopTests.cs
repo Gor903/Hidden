@@ -221,6 +221,7 @@ namespace Hidden.Tests.PlayMode
                     if (!now.Equals(old)) seen.Add(control.path + " cached=" + old + " state=" + now + " block=" + control.stateBlock.byteOffset + "/" + control.stateBlock.sizeInBits);
                 }
             self = this;
+            if (heard != "") { Debug.Log(heard); heard = ""; }
             Debug.Log("[probe] " + where + " " + Owner() + " frame=" + Time.frameCount + " screen=" + Screen.width + "x" + Screen.height + " mismatches=" + seen.Count + (seen.Count > 0 ? "\n   " + string.Join("\n   ", seen) : ""));
         }
         static ShopTests self;
@@ -255,11 +256,12 @@ namespace Hidden.Tests.PlayMode
             return text + " latestUpdate=" + UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType;
         }
         static bool probing;
+        static string heard = "";
         static void OnLog(string message, string stack, LogType type)
         {
             if (probing || type != LogType.Error) return;
             probing = true;
-            Debug.Log("[probe] error raised: " + message + "\n" + Owner() + "\n" + System.Environment.StackTrace);
+            heard += "\n[heard] " + message + "\n" + Owner() + "\n" + System.Environment.StackTrace;
             probing = false;
         }
 
