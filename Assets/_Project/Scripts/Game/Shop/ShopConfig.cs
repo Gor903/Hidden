@@ -16,5 +16,8 @@ namespace Hidden.Game
         public Color beam = new Color(1f, 0.961f, 0.69f, 0.039f);
         public Color spot = new Color(0.765f, 0.424f, 0.01f, 0.384f);
         public Color footShadow = new Color32(0x14, 0x1A, 0x26, 255);
+        public Color billDark = new Color32(0x24, 0x80, 0x3F, 255);
+        public Color billLight = new Color32(0x2F, 0x9E, 0x4F, 255);
+        public Color billBand = new Color(0.937f, 0.902f, 0.812f, 0.9f);
     }
 }

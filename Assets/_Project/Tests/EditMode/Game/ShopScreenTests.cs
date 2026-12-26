@@ -76,18 +76,18 @@ namespace Hidden.Tests.Game
                 counts.Add(screen.CardCount);
                 foreach (ItemDef item in Catalogue.InSlot(ShopTab.All[i].Slot)) Assert.IsTrue(screen.CardButton(item.Id).gameObject.activeInHierarchy, item.Id);
             }
-            CollectionAssert.AreEqual(new[] { 5, 5, 6, 5 }, counts);
+            CollectionAssert.AreEqual(new[] { 5, 5, 6, 5, 0 }, counts);
         }
 
         [Test]
-        public void AFifthTab_WorksWithoutAnyOtherChange()
+        public void ASixthTab_WorksWithoutAnyOtherChange()
         {
             Use(new EditorPurchaseService(), null, ShopTab.All.Concat(new[] { new ShopTab(Strings.Key.Shop, ItemSlot.Cap) }).ToArray());
 
-            Assert.AreEqual(5, screen.TabCount);
-            PressTab(4);
+            Assert.AreEqual(6, screen.TabCount);
+            PressTab(5);
 
-            Assert.AreSame(model.Tabs[4], model.Tab);
+            Assert.AreSame(model.Tabs[5], model.Tab);
             Assert.AreEqual(6, screen.CardCount);
             AssertInside();
         }
@@ -198,6 +198,140 @@ namespace Hidden.Tests.Game
             Assert.AreEqual("Gold chain is yours!", screen.Message);
             screen.Tick(seconds * 0.2f);
             Assert.AreEqual("", screen.Message);
+        }
+
+        const int MoneyTab = 4;
+
+        [Test]
+        public void TheMoneyTab_ShowsFourPacks_WithTheirAmountsAndPrices_AndTheSmallestChosen()
+        {
+            Use(new EditorPurchaseService(), "1|money=cash:95");
+            PressTab(MoneyTab);
+
+            Assert.AreEqual(4, screen.PackCount);
+            Assert.AreEqual(0, screen.CardCount);
+            string[] ids = { "money_small", "money_medium", "money_large", "money_huge" };
+            CollectionAssert.AreEqual(new[] { "$0.99", "$2.99", "$9.99", "$19.99" }, ids.Select(screen.PackPriceText));
+            CollectionAssert.AreEqual(new[] { "50", "80", "300", "600" }, ids.Select(screen.PackAmountText));
+            foreach (string id in ids) Assert.IsTrue(screen.PackButton(id).gameObject.activeInHierarchy, id);
+            Assert.AreEqual("95", screen.BalanceText);
+            Assert.AreEqual("50", screen.AmountText);
+            Assert.AreEqual("For escape items only", screen.NoteText);
+            Assert.AreEqual("Buy for $0.99", screen.ActionText);
+            Assert.IsFalse(screen.RestoreButton.gameObject.activeSelf, "packs cannot be restored");
+        }
+
+        [Test]
+        public void TappingAPack_ChoosesIt_AndBuyingPaysAndSays_WithTheBalanceFollowing()
+        {
+            Use(new EditorPurchaseService(), "1|money=cash:95");
+            PressTab(MoneyTab);
+
+            screen.PackButton("money_medium").onClick.Invoke();
+            Assert.AreEqual("80", screen.AmountText);
+            Assert.AreEqual("Buy for $2.99", screen.ActionText);
+
+            screen.ActionButton.onClick.Invoke();
+
+            Assert.AreEqual("You got 80!", screen.Message);
+            Assert.AreEqual("175", screen.BalanceText);
+            Assert.AreSame(ShopTab.Money, model.Tab);
+            Assert.AreEqual("80", screen.AmountText, "the choice stays");
+            Assert.AreEqual(175, model.Money);
+
+            screen.ActionButton.onClick.Invoke();
+            Assert.AreEqual("255", screen.BalanceText, "it can be bought again");
+        }
+
+        [Test]
+        public void WithoutAStore_ThePacksShowNoPrice_NoButton_AndNotAvailableYet()
+        {
+            Use(new NullPurchaseService(), "1|money=cash:95");
+            PressTab(MoneyTab);
+
+            Assert.AreEqual(4, screen.PackCount);
+            foreach (string id in new[] { "money_small", "money_huge" }) Assert.AreEqual("", screen.PackPriceText(id));
+            Assert.IsFalse(screen.ActionButton.gameObject.activeSelf);
+            Assert.AreEqual("Not available yet", screen.NoteText);
+            screen.ActionButton.onClick.Invoke();
+            Assert.AreEqual(95, model.Money);
+            Assert.AreEqual(0, store.Saves);
+        }
+
+        [Test]
+        public void APackThatDoesNotFit_HasNoButton_AndTheNoteSaysWhy()
+        {
+            Use(new EditorPurchaseService(), "1|money=cash:990");
+            PressTab(MoneyTab);
+
+            Assert.IsFalse(screen.ActionButton.gameObject.activeSelf);
+            Assert.AreEqual("You cannot hold more money", screen.NoteText);
+        }
+
+        [Test]
+        public void AnAnswerWhileTheShopWasClosed_IsToldOnce_WhenItOpens()
+        {
+            var answer = StoreAnswer.Waits;
+            var purchases = new EditorPurchaseService(true, null, () => answer);
+            Use(purchases, "1|money=cash:0");
+            PressTab(MoneyTab);
+            screen.ActionButton.onClick.Invoke();
+            Assert.AreEqual("Waiting for approval", screen.Message);
+            Assert.AreEqual("Waiting for approval", screen.NoteText);
+            screen.Close();
+
+            purchases.Approve();
+            screen.Open();
+
+            Assert.AreEqual("You got 50!", screen.Message);
+            Assert.AreEqual(50, model.Money);
+            screen.Tick(new ShopConfig().messageSeconds + 1f);
+            Assert.AreEqual("", screen.Message);
+            screen.Close();
+            screen.Open();
+            Assert.AreEqual("", screen.Message, "told once");
+        }
+
+        [Test]
+        public void APackPaidOnAnotherTab_LeavesTheSelectionAlone()
+        {
+            var purchases = new EditorPurchaseService(true, null, () => StoreAnswer.Waits);
+            Use(purchases, "1|money=cash:0");
+            PressTab(MoneyTab);
+            screen.ActionButton.onClick.Invoke();
+            PressTab(3);
+            Tap("extra_gold_chain");
+
+            purchases.Approve();
+
+            Assert.AreSame(model.Tabs[3], model.Tab);
+            Assert.AreEqual("extra_gold_chain", model.Selected.Id);
+            Assert.AreEqual(50, model.Money);
+        }
+
+        [TestCase(1080f, 2400f)]
+        [TestCase(1080f, 1920f)]
+        public void OnTheMoneyTab_EveryTextFitsItsBox_AndTheMessageStopsBeforeTheBalance(float width, float height)
+        {
+            Resize(width, height);
+            Use(new EditorPurchaseService(), "1|money=cash:123456");
+            PressTab(MoneyTab);
+            screen.PackButton("money_huge").onClick.Invoke();
+            screen.ActionButton.onClick.Invoke();
+            screen.Relayout();
+
+            foreach (Text text in screen.GetComponentsInChildren<Text>())
+            {
+                if (text.horizontalOverflow != HorizontalWrapMode.Overflow) continue;
+                if (text.name != "Amount" && text.name != "Price" && text.name != "Balance" && text.name != "AmountName") continue;
+                Assert.LessOrEqual(text.preferredWidth, text.rectTransform.rect.width + Slack, text.name + " " + text.text + " is wider than its box");
+            }
+
+            var corners = new Vector3[4];
+            ((RectTransform)screen.transform.Find("SafeArea/Message")).GetWorldCorners(corners);
+            float messageRight = corners[2].x;
+            ((RectTransform)screen.transform.Find("SafeArea/BalanceBill")).GetWorldCorners(corners);
+            Assert.LessOrEqual(messageRight, corners[0].x + Slack, "the message runs over the balance");
         }
 
         [Test]

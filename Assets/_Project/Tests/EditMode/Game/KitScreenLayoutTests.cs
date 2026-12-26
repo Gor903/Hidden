@@ -54,6 +54,42 @@ namespace Hidden.Tests.Game
             }
         }
 
+        [Test]
+        public void WithThePlus_TheBalanceMovesLeft_AndThePlusMatchesTheConcept()
+        {
+            var layout = new KitScreenLayout(1080f, 2400f, true);
+
+            Assert.AreEqual(912f, layout.Balance.Right, Eps);
+            Assert.AreEqual(360f, layout.Balance.W, Eps);
+            Assert.AreEqual(956f, layout.Plus.X, Eps);
+            Assert.AreEqual(58f, layout.Plus.Y, Eps);
+            Assert.AreEqual(76f, layout.Plus.W, Eps);
+            Assert.AreEqual(934f, layout.PlusTap.X, Eps);
+            Assert.AreEqual(1080f, layout.PlusTap.Right, Eps);
+            Assert.AreEqual(192f, layout.PlusTap.H, Eps);
+            Assert.AreEqual(440f, new KitScreenLayout(1080f, 2400f).Balance.W, Eps, "without it nothing moves");
+        }
+
+        [TestCase(1080f, 2400f)]
+        [TestCase(1080f, 1920f)]
+        [TestCase(1080f, 2640f)]
+        [TestCase(720f, 1600f)]
+        [TestCase(1600f, 2560f)]
+        [TestCase(966f, 2147f)]
+        public void ThePlus_IsBigEnoughToTap_InTheHeader_AndApart(float width, float height)
+        {
+            var layout = new KitScreenLayout(width, height, true);
+
+            Assert.IsTrue(layout.Header.Contains(layout.Plus) && layout.Header.Contains(layout.PlusTap));
+            Assert.IsTrue(layout.PlusTap.Contains(layout.Plus));
+            Assert.IsTrue(layout.Plus.Contains(layout.PlusAcross) && layout.Plus.Contains(layout.PlusUp));
+            Assert.GreaterOrEqual(layout.PlusTap.W, 120f * System.Math.Min(1f, width / 1080f) - Eps);
+            Assert.LessOrEqual(layout.Title.Right, layout.Balance.X + Eps);
+            Assert.LessOrEqual(layout.Balance.Right, layout.PlusTap.X + Eps);
+            Assert.IsFalse(layout.PlusTap.Overlaps(layout.BackTap));
+            Assert.LessOrEqual(layout.PlusTap.Right, width + Eps);
+        }
+
         static bool Overlap(Box a, Box b) => a.X < b.Right - Eps && b.X < a.Right - Eps && a.Y < b.Bottom - Eps && b.Y < a.Bottom - Eps;
     }
 }

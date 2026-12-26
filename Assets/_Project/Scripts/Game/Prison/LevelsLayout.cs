@@ -105,11 +105,18 @@ namespace Hidden.Game
         public Box NeedOwned => InCard(NeedWordsX, 112f, NeedWidth - NeedWordsX - NeedInset, 50f);
 
         public Box Buy => InCard(Inset, ButtonsY, BuyWidth, ButtonHeight);
+        // The row of a level he cannot afford while money can be bought: the three buttons share it.
+        public Box BuyShort => InCard(Inset, ButtonsY, ShortBuyWidth, ButtonHeight);
+        public Box EarnShort => InCard(Inset + ShortBuyWidth + ButtonsGap, ButtonsY, ShortEarnWidth, ButtonHeight);
+        public Box GetMoney => InCard(Inset + ShortBuyWidth + ShortEarnWidth + 2f * ButtonsGap, ButtonsY, CardWidth - 2f * Inset - 2f * ButtonsGap - ShortBuyWidth - ShortEarnWidth, ButtonHeight);
+
         public Box Earn => InCard(Inset + BuyWidth + ButtonsGap, ButtonsY, CardWidth - 2f * Inset - ButtonsGap - BuyWidth, ButtonHeight);
 
         const float PlainWords = CardWidth - 3f * Inset - PlayWidth;
         const float NeedWidth = (CardWidth - 2f * Inset - NeedGap) / 2f;
         const float NeedWordsX = NeedInset + NeedIconPixels + NeedInset;
+        const float ShortBuyWidth = 330f;
+        const float ShortEarnWidth = 285f;
         const float BuyWidth = (CardWidth - 2f * Inset - ButtonsGap) * BuyShare;
         const int MostRewards = 3;
 

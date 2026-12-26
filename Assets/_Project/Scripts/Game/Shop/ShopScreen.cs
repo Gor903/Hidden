@@ -25,6 +25,8 @@ namespace Hidden.Game
         const float BeamTopHalf = 9f;
         const float BeamBottomHalf = 34f;
         const float BackIconUnits = 24f;
+        // No ad is built; the layout keeps its place for it.
+        const bool AdCard = false;
 
         static readonly Facing4[] Turns = { Facing4.Front, Facing4.Left, Facing4.Back, Facing4.Right };
 
@@ -43,6 +45,7 @@ namespace Hidden.Game
             public RectTransform Grid;
             // Made when the tab is first shown, so opening the shop does not build every picture at once.
             public ShopCard[] Cards;
+            public PackCard[] Packs = new PackCard[0];
         }
 
         ShopModel shop;
@@ -55,10 +58,10 @@ namespace Hidden.Game
         float messageLeft;
 
         Image header, backIcon, preview, skirting, floor, stageWindow, crateTop, crateFront, spot, footShadow, tabBar, turnLeftFace, turnRightFace,
-            turnLeftIcon, turnRightIcon, messageBox, messageLine;
+            turnLeftIcon, turnRightIcon, messageBox, messageLine, balanceBill, amountBill;
         BeamGraphic beam;
         FigurePicture figure;
-        Text title, itemName, note, actionLabel, restoreLabel, messageLabel;
+        Text title, itemName, note, actionLabel, restoreLabel, messageLabel, balance, amountName;
 
         public event Action Closed;
 
@@ -73,15 +76,24 @@ namespace Hidden.Game
         public string Message => messageBox.gameObject.activeSelf ? messageLabel.text : "";
         public int TabCount => tabs.Length;
         public int CardCount => Current.Cards.Length;
+        public int PackCount => Current.Packs.Length;
+        public string BalanceText => balance.text;
+        public string AmountText => amountName.gameObject.activeSelf ? amountName.text : "";
+        public string NoteText => note.text;
 
         public Button TabButton(int index) => tabs[index].Button;
         public Button CardButton(string id) => Card(id)?.Button;
         public bool IsTagged(string id) => Card(id).Tagged;
         public string PriceText(string id) => Card(id).PriceText;
+        public Button PackButton(string id) => Pack(id)?.Button;
+        public string PackPriceText(string id) => Pack(id).PriceText;
+        public string PackAmountText(string id) => Pack(id).AmountText;
 
         TabView Current => tabs.First(t => t.Tab == shop.Tab);
 
         ShopCard Card(string id) => Current.Cards.FirstOrDefault(c => c.Item.Id == id);
+
+        PackCard Pack(string id) => Current.Packs.FirstOrDefault(p => p.Pack.id == id);
 
         public void Bind(ShopModel model)
         {
@@ -105,13 +117,15 @@ namespace Hidden.Game
             shop.Said -= Say;
         }
 
-        public void Open()
+        // An answer that came while the shop was shut is told once, as it opens.
+        public void Open(ShopTab tab = null)
         {
             turn = 0;
             HideMessage();
             gameObject.SetActive(true);
-            shop.Open();
+            shop.Open(tab);
             Relayout();
+            if (shop.Message.Length > 0) Say(shop.Message);
         }
 
         public void Close()
@@ -179,6 +193,8 @@ namespace Hidden.Game
             backIcon = ShopUi.Picture(back.transform, "Icon", art.ui_back, view.text);
             title = ShopUi.Label(content, "Title", font, view.text, TextAnchor.MiddleLeft);
             title.text = Strings.Get(Strings.Key.Shop);
+            balance = ShopUi.Label(content, "Balance", font, view.kit.money, TextAnchor.MiddleRight);
+            balanceBill = ShopUi.Picture(content, "BalanceBill", art.ui_bill, Color.white);
 
             BuildStage();
 
@@ -186,6 +202,8 @@ namespace Hidden.Game
             tabs = shop.Tabs.Select(BuildTab).ToArray();
 
             itemName = ShopUi.Label(content, "ItemName", font, view.text, TextAnchor.MiddleLeft);
+            amountName = ShopUi.Label(content, "AmountName", font, view.kit.money, TextAnchor.MiddleLeft);
+            amountBill = ShopUi.Picture(content, "AmountBill", art.ui_bill, Color.white);
             note = ShopUi.Label(content, "Note", font, view.shop.muted, TextAnchor.MiddleRight);
             Image action = ShopUi.Picture(content, "Action", square, view.button);
             ActionButton = ShopUi.Press(action, shop.Press);
@@ -199,6 +217,7 @@ namespace Hidden.Game
             messageLine = ShopUi.Picture(messageBox.transform, "Line", square, view.button);
             messageLabel = ShopUi.Label(messageBox.transform, "Label", font, view.text, TextAnchor.MiddleCenter);
             ShopUi.Stretch(messageLabel.rectTransform);
+            ShopUi.ShrinkToFit(messageLabel);
             HideMessage();
         }
 
@@ -265,15 +284,19 @@ namespace Hidden.Game
             if (tab.Cards == null)
             {
                 tab.Cards = Catalogue.InSlot(tab.Tab.Slot).Select(item => new ShopCard(tab.Grid, item, art, square, font, view, shop.Tap)).ToArray();
+                if (tab.Tab == ShopTab.Money)
+                    tab.Packs = shop.Packs.Select((pack, i) => new PackCard(tab.Grid, pack, i, art, square, font, view, shop.TapPack)).ToArray();
                 if (layout != null) PlaceCards(tab);
             }
             foreach (ShopCard card in tab.Cards) card.Refresh(shop);
+            foreach (PackCard pack in tab.Packs) pack.Refresh(shop);
         }
 
         void ShowSelected()
         {
             itemName.text = shop.Selected == null ? "" : Strings.Get(shop.Selected.NameKey);
             note.text = shop.Note == null ? "" : Strings.Get(shop.Note);
+            PlaceMoney();
 
             ShopButton button = shop.Button;
             ActionButton.gameObject.SetActive(button != ShopButton.Hidden);
@@ -284,7 +307,7 @@ namespace Hidden.Game
             switch (button)
             {
                 case ShopButton.Buy:
-                    actionLabel.text = Strings.Get(Strings.Key.BuyFor, shop.Price(shop.Selected.Id));
+                    actionLabel.text = Strings.Get(Strings.Key.BuyFor, shop.Price(shop.Pack != null ? shop.Pack.id : shop.Selected.Id));
                     break;
                 case ShopButton.Use:
                     actionLabel.text = Strings.Get(Strings.Key.Use);
@@ -302,7 +325,7 @@ namespace Hidden.Game
         public void Relayout()
         {
             laidOut = content.rect.size;
-            layout = new ShopLayout(laidOut.x, laidOut.y, tabs.Length);
+            layout = new ShopLayout(laidOut.x, laidOut.y, tabs.Length, AdCard);
             float unit = layout.Unit;
 
             // The header's colour goes on above the safe area, up behind a cutout.
@@ -333,17 +356,51 @@ namespace Hidden.Game
             actionLabel.fontSize = Mathf.RoundToInt(ShopLayout.ButtonFont * unit);
             ShopUi.Place((RectTransform)RestoreButton.transform, layout.RestoreTap);
             ShopUi.Place(restoreLabel, layout.RestoreText, ShopLayout.NoteFont * unit);
+            PlaceMoney();
+        }
 
+        // On the money tab the balance joins the title row and the amount stands where the item's name does; the message moves aside for the balance.
+        void PlaceMoney()
+        {
+            if (layout == null) return;
+            float unit = layout.Unit;
+            bool money = shop.Tab == ShopTab.Money;
+            balance.gameObject.SetActive(money);
+            balanceBill.gameObject.SetActive(money);
+            amountName.gameObject.SetActive(money);
+            amountBill.gameObject.SetActive(money);
+            RestoreButton.gameObject.SetActive(!money);
+            restoreLabel.gameObject.SetActive(!money);
             Box message = layout.Message;
+            if (money)
+            {
+                Box box = layout.Balance;
+                ShopUi.Place(balance, box, ShopLayout.BalanceFont * unit);
+                balance.text = MoneyText.Of(shop.Money);
+                float billLeft = box.Right - balance.preferredWidth - (ShopLayout.BillGap + ShopLayout.BalanceBillWidth) * unit;
+                ShopUi.PlaceBill(balanceBill, ShopLayout.BalanceBillWidth, unit, billLeft + ShopLayout.BalanceBillWidth * unit / 2f, box.Y + box.H / 2f);
+                message = layout.MessageBeside(billLeft);
+
+                Box name = layout.ItemName;
+                float bill = ShopLayout.NameBillWidth * unit;
+                float gap = ShopLayout.BillGap * unit;
+                amountName.text = shop.Pack == null ? "" : MoneyText.Of(shop.Pack.money);
+                ShopUi.Place(amountName, new Box(name.X + bill + gap, name.Y, name.W - bill - gap, name.H), ShopLayout.NameFont * unit);
+                ShopUi.PlaceBill(amountBill, ShopLayout.NameBillWidth, unit, name.X + bill / 2f, name.Y + name.H / 2f);
+            }
+
             float line = ShopLayout.MessageLine * unit;
             ShopUi.Place(messageBox.rectTransform, message);
             ShopUi.Place(messageLine.rectTransform, new Box(0f, message.H - line, message.W, line));
             messageLabel.fontSize = Mathf.RoundToInt(ShopLayout.MessageFont * unit);
+            messageLabel.resizeTextMaxSize = messageLabel.fontSize;
+            messageLabel.resizeTextMinSize = messageLabel.fontSize / 2;
         }
 
         void PlaceCards(TabView tab)
         {
             for (int i = 0; i < tab.Cards.Length; i++) tab.Cards[i].Relayout(layout, i);
+            for (int i = 0; i < tab.Packs.Length; i++) tab.Packs[i].Relayout(layout, i);
         }
 
         void PlaceStage()

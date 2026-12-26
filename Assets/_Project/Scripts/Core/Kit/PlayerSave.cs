@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // The one owner of the save: clothes, money, won levels, job counts, the daily gift, the request taken on and the loan share a single text, so only one object may read and write it.
+    // The one owner of the save: clothes, money, won levels, job counts, the daily gift, the request taken on, the loan and the paid purchases share a single text, so only one object may read and write it.
     public sealed class PlayerSave
     {
         const string GiftSource = "daily_gift";
@@ -15,6 +15,7 @@ namespace Hidden.Core
         readonly LevelRecord levels;
         readonly JobRecord jobs;
         readonly GiftRecord gift;
+        readonly PaidRecord paid;
         readonly IDaySource days;
 
         public Wardrobe Wardrobe { get; }
@@ -38,6 +39,7 @@ namespace Hidden.Core
             levels = LevelRecord.Load(Wardrobe.Levels);
             jobs = JobRecord.Load(Wardrobe.Jobs);
             gift = GiftRecord.Load(Wardrobe.Gift);
+            paid = PaidRecord.Load(Wardrobe.Paid);
             Help = HelpRecord.Load(Wardrobe.Help, economy.help);
             Loan = LoanRecord.Load(Wardrobe.Loan, Wardrobe.Liars, economy.loan);
         }
@@ -74,6 +76,19 @@ namespace Hidden.Core
             if (!Saved(wallet.Add(amount))) return false;
             Earned?.Invoke(source, Money - before);
             return true;
+        }
+
+        // Asked before a pack is bought, so real money never buys what he cannot hold.
+        public bool Fits(int amount) => (long)Money + amount <= Economy.maxMoney;
+
+        // The money and the mark go in one write; false when this purchase was paid before. It always writes, since an earlier write may have failed.
+        public bool PayPack(PackDef pack, string token)
+        {
+            bool isNew = paid.Add(pack.id, token);
+            if (isNew) wallet.AddBought(pack.money);
+            Saved(true);
+            if (isNew) Earned?.Invoke(pack.id, pack.money);
+            return isNew;
         }
 
         public bool HasWon(string level) => levels.Won(level);
@@ -185,6 +200,7 @@ namespace Hidden.Core
             Wardrobe.Help = Help.Save();
             Wardrobe.Loan = Loan.Save();
             Wardrobe.Liars = Loan.SaveLiars();
+            Wardrobe.Paid = paid.Save();
             store.Save(Wardrobe.Save());
         }
 

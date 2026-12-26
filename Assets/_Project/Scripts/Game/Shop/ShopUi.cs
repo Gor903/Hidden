@@ -97,6 +97,13 @@ namespace Hidden.Game
             return button;
         }
 
+        // A bill that many pixels wide with its middle at x, y from the parent's top left.
+        public static void PlaceBill(Image bill, float width, float unit, float x, float y)
+        {
+            Rect parent = ((RectTransform)bill.transform.parent).rect;
+            Fit(bill, width / BillStack.BillWidth * unit, x - parent.width / 2f, parent.height / 2f - y);
+        }
+
         public static void Place(RectTransform rect, Box box)
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = TopLeft;

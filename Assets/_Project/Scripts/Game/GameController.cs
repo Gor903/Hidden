@@ -42,6 +42,8 @@ namespace Hidden.Game
         bool booted;
         float panelTimer;
         bool panelShown;
+        // The kit is hidden behind the shop, which was opened from its plus.
+        bool kitWaits;
         int screenWidth;
         int screenHeight;
         bool fixedScreen;
@@ -65,6 +67,7 @@ namespace Hidden.Game
         public ShopModel ShopModel { get; private set; }
         public PlayerSave Save { get; private set; }
         public KitModel KitModel { get; private set; }
+        public IPurchaseService Purchases { get; private set; }
         public KitScreen KitScreen => kitScreen;
         public EscapedScreen Escaped => escaped;
         public KitHud KitHud => kitHud;
@@ -109,15 +112,21 @@ namespace Hidden.Game
             Save = new PlayerSave(services.Store, economy, services.Days);
             Save.Changed += ShowMoney;
             ShowMoney();
-            ShopModel = new ShopModel(Save, services.Purchases);
+            Purchases = services.Purchases;
+            ShopModel = new ShopModel(Save, Purchases);
             ShopModel.WornChanged += WearWhatIsWorn;
             WearWhatIsWorn();
             shop.Bind(ShopModel);
             KitModel = new KitModel(Save);
             kitScreen.Bind(KitModel);
+            shop.Closed += ShopClosed;
+            kitScreen.MoneyRequested += OpenMoneyFromKit;
+            kitScreen.MoneyOnSale = () => ShopModel.SellsMoney;
             levelList = ListFor(Save);
             home.Bind(Save, services.Days, NextSeed(), levelList);
             home.Covered = () => Covered;
+            home.MoneyOnSale = () => ShopModel.SellsMoney;
+            home.MoneyRequested += OpenMoneyFromLevels;
             home.LevelRequested += Play;
             home.KitRequested += OpenKit;
             home.ShopRequested += OpenShop;
@@ -208,13 +217,17 @@ namespace Hidden.Game
             DevLog(UsedFallbackSeed, level, GenerationMilliseconds);
         }
 
-        // What the level hides comes first, then how stealing works while the level is new.
+        // What the level hides comes first, then while the level is new what its items are for, or how stealing works.
         void TeachTheStart()
         {
             var lines = new List<string>();
             Loot loot = Run.Loot;
             if (loot.ThingWaits) lines.Add(Strings.Get(Strings.Key.HintThing, Roster.Name(Save.Help.Room), ThingCatalogue.Name(loot.Thing)));
-            if (!Save.HasWon(Def.id))
+            if (!Save.HasWon(Def.id) && Def.NeedsItems)
+            {
+                foreach (NeedDef need in Def.needs) lines.Add(Strings.Get(need.Item == KitItem.Jammer ? Strings.Key.HintNeedJammer : Strings.Key.HintNeedBottle));
+            }
+            else if (!Save.HasWon(Def.id))
             {
                 lines.Add(Strings.Get(Strings.Key.HintSteal, Save.Economy.steal.min, Save.Economy.steal.max));
                 lines.Add(Strings.Get(Strings.Key.HintStealTurns));
@@ -252,9 +265,41 @@ namespace Hidden.Game
         }
 
         // Only the prison and an end-of-run screen lead here, so a level is never left halfway.
-        public void OpenShop()
+        public void OpenShop() => OpenShopAt(null);
+
+        bool OpenShopAt(ShopTab tab)
         {
-            if (CanOpenFullScreen) shop.Open();
+            if (!CanOpenFullScreen) return false;
+            shop.Open(tab);
+            return true;
+        }
+
+        // The kit is hidden, not closed, so its pick stays and the shop's close brings it back.
+        void OpenMoneyFromKit()
+        {
+            if (!ShopModel.SellsMoney) return;
+            kitWaits = true;
+            kitScreen.Hide();
+            if (OpenShopAt(ShopTab.Money)) return;
+            kitWaits = false;
+            kitScreen.Open();
+        }
+
+        // The list hid itself before asking, and comes back at once when the shop cannot open.
+        void OpenMoneyFromLevels()
+        {
+            if (!ShopModel.SellsMoney || !OpenShopAt(ShopTab.Money)) home.BackToLevels();
+        }
+
+        void ShopClosed()
+        {
+            if (kitWaits)
+            {
+                kitWaits = false;
+                kitScreen.Open();
+                return;
+            }
+            home.BackToLevels();
         }
 
         public void OpenKit()

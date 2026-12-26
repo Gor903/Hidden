@@ -32,6 +32,14 @@ namespace Hidden.Game
         const float BackTapWidth = 148f;
         const float TitleWidth = 400f;
         const float BalanceWidth = 440f;
+        const float PlusBalanceRight = 912f;
+        const float PlusBalanceWidth = 360f;
+        const float PlusX = 956f;
+        const float PlusY = 58f;
+        const float PlusSize = 76f;
+        const float PlusTapX = 934f;
+        const float PlusBar = 6f;
+        const float PlusLength = 32f;
         const float Side = 40f;
         const float HeadingY = 240f;
         const float HeadingHeight = 57f;
@@ -66,12 +74,15 @@ namespace Hidden.Game
         readonly float width;
         readonly float infoY;
         readonly float tap;
+        readonly bool plus;
 
         public float Unit { get; }
 
-        public KitScreenLayout(float width, float height)
+        // With the plus the balance makes room for it at the right of the header.
+        public KitScreenLayout(float width, float height, bool plus = false)
         {
             this.width = width;
+            this.plus = plus;
             Unit = Math.Min(width / ConceptWidth, height / ConceptHeight);
             tap = MinTap * Math.Min(1f, width / ConceptWidth);
             columnX = (width - ConceptWidth * Unit) / 2f;
@@ -83,7 +94,21 @@ namespace Hidden.Game
         public Box BackIcon => At(HeaderInset, (HeaderHeight - BackSize) / 2f, BackSize, BackSize);
         public Box BackTap => new Box(columnX, 0f, Math.Max(BackTapWidth * Unit, tap), HeaderHeight * Unit);
         public Box Title => At(BackTapWidth, 0f, TitleWidth, HeaderHeight);
-        public Box Balance => At(ConceptWidth - HeaderInset - BalanceWidth, 0f, BalanceWidth, HeaderHeight);
+        public Box Balance => plus ? At(PlusBalanceRight - PlusBalanceWidth, 0f, PlusBalanceWidth, HeaderHeight) : At(ConceptWidth - HeaderInset - BalanceWidth, 0f, BalanceWidth, HeaderHeight);
+        public Box Plus => At(PlusX, PlusY, PlusSize, PlusSize);
+        // The whole header's height and the column's right edge, as wide as a finger needs.
+        public Box PlusTap
+        {
+            get
+            {
+                float w = Math.Max((ConceptWidth - PlusTapX) * Unit, tap);
+                return new Box(columnX + ConceptWidth * Unit - w, 0f, w, HeaderHeight * Unit);
+            }
+        }
+
+        // The two bars of the plus sign, each inside its box.
+        public Box PlusAcross => At(PlusX + (PlusSize - PlusLength) / 2f, PlusY + (PlusSize - PlusBar) / 2f, PlusLength, PlusBar);
+        public Box PlusUp => At(PlusX + (PlusSize - PlusBar) / 2f, PlusY + (PlusSize - PlusLength) / 2f, PlusBar, PlusLength);
         public Box Heading => At(Side, HeadingY, ConceptWidth - 2f * Side, HeadingHeight);
         public Box Sub => At(Side, SubY, ConceptWidth - 2f * Side, SubHeight);
 

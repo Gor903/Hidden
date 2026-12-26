@@ -66,6 +66,28 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void BrokenPacks_AreNamed()
+        {
+            EconomyDef def = TestEconomy.Def();
+            def.packs[0].id = "cap_red";
+            def.packs[1].id = "Money 2";
+            def.packs[2].id = def.packs[3].id;
+            def.packs[2].editorPrice = "";
+            def.packs[3].money = 0;
+            string problems = string.Join("\n", def.Validate());
+            foreach (string part in new[] { "'cap_red' is an item of the shop", "'Money 2' is not a valid id", "'money_huge' is listed twice", "no editorPrice for 'money_huge'", "money in 'money_huge'" })
+                StringAssert.Contains(part, problems);
+
+            def = TestEconomy.Def();
+            def.packs[0].id = new string('m', 65);
+            StringAssert.Contains("is not a valid id", string.Join("\n", def.Validate()));
+            def.packs = new PackDef[0];
+            StringAssert.Contains("packs must list 1 to 4", string.Join("\n", def.Validate()));
+            def.packs = TestEconomy.Def().packs.Concat(new[] { new PackDef { id = "money_more", money = 1, editorPrice = "$1" } }).ToArray();
+            StringAssert.Contains("packs must list 1 to 4", string.Join("\n", def.Validate()));
+        }
+
+        [Test]
         public void StealingReaches_FurtherThanACatch()
         {
             Assert.Greater(Shipped().steal.rangeCells, new OfficerConfig().catchDistance);

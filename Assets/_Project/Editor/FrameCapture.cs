@@ -98,6 +98,7 @@ namespace Hidden.Editor
         const float SettleSeconds = 5f;
         const int PieceTicks = 18;
         const int PieceTravelTicks = 12;
+        const string MoneySave = "1|money=cash:95";
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
         const int MaxCatchUpTicks = 1500;
@@ -400,7 +401,7 @@ namespace Hidden.Editor
             CaptureList(directory, "87-levels-new", controller, canvas, camera, "1|money=cash:0|gift=day:1,next:2");
             CaptureList(directory, "89-levels-thing", controller, canvas, camera,
                 "1|money=cash:95,bottle:2|levels=level01.unseen.hearts.fast,level02.hearts,level03|gift=day:1,next:2|help=who:nico,what:radio,where:level03,pay:40,found:0");
-            CaptureList(directory, "91-levels-poor", controller, canvas, camera, "1|money=cash:20|levels=level01,level02,level03|gift=day:1,next:2|help=who:nico,what:radio,where:level04,pay:40,found:0");
+            CaptureList(directory, "91-levels-poor", controller, canvas, camera, "1|money=cash:20|levels=level01,level02,level03|gift=day:1,next:2");
             CaptureList(directory, "93-levels-ready", controller, canvas, camera, "1|money=cash:95,bottle:1,jammer:1|levels=level01,level02,level03|gift=day:1,next:2");
             controller.Home.Bind(controller.Save, new UnknownDay(), Seed, controller.ListFor(controller.Save));
 
@@ -573,11 +574,11 @@ namespace Hidden.Editor
         }
 
         // The shop opened on a fresh model that saves nowhere, then the picks of the concept.
-        static ShopModel OpenShop(GameController controller, string saved)
+        static ShopModel OpenShop(GameController controller, string saved, IPurchaseService purchases = null, ShopTab tab = null)
         {
-            var model = new ShopModel(new PlayerSave(new MemoryWardrobeStore { Text = saved }, controller.Save.Economy), new EditorPurchaseService());
+            var model = new ShopModel(new PlayerSave(new MemoryWardrobeStore { Text = saved }, controller.Save.Economy), purchases ?? new EditorPurchaseService());
             controller.Shop.Bind(model);
-            controller.Shop.Open();
+            controller.Shop.Open(tab);
             return model;
         }
 
@@ -612,6 +613,18 @@ namespace Hidden.Editor
             model.Press();
             Save(directory, "24-shop-bought", Width, TallHeight, canvas, camera, shop);
             Save(directory, "25-shop-9x16", Width, Height, canvas, camera, shop);
+
+            // The money tab with the medium pack chosen, then bought through the fake store, then in a build without a store.
+            model = OpenShop(controller, MoneySave, null, ShopTab.Money);
+            model.TapPack("money_medium");
+            Save(directory, "103-shop-money", Width, TallHeight, canvas, camera, shop);
+            Save(directory, "104-shop-money-9x16", Width, Height, canvas, camera, shop);
+            model.Press();
+            Save(directory, "105-shop-money-bought", Width, TallHeight, canvas, camera, shop);
+            Save(directory, "106-shop-money-bought-9x16", Width, Height, canvas, camera, shop);
+            OpenShop(controller, MoneySave, new NullPurchaseService(), ShopTab.Money);
+            Save(directory, "107-shop-money-no-store", Width, TallHeight, canvas, camera, shop);
+            Save(directory, "108-shop-money-no-store-9x16", Width, Height, canvas, camera, shop);
 
             shop.Close();
         }

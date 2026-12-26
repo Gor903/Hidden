@@ -39,6 +39,7 @@ namespace Hidden.Game
         public event Action<int> LevelRequested;
         public event Action KitRequested;
         public event Action ShopRequested;
+        public event Action MoneyRequested;
 
         public bool IsOpen => open;
         public PrisonSim Sim { get; private set; }
@@ -56,6 +57,12 @@ namespace Hidden.Game
         public bool Blocked => levels.IsOpen || jobs.IsOpen || laundry.IsOpen || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
         // Set by the game: true while a screen of its own, such as the shop, lies over the prison.
         public Func<bool> Covered { get; set; }
+        // Set by the game: true while money is on sale, which is when the level list may lead to the shop.
+        public Func<bool> MoneyOnSale
+        {
+            get => levels.MoneyOnSale;
+            set => levels.MoneyOnSale = value;
+        }
 
         bool Free => CanLeave && !(Covered != null && Covered());
 
@@ -69,7 +76,7 @@ namespace Hidden.Game
             boundOnce = true;
             save = playerSave;
             list = levelList;
-            save.KeepHelpIn(OpenLevelIds);
+            save.KeepHelpIn(ThingLevelIds);
             seeds = new Rng(seed);
             Sim = null;
             Sort = null;
@@ -95,6 +102,7 @@ namespace Hidden.Game
             screen.EscapeRequested += OpenLevels;
             levels.PlayRequested += AskToPlay;
             levels.EarnRequested += EarnMoney;
+            levels.MoneyRequested += BuyMoney;
             jobs.Closed += BackToLevels;
             screen.KitRequested += AskForKit;
             screen.ShopRequested += AskForShop;
@@ -117,6 +125,7 @@ namespace Hidden.Game
             screen.EscapeRequested -= OpenLevels;
             levels.PlayRequested -= AskToPlay;
             levels.EarnRequested -= EarnMoney;
+            levels.MoneyRequested -= BuyMoney;
             jobs.Closed -= BackToLevels;
             screen.KitRequested -= AskForKit;
             screen.ShopRequested -= AskForShop;
@@ -152,7 +161,7 @@ namespace Hidden.Game
             if (Sim == null)
             {
                 ulong prison = seeds.NextULong();
-                Sim = new PrisonSim(config.prison, config.stealth, prison, new OfferMaker(save, OpenLevelIds, prison));
+                Sim = new PrisonSim(config.prison, config.stealth, prison, new OfferMaker(save, ThingLevelIds, prison));
                 prisonView.Wear(look);
                 prisonView.Bind(Sim);
             }
@@ -318,7 +327,7 @@ namespace Hidden.Game
 
         IReadOnlyList<string> LevelIds => list != null ? list.Ids : NoLevels;
 
-        IReadOnlyList<string> OpenLevelIds => list != null ? list.OpenIds : NoLevels;
+        IReadOnlyList<string> ThingLevelIds => list != null ? list.ThingIds : NoLevels;
 
         // Also the way back from a lost level he no longer has the items for.
         public void OpenLevels()
@@ -339,6 +348,15 @@ namespace Hidden.Game
             jobs.Open();
         }
 
+        // The list waits hidden while the game shows the shop, and comes back when it closes.
+        void BuyMoney()
+        {
+            if (!levels.IsOpen) return;
+            levelsWait = true;
+            levels.Hide();
+            MoneyRequested?.Invoke();
+        }
+
         void LeaveOutcome()
         {
             outcome.Hide();
@@ -346,7 +364,7 @@ namespace Hidden.Game
         }
 
         // A loan that fell due meanwhile comes first, so its money can be spent in the list.
-        void BackToLevels()
+        public void BackToLevels()
         {
             if (!levelsWait || Settle()) return;
             levelsWait = false;

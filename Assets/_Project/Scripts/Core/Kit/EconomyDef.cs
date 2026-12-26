@@ -9,6 +9,8 @@ namespace Hidden.Core
     {
         // The level has two buttons for items.
         const int MostKinds = 2;
+        // The shop's money tab has room for four cards.
+        const int MostPacks = 4;
 
         public int maxMoney;
         public int maxOwned;
@@ -158,7 +160,17 @@ namespace Hidden.Core
                 Above(problems, "letters.job", letters.job);
                 if (letters.help < 0 || letters.loan < 0) problems.Add("letters.help and letters.loan must not be negative");
             }
-            foreach (PackDef pack in packs ?? Missing<PackDef>(problems, "packs")) Above(problems, "packs: money in '" + pack.id + "'", pack.money);
+
+            if (packs != null && (packs.Length < 1 || packs.Length > MostPacks)) problems.Add("packs must list 1 to " + MostPacks);
+            var packIds = new HashSet<string>();
+            foreach (PackDef pack in packs ?? Missing<PackDef>(problems, "packs"))
+            {
+                if (!PaidRecord.CanHold(pack.id)) problems.Add("packs: '" + pack.id + "' is not a valid id");
+                if (Catalogue.TryGet(pack.id, out _)) problems.Add("packs: '" + pack.id + "' is an item of the shop");
+                if (!packIds.Add(pack.id)) problems.Add("packs: '" + pack.id + "' is listed twice");
+                if (string.IsNullOrEmpty(pack.editorPrice)) problems.Add("packs: no editorPrice for '" + pack.id + "'");
+                Above(problems, "packs: money in '" + pack.id + "'", pack.money);
+            }
             return problems;
         }
 

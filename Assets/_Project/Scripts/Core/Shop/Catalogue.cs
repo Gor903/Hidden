@@ -50,7 +50,8 @@ namespace Hidden.Core
             return false;
         }
 
-        public static IEnumerable<ItemDef> InSlot(ItemSlot slot) => All.Where(i => i.Slot == slot);
+        // Nothing for a tab without a slot, so a loop over the tabs needs no special case.
+        public static IEnumerable<ItemDef> InSlot(ItemSlot? slot) => All.Where(i => i.Slot == slot);
 
         // Extras have no default: nothing worn is the start.
         public static ItemDef Default(ItemSlot slot) => All.FirstOrDefault(i => i.Slot == slot && i.Free);

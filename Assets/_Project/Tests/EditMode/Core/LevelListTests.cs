@@ -21,7 +21,7 @@ namespace Hidden.Tests.Core
         {
             LevelList list = List("money=cash:0", out _);
             CollectionAssert.AreEqual(new[] { true, false, false, false }, Open(list));
-            CollectionAssert.AreEqual(new[] { "level01" }, list.OpenIds);
+            CollectionAssert.AreEqual(new[] { "level01" }, list.ThingIds);
             Assert.IsTrue(list.CanPlay(0));
             Assert.IsFalse(list.CanPlay(1));
         }
@@ -40,10 +40,10 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
-        public void AWin_ReachesWhoeverHoldsTheOpenList_AfterARefresh()
+        public void AWin_ReachesWhoeverHoldsTheListForThings_AfterARefresh()
         {
             LevelList list = List("money=cash:0", out PlayerSave save);
-            var held = list.OpenIds;
+            var held = list.ThingIds;
             save.Win("level01", 0, new string[0]);
             list.Refresh();
             CollectionAssert.AreEqual(new[] { "level01", "level02" }, held);
@@ -56,9 +56,17 @@ namespace Hidden.Tests.Core
             LevelList list = List("money=cash:3", out PlayerSave save);
             save.MarkWon(new[] { "level01", "level02", "level03" });
             list.Refresh();
-            Assert.AreEqual(4, list.OpenIds.Count);
+            Assert.IsTrue(list.IsOpen(3));
             Assert.AreEqual(3, save.Money);
             Assert.AreEqual(3, list.Card(0).StillOpen.Count);
+        }
+
+        [Test]
+        public void ThingIds_LeaveOutLevelsThatNeedItems()
+        {
+            LevelList list = List("money=cash:0|levels=level01,level02,level03,level04", out _);
+            Assert.IsTrue(list.IsOpen(3));
+            CollectionAssert.AreEqual(new[] { "level01", "level02", "level03" }, list.ThingIds);
         }
 
         [Test]

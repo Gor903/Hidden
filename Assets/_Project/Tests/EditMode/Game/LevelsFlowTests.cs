@@ -32,10 +32,10 @@ namespace Hidden.Tests.Game
             base.TearDown();
         }
 
-        void Boot(string saved)
+        void Boot(string saved, IPurchaseService purchases = null)
         {
             store = new MemoryWardrobeStore { Text = saved };
-            ShopServices.Override = () => new ShopServices(store, new EditorPurchaseService());
+            ShopServices.Override = () => new ShopServices(store, purchases ?? new EditorPurchaseService());
             GameController.SeedOverride = Seed;
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath, OpenSceneMode.Single);
             controller = Object.FindAnyObjectByType<GameController>();
@@ -120,6 +120,61 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void TooPoor_GetMoneyOpensTheMoneyTab_BuyingComesBack_AndBuyWorks()
+        {
+            Boot("1|money=cash:10" + ThreeWon);
+            Assert.IsTrue(list.GetMoneyButton(3).gameObject.activeSelf);
+            Assert.IsFalse(list.BuyButton(3).interactable);
+
+            list.GetMoneyButton(3).onClick.Invoke();
+
+            Assert.IsFalse(list.IsOpen);
+            Assert.IsTrue(controller.Shop.IsOpen);
+            Assert.AreSame(ShopTab.Money, controller.ShopModel.Tab);
+            controller.Shop.ActionButton.onClick.Invoke();
+            controller.Shop.BackButton.onClick.Invoke();
+
+            Assert.IsFalse(controller.Shop.IsOpen);
+            Assert.IsTrue(list.IsOpen);
+            Assert.AreEqual(10 + controller.ShopModel.Pack.money, controller.Save.Money);
+            Assert.IsTrue(list.BuyButton(3).interactable);
+            Assert.IsFalse(list.GetMoneyButton(3).gameObject.activeSelf, "no longer too poor");
+            list.BuyButton(3).onClick.Invoke();
+            Assert.IsFalse(list.BuyButton(3).gameObject.activeSelf);
+        }
+
+        [Test]
+        public void WithEnoughMoney_TheCardHasNoGetMoney()
+        {
+            Boot("1|money=cash:60,bottle:2" + ThreeWon);
+            Assert.IsTrue(list.BuyButton(3).interactable);
+            Assert.IsFalse(list.GetMoneyButton(3).gameObject.activeSelf);
+            Assert.IsTrue(list.EarnButton(3).gameObject.activeSelf);
+        }
+
+        [Test]
+        public void WithoutAStore_NeitherWayToMoneyIsShown()
+        {
+            Boot("1|money=cash:10" + ThreeWon, new NullPurchaseService());
+            Assert.IsFalse(list.GetMoneyButton(3).gameObject.activeSelf);
+            Assert.IsTrue(list.EarnButton(3).gameObject.activeSelf);
+            Assert.IsFalse(controller.ShopModel.SellsMoney);
+        }
+
+        [Test]
+        public void TheBackKeyThatClosesTheShop_LeavesTheListOpen()
+        {
+            Boot("1|money=cash:10" + ThreeWon);
+            list.GetMoneyButton(3).onClick.Invoke();
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            Press(keyboard.escapeKey);
+            Frame(controller.Shop);
+            Assert.IsTrue(list.IsOpen);
+            Frame(list);
+            Assert.IsTrue(list.IsOpen, "the same press");
+        }
+
+        [Test]
         public void ALoanThatFellDueWhileHeEarned_IsPaidBeforeTheListComesBack()
         {
             Boot("1|money=cash:10" + ThreeWon + "|loan=who:nico,lent:50,back:60,left:1,pays:1");
@@ -189,6 +244,40 @@ namespace Hidden.Tests.Game
         {
             Boot("1|money=cash:0" + ThreeWon + "|help=who:nico,what:radio,where:level03,pay:40,found:0");
             Assert.AreEqual("Nico's radio is here", list.LineText(2));
+        }
+
+        [Test]
+        public void AnOldRequestOnLevelFour_IsShownOnLevelThree()
+        {
+            Boot("1|money=cash:0" + ThreeWon + "|help=who:nico,what:radio,where:level04,pay:40,found:0");
+            Assert.AreEqual("Nico's radio is here", list.LineText(2));
+            Assert.AreEqual("You can't win this one without these items", list.LineText(3));
+            Assert.AreEqual("Find Nico's radio on level 3, then escape with it", controller.Home.Screen.HintText);
+        }
+
+        [Test]
+        public void LevelFour_SaysBottleThenJammer_UntilItIsWon()
+        {
+            for (int visit = 0; visit < 2; visit++)
+            {
+                Boot("1|money=cash:0,bottle:1,jammer:1" + ThreeWon);
+                list.PlayButton(3).onClick.Invoke();
+                Assert.AreEqual("Throw the bottle to move the guard", controller.KitHud.HintText);
+                AdvancePastAHint();
+                Assert.AreEqual("Switch the cameras off with the jammer", controller.KitHud.HintText);
+                AdvancePastAHint();
+                Assert.AreEqual("", controller.KitHud.HintText, "stealing is not taught here");
+            }
+
+            Boot("1|money=cash:0,bottle:1,jammer:1" + ThreeWon + ",level04");
+            list.PlayButton(3).onClick.Invoke();
+            Assert.AreEqual("", controller.KitHud.HintText);
+        }
+
+        void AdvancePastAHint()
+        {
+            int ticks = Mathf.CeilToInt(new KitViewConfig().hintSeconds / Tick) + 2;
+            for (int i = 0; i < ticks; i++) controller.Advance(Vec2.Zero, Tick);
         }
 
         [Test]

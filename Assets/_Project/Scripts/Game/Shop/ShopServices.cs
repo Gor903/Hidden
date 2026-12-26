@@ -31,7 +31,11 @@ namespace Hidden.Game
         {
             if (Override != null) return Override();
             IWardrobeStore store = Application.isPlaying ? new PrefsWardrobeStore(EditorSaveKey) : (IWardrobeStore)new MemoryWardrobeStore();
-            return new ShopServices(store, new EditorPurchaseService(), Application.isPlaying ? (IDaySource)new EditorDays() : new UnknownDay());
+            // Out of play mode nothing is kept, like the wardrobe.
+            IPurchaseService purchases = Application.isPlaying
+                ? new EditorPurchaseService(true, new PrefsWardrobeStore(EditorStore.Key), () => EditorStore.Answer)
+                : new EditorPurchaseService();
+            return new ShopServices(store, purchases, Application.isPlaying ? (IDaySource)new EditorDays() : new UnknownDay());
         }
 #else
         public static ShopServices Create() => new ShopServices(new PrefsWardrobeStore(PlayerSaveKey), new NullPurchaseService(), PlayerDays());
@@ -46,6 +50,27 @@ namespace Hidden.Game
     }
 
 #if UNITY_EDITOR
+    // The fake store's unfinished purchases and its next answer, in the editor's prefs so a menu can set them while the game runs.
+    public static class EditorStore
+    {
+        public const string Key = "editor_store";
+        public const string AnswerKey = "editor_store_answer";
+
+        public static StoreAnswer Answer
+        {
+            get
+            {
+                int saved = PlayerPrefs.GetInt(AnswerKey, (int)StoreAnswer.Pays);
+                return Enum.IsDefined(typeof(StoreAnswer), saved) ? (StoreAnswer)saved : StoreAnswer.Pays;
+            }
+            set
+            {
+                PlayerPrefs.SetInt(AnswerKey, (int)value);
+                PlayerPrefs.Save();
+            }
+        }
+    }
+
     // The editor's own day, moved by hand from a menu so daily things can be tried; no clock is read.
     public sealed class EditorDays : IDaySource
     {

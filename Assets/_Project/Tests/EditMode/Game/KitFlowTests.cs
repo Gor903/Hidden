@@ -1,3 +1,4 @@
+using System.Reflection;
 using Hidden.Core;
 using Hidden.Editor;
 using Hidden.Game;
@@ -38,10 +39,10 @@ namespace Hidden.Tests.Game
             base.TearDown();
         }
 
-        void Boot(string saved)
+        void Boot(string saved, IPurchaseService purchases = null)
         {
             store = new MemoryWardrobeStore { Text = saved };
-            ShopServices.Override = () => new ShopServices(store, new EditorPurchaseService());
+            ShopServices.Override = () => new ShopServices(store, purchases ?? new EditorPurchaseService());
             EditorSceneManager.OpenScene(SceneBuilder.ScenePath, OpenSceneMode.Single);
             controller = Object.FindAnyObjectByType<GameController>();
             actors = Object.FindAnyObjectByType<ActorLayer>();
@@ -188,6 +189,100 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(1, controller.Run.Kit.Count);
             Assert.IsFalse(controller.KitHud.ButtonShown(0), "the bottle stayed at home");
             Assert.IsTrue(controller.KitHud.ButtonShown(1));
+        }
+
+        // Runs a screen's own frame, which the editor does not do.
+        static void Frame(MonoBehaviour screen) =>
+            screen.GetType().GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(screen, null);
+
+        [Test]
+        public void ThePlus_LeadsToTheMoneyTab_AndBackToTheKit_WithTheSameItem_FromTheLostPanel()
+        {
+            EndTheRun();
+            controller.Hud.CaughtKitButton.onClick.Invoke();
+            KitScreen kit = controller.KitScreen;
+            kit.CardButton(KitItem.Shock).onClick.Invoke();
+            KitItemDef chosen = controller.KitModel.Selected;
+            Assert.AreEqual(KitItem.Shock, chosen.Item);
+            Assert.IsTrue(kit.PlusButton.gameObject.activeInHierarchy);
+
+            kit.PlusButton.onClick.Invoke();
+
+            Assert.IsFalse(kit.IsOpen);
+            Assert.IsTrue(controller.Shop.IsOpen);
+            Assert.AreSame(ShopTab.Money, controller.ShopModel.Tab);
+            Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf, "the panel stays where it was");
+
+            controller.Shop.ActionButton.onClick.Invoke();
+            controller.Shop.BackButton.onClick.Invoke();
+
+            Assert.IsTrue(kit.IsOpen);
+            Assert.IsFalse(controller.Shop.IsOpen);
+            Assert.AreSame(chosen, controller.KitModel.Selected);
+            Assert.Greater(controller.Save.Money, 500);
+            Assert.AreEqual(MoneyText.Of(controller.Save.Money), kit.BalanceText);
+            kit.BackButton.onClick.Invoke();
+            Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf);
+            Assert.IsFalse(kit.IsOpen);
+        }
+
+        [Test]
+        public void ThePlus_AlsoWorksFromThePrisonHome()
+        {
+            controller.GoHome();
+            controller.Home.Screen.KitButton.onClick.Invoke();
+            Assert.IsTrue(controller.KitScreen.IsOpen);
+
+            controller.KitScreen.PlusButton.onClick.Invoke();
+            Assert.IsTrue(controller.Shop.IsOpen);
+            Assert.AreSame(ShopTab.Money, controller.ShopModel.Tab);
+            controller.Shop.BackButton.onClick.Invoke();
+
+            Assert.IsTrue(controller.KitScreen.IsOpen);
+            controller.KitScreen.BackButton.onClick.Invoke();
+            Assert.IsFalse(controller.KitScreen.IsOpen || controller.Shop.IsOpen);
+            Assert.IsTrue(controller.Home.CanLeave);
+        }
+
+        [Test]
+        public void OneBackKeyPress_ClosesOnlyTheShop_NotTheKitUnderIt()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            controller.GoHome();
+            controller.Home.Screen.KitButton.onClick.Invoke();
+            controller.KitScreen.PlusButton.onClick.Invoke();
+            Assert.IsTrue(controller.Shop.IsOpen);
+
+            Press(keyboard.escapeKey);
+            Frame(controller.Shop);
+            Frame(controller.KitScreen);
+
+            Assert.IsFalse(controller.Shop.IsOpen);
+            Assert.IsTrue(controller.KitScreen.IsOpen, "the same press");
+        }
+
+        [Test]
+        public void WithoutAStore_TheKitHasNoPlus()
+        {
+            Boot("1|money=cash:500", new NullPurchaseService());
+            controller.GoHome();
+            controller.Home.Screen.KitButton.onClick.Invoke();
+
+            Assert.IsTrue(controller.KitScreen.IsOpen);
+            Assert.IsFalse(controller.KitScreen.PlusButton.gameObject.activeInHierarchy);
+        }
+
+        [Test]
+        public void TheShopFromThePanel_ClosesBackToThePanel_AsBefore()
+        {
+            EndTheRun();
+            controller.Hud.CaughtShopButton.onClick.Invoke();
+            Assert.IsTrue(controller.Shop.IsOpen);
+
+            controller.Shop.BackButton.onClick.Invoke();
+
+            Assert.IsFalse(controller.Shop.IsOpen || controller.KitScreen.IsOpen);
+            Assert.IsTrue(controller.Hud.CaughtPanel.activeSelf);
         }
 
         [Test]
