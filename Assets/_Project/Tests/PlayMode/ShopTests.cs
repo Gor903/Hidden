@@ -213,7 +213,8 @@ namespace Hidden.Tests.PlayMode
                     var stale = Field(control.GetType(), "m_UnprocessedCachedValueIsStale");
                     var cached = Field(control.GetType(), "m_UnprocessedCachedValue");
                     if (stale == null || cached == null || (bool)stale.GetValue(control)) continue;
-                    var ptr = typeof(InputControl).GetProperty("currentStatePtr", All).GetValue(control);
+                    object ptr = typeof(InputControl).GetProperty("currentStatePtr", All).GetGetMethod(true).Invoke(control, null);
+                    if (ptr is System.Reflection.Pointer boxed) unsafe { ptr = (System.IntPtr)System.Reflection.Pointer.Unbox(boxed); }
                     var read = control.GetType().GetMethods(All).First(m => m.Name == "ReadUnprocessedValueFromState" && m.GetParameters().Length == 1);
                     object now = read.Invoke(control, new object[] { ptr });
                     object old = cached.GetValue(control);
