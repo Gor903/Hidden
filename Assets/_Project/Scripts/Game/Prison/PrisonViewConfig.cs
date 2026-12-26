@@ -25,9 +25,15 @@ namespace Hidden.Game
         public Color beltTop = new Color32(0x8D, 0x96, 0xA8, 255);
         public Color barFill = new Color32(0xFF, 0xD9, 0x8A, 255);
         public Color giftBlanket = new Color32(0x5D, 0x7A, 0x99, 255);
+        public Color speaker = new Color32(0x6B, 0x4A, 0x1F, 255);
+        public Color loss = new Color32(0xFF, 0x8E, 0x8A, 255);
+        public Color liarWall = new Color32(0x3B, 0x34, 0x46, 255);
+        public Color liarFloor = new Color32(0x24, 0x1F, 0x2E, 255);
         // How faint the cards of the gifts already taken are.
         public float giftDimAlpha = 0.55f;
         // After taking, OK ignores presses for this long, so a double tap cannot take and close in one go.
         public float giftOkSeconds = 0.6f;
+        // A double tap on the button before it would close the result unread.
+        public float outcomeOkSeconds = 0.6f;
     }
 }

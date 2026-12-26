@@ -3,10 +3,12 @@ using System.Collections.Generic;
 
 namespace Hidden.Core
 {
-    // The one owner of the save: clothes, money, won levels, job counts and the daily gift share a single text, so only one object may read and write it.
+    // The one owner of the save: clothes, money, won levels, job counts, the daily gift, the request taken on and the loan share a single text, so only one object may read and write it.
     public sealed class PlayerSave
     {
         const string GiftSource = "daily_gift";
+        const string HelpSource = "help";
+        const string LoanSource = "loan";
 
         readonly IWardrobeStore store;
         readonly Wallet wallet;
@@ -17,6 +19,8 @@ namespace Hidden.Core
 
         public Wardrobe Wardrobe { get; }
         public EconomyDef Economy { get; }
+        public HelpRecord Help { get; }
+        public LoanRecord Loan { get; }
         public int Money => wallet.Money;
 
         // Money or items changed.
@@ -34,6 +38,8 @@ namespace Hidden.Core
             levels = LevelRecord.Load(Wardrobe.Levels);
             jobs = JobRecord.Load(Wardrobe.Jobs);
             gift = GiftRecord.Load(Wardrobe.Gift);
+            Help = HelpRecord.Load(Wardrobe.Help, economy.help);
+            Loan = LoanRecord.Load(Wardrobe.Loan, Wardrobe.Liars, economy.loan);
         }
 
         public int Owned(KitItem item) => wallet.Owned(item);
@@ -62,9 +68,11 @@ namespace Hidden.Core
 
         public bool WasPaid(string level, string reward) => levels.Paid(level, reward);
 
-        // The money and the marks go in one write, so closing the game neither loses a reward nor pays it twice; the level is the source.
-        public void Win(string level, int amount, IReadOnlyList<string> onceOnly)
+        // The money, the marks, the found thing and the loan's count go in one write, so closing the game neither loses a reward nor pays it twice; the level is the source.
+        public void Win(string level, int amount, IReadOnlyList<string> onceOnly, bool thingFound = false)
         {
+            Loan.CountDown();
+            if (thingFound) Help.Find();
             levels.Win(level);
             foreach (string reward in onceOnly) levels.Pay(level, reward);
             if (Earn(level, amount)) return;
@@ -79,11 +87,12 @@ namespace Hidden.Core
             return (int)Math.Round((double)pay * Economy.laterJobShare, MidpointRounding.AwayFromZero);
         }
 
-        // The money and the count go in one write, so closing the game neither loses a pay nor gives a full one twice; returns the pay.
+        // The money, the count and the loan's count go in one write, so closing the game neither loses a pay nor gives a full one twice; returns the pay.
         public int FinishJob(string job)
         {
             int pay = JobPay(job);
             jobs.Finish(job, days.Today);
+            Loan.CountDown();
             if (!Earn(job, pay)) Write();
             return pay;
         }
@@ -103,6 +112,47 @@ namespace Hidden.Core
             return true;
         }
 
+        // At the start of the game: a request from a build with other levels stays possible.
+        public void KeepHelpIn(IReadOnlyList<string> levels) => Help.KeepIn(levels);
+
+        // False while another request is under way.
+        public bool TakeRequest(int room, Offer offer)
+        {
+            if (offer.Kind != LetterKind.Help || Help.Active) return false;
+            Help.Start(room, offer);
+            return Saved(true);
+        }
+
+        // The pay arrives and the request goes in one write; returns the pay, or 0 with nothing to give.
+        public int GiveThing()
+        {
+            if (!Help.Found) return 0;
+            int pay = Help.Pay;
+            Help.End();
+            if (!Earn(HelpSource, pay)) Write();
+            return pay;
+        }
+
+        // What he promises for that much.
+        public int BackFor(int room, int amount) => LoanDef.Back(amount, Economy.loan.Of(Roster.Ids[room]).percent);
+
+        // The money leaves and the loan is noted in one write; false while one is out, or when the amount is not on offer or not there.
+        public bool Lend(int room, int amount, Offer offer)
+        {
+            if (offer.Kind != LetterKind.Loan || Loan.Active || !Economy.loan.Offers(amount) || !wallet.Spend(amount)) return false;
+            Loan.Start(room, amount, BackFor(room, amount), Economy.loan.finishes, offer.WillPay);
+            return Saved(true);
+        }
+
+        // Pays a loan that is due, or remembers the lie, and removes it in one write; null when none is due.
+        public LoanEnd? SettleLoan()
+        {
+            if (!Loan.Due) return null;
+            LoanEnd end = Loan.End();
+            if (!end.Paid || !Earn(LoanSource, end.Amount)) Write();
+            return end;
+        }
+
         public bool Take(KitItem item) => Saved(wallet.Take(item));
 
         public bool Leave(KitItem item) => Saved(wallet.Leave(item));
@@ -113,6 +163,9 @@ namespace Hidden.Core
             Wardrobe.Levels = levels.Save();
             Wardrobe.Jobs = jobs.Save();
             Wardrobe.Gift = gift.Save();
+            Wardrobe.Help = Help.Save();
+            Wardrobe.Loan = Loan.Save();
+            Wardrobe.Liars = Loan.SaveLiars();
             store.Save(Wardrobe.Save());
         }
 

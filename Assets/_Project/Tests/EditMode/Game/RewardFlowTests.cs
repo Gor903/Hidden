@@ -179,5 +179,72 @@ namespace Hidden.Tests.Game
 
             Assert.AreEqual(0L, bytes);
         }
+
+        const string Radio = "|help=who:nico,what:radio,where:level01,pay:40,found:0";
+
+        [Test]
+        public void AThing_LiesInItsLevel_IsTaken_AndIsMarkedInTheWinsWrite()
+        {
+            Boot("1|money=cash:0" + Radio);
+            Cell spot = controller.Level.Thing.Value;
+            Assert.AreNotEqual(controller.Level.Envelope.Value, spot, "never on the envelope");
+            Assert.IsTrue(actors.Looted.ThingShown);
+
+            Assert.IsTrue(ScriptedWalk.WalkTo(controller, spot, MaxTicks, Tick), "the walk to the thing should arrive");
+            Advance(2);
+
+            Assert.IsTrue(controller.Run.Loot.ThingTaken);
+            Assert.IsFalse(actors.Looted.ThingShown);
+            Assert.AreEqual(Strings.Get(Strings.Key.GotThing, ThingCatalogue.Name("radio")), controller.KitHud.HintText);
+            Assert.IsFalse(controller.Save.Help.Found, "nothing is marked before the escape");
+
+            store.Saves = 0;
+            WinTheLevel();
+
+            Assert.IsTrue(controller.Save.Help.Found);
+            Assert.AreEqual(1, store.Saves, "the win and the thing are one write");
+            StringAssert.Contains("found:1", store.Text);
+            for (int i = 0; i < PanelTicks && !controller.Escaped.IsOpen; i++) controller.Advance(Vec2.Zero, Tick);
+            Assert.AreEqual(Strings.Get(Strings.Key.EscapedThing, ThingCatalogue.Name("radio"), Roster.Name(1)), controller.Escaped.AlsoText);
+        }
+
+        [Test]
+        public void TheLevelSaysWhatToLookFor_AlsoWhenWonBefore()
+        {
+            string thing = Strings.Get(Strings.Key.HintThing, Roster.Name(1), ThingCatalogue.Name("radio"));
+            StealDef steal = controller.Save.Economy.steal;
+
+            Boot("1|money=cash:0" + Radio);
+            Assert.AreEqual(thing, controller.KitHud.HintText);
+            Advance(Mathf.CeilToInt(Timings.hintSeconds / Tick) + 2);
+            Assert.AreEqual(Strings.Get(Strings.Key.HintSteal, steal.min, steal.max), controller.KitHud.HintText, "the first visit goes on to teach stealing");
+
+            Boot("1|money=cash:0|levels=level01" + Radio);
+            Assert.AreEqual(thing, controller.KitHud.HintText);
+            Advance(Mathf.CeilToInt(Timings.hintSeconds / Tick) + 2);
+            Assert.AreEqual("", controller.KitHud.HintText, "a won level teaches nothing more");
+        }
+
+        [Test]
+        public void WithoutARequest_NothingLiesThere()
+        {
+            Assert.IsNull(controller.Run.Loot.Thing);
+            Assert.IsFalse(actors.Looted.ThingShown);
+        }
+
+        [Test]
+        public void AFrameWithAThing_DoesNotAllocate()
+        {
+            Boot("1|money=cash:0" + Radio);
+            Assert.IsTrue(actors.Looted.ThingShown);
+            Advance(5);
+
+            long bytes = Allocations.During(() =>
+            {
+                for (int i = 0; i < 30; i++) controller.Advance(Vec2.Zero, Tick);
+            });
+
+            Assert.AreEqual(0L, bytes);
+        }
     }
 }

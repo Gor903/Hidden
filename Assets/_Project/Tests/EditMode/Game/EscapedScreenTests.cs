@@ -56,6 +56,25 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void TheThingHeBrought_HasItsOwnLine()
+        {
+            Open(95);
+            string words = Strings.Get(Strings.Key.EscapedThing, "radio", "Nico");
+
+            screen.Show(Five(), words);
+
+            Assert.AreEqual(words, screen.AlsoText);
+            Assert.AreEqual(5, screen.RowCount, "the rewards are as they were");
+            Assert.AreEqual("Together +125", screen.TotalText);
+
+            screen.Show(Five());
+            Assert.AreEqual("", screen.AlsoText);
+
+            screen.Show(null, words);
+            Assert.AreEqual(words, screen.AlsoText, "also when nothing was earned");
+        }
+
+        [Test]
         public void OnlyWhatWasEarned_IsListed()
         {
             Open(0);

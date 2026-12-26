@@ -92,3 +92,9 @@ MonoBehaviour:
   sign_letter: {fileID: 555713850, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
   sign_alert: {fileID: 206686108, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
   sign_gift: {fileID: 907855868, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  sign_bubble: {fileID: 1253063752, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  sign_bill: {fileID: -2118983589, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  sign_pointer: {fileID: -1777555569, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  thing_radio: {fileID: 567252700, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  thing_letter: {fileID: 1832251424, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}
+  thing_book: {fileID: -1028512800, guid: d9335adee9b48e68b8ec2ec5f4fcbf5e, type: 3}

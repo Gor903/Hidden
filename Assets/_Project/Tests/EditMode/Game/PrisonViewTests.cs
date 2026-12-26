@@ -206,5 +206,89 @@ namespace Hidden.Tests.Game
             view.ShowGift(false);
             Assert.IsFalse(view.GiftShown);
         }
+
+        const string Rich = "1|money=cash:500";
+        const string HeldThing = Rich + "|help=who:nico,what:radio,where:level01,pay:40,found:1";
+        static readonly string[] Levels = { "level01" };
+
+        void Rebind(string saved)
+        {
+            var save = new PlayerSave(new MemoryWardrobeStore { Text = saved }, TestEconomy.Def());
+            sim = new PrisonSim(config.prison, config.stealth, Seed, new OfferMaker(save, Levels, Seed));
+            view.Bind(sim);
+        }
+
+        string BubbleOf(int room) => host.transform.Find("Letter" + room).GetComponent<SpriteRenderer>().sprite.name;
+
+        [Test]
+        public void ALoanBubble_ShowsTheBill_AndTheOthersTheEnvelope()
+        {
+            Rebind(Rich);
+            Assert.IsTrue(sim.Letters.Ask(3, LetterKind.Loan));
+            Assert.IsTrue(sim.Letters.Ask(4, LetterKind.Help));
+            Assert.IsTrue(sim.Letters.Ask(5, LetterKind.Job));
+
+            view.Refresh(sim, Tick);
+
+            Assert.AreEqual("sign_bubble", BubbleOf(3));
+            Assert.AreEqual("sign_bill", view.BubbleIcon(3).name);
+            Assert.AreEqual("sign_letter", BubbleOf(4));
+            Assert.AreEqual("sign_letter", BubbleOf(5));
+            Assert.IsNull(view.BubbleIcon(4));
+            Assert.IsNull(view.BubbleIcon(5));
+            Assert.IsNull(view.BubbleIcon(6), "nobody asks there");
+        }
+
+        [Test]
+        public void TheBill_IsNotMirrored_InEitherRow()
+        {
+            Rebind(Rich);
+            Assert.IsTrue(sim.Letters.Ask(1, LetterKind.Loan));
+            Assert.IsTrue(sim.Letters.Ask(2, LetterKind.Loan, false));
+
+            view.Refresh(sim, Tick);
+
+            Assert.Greater(host.transform.Find("BubbleIcon1").lossyScale.x, 0f, "right row");
+            Assert.Greater(host.transform.Find("BubbleIcon2").lossyScale.x, 0f, "left row");
+            Assert.Less(host.transform.Find("Letter1").lossyScale.x * host.transform.Find("Letter2").lossyScale.x, 0f, "the bubbles themselves face opposite ways");
+        }
+
+        [Test]
+        public void WithTheThing_HisBubbleShowsIt()
+        {
+            Rebind(HeldThing);
+            view.ShowThing("radio");
+
+            view.Refresh(sim, Tick);
+
+            Assert.IsFalse(sim.Letters.Open(1), "nobody asked; the thing alone raises the bubble");
+            Assert.AreEqual("sign_bubble", BubbleOf(1));
+            Assert.AreEqual("thing_radio", view.BubbleIcon(1).name);
+            Assert.IsTrue(view.LetterShown(1));
+
+            view.ShowThing(null);
+            view.Refresh(sim, Tick);
+            Assert.IsNull(view.BubbleIcon(1), "no picture is shown for a thing nobody named");
+        }
+
+        [Test]
+        public void ABubbleThatChangesKind_ChangesItsPicture()
+        {
+            Rebind(Rich);
+            Assert.IsTrue(sim.Letters.Ask(3, LetterKind.Job));
+            view.Refresh(sim, Tick);
+            Assert.AreEqual("sign_letter", BubbleOf(3));
+            Assert.IsNull(view.BubbleIcon(3));
+
+            Assert.IsTrue(sim.Letters.Ask(3, LetterKind.Loan));
+            view.Refresh(sim, Tick);
+            Assert.AreEqual("sign_bubble", BubbleOf(3));
+            Assert.AreEqual("sign_bill", view.BubbleIcon(3).name);
+
+            Assert.IsTrue(sim.Letters.Ask(3, LetterKind.Job));
+            view.Refresh(sim, Tick);
+            Assert.AreEqual("sign_letter", BubbleOf(3));
+            Assert.IsNull(view.BubbleIcon(3));
+        }
     }
 }

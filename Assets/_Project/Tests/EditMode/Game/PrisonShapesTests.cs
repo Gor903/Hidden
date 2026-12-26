@@ -40,6 +40,18 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void EveryThing_HasADrawing_ThatFitsTheConceptsBox()
+        {
+            CollectionAssert.IsSubsetOf(new[] { "sign_letter", "sign_bubble", "sign_bill", "sign_pointer" }, Names());
+            foreach (ThingDef thing in ThingCatalogue.All)
+            {
+                PartArt part = PrisonShapes.All().Single(p => p.Name == "thing_" + thing.Id);
+                FigureRaster.Bounds(part.Shapes, out int x0, out int y0, out int x1, out int y1);
+                Assert.IsTrue(x0 >= -IconHalf && y0 >= -IconHalf && x1 <= IconHalf && y1 <= IconHalf, thing.Id);
+            }
+        }
+
+        [Test]
         public void ThePrisonAtlas_HasRoom()
         {
             var sizes = PrisonShapes.All().Select(p =>

@@ -12,8 +12,10 @@ namespace Hidden.Core
         public int Attempts { get; }
         // Null when the map has no place for one.
         public Cell? Envelope { get; }
+        // Where a prisoner's thing lies in a run that hides one; null when the map has no second place.
+        public Cell? Thing { get; }
 
-        public GeneratedLevel(ulong seed, GridMap map, IReadOnlyList<EnemySpec> enemies, SolveResult solution, int attempts, Cell? envelope = null)
+        public GeneratedLevel(ulong seed, GridMap map, IReadOnlyList<EnemySpec> enemies, SolveResult solution, int attempts, Cell? envelope = null, Cell? thing = null)
         {
             Seed = seed;
             Map = map;
@@ -21,6 +23,7 @@ namespace Hidden.Core
             Solution = solution;
             Attempts = attempts;
             Envelope = envelope;
+            Thing = thing;
         }
     }
 }

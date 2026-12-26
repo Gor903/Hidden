@@ -38,7 +38,8 @@ namespace Hidden.Core
                 if (!solver.StaysUnseen(enemies, map.Start, config.generation.unseenStartSeconds)) continue;
                 SolveResult solution = solver.Solve(enemies);
                 if (!solution.Solvable) continue;
-                level = new GeneratedLevel(seed, map, enemies, solution, attempt, EnvelopeSpots.Pick(envelopeSpots, seed));
+                Cell? envelope = EnvelopeSpots.Pick(envelopeSpots, seed);
+                level = new GeneratedLevel(seed, map, enemies, solution, attempt, envelope, EnvelopeSpots.PickThing(envelopeSpots, seed, envelope));
                 return true;
             }
             level = null;

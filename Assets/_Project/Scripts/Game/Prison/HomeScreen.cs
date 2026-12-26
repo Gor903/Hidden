@@ -72,6 +72,7 @@ namespace Hidden.Game
         public Transform SeenCover => cover;
         public string TitleText => title.text;
         public string BalanceText => balance.text;
+        public string HintText => hint.text;
         public string EscapeLevelText => escapeLevel.text;
         public string SeenTitleText => seenTitle.text;
         public string SeenText => seenText.text;
@@ -96,6 +97,9 @@ namespace Hidden.Game
             look = next;
             if (playerPicture != null) playerPicture.Show(art.prisoner.Dress(look), Facing4.Front, null, PlayerArms);
         }
+
+        // Made for a change of what he has promised, never per frame, since it makes a string.
+        public void ShowHint(string words) => hint.text = words;
 
         public void ShowMoney(int amount)
         {

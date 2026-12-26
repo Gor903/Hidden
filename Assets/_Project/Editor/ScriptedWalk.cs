@@ -106,7 +106,10 @@ namespace Hidden.Editor
                 home.Bind(controller.Save, new UnknownDay(), (ulong)seed, FirstLevel);
                 home.Open();
                 for (int i = 0; i < FirstLetterTicks && home.Sim.Letters.Count == 0; i++) controller.HomeAdvance(Vec2.Zero, dt);
-                if (home.Sim.Letters.Open(AcrossRoom)) return true;
+                if (!home.Sim.Letters.Open(AcrossRoom)) continue;
+                // Every letter was a laundry once; a bubble is one only when it says so now.
+                home.Sim.Letters.Ask(AcrossRoom, LetterKind.Job);
+                return true;
             }
             return false;
         }

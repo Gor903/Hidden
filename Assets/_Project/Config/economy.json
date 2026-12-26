@@ -35,6 +35,19 @@
     "laterJobShare": 0.5,
     "steal": { "rangeCells": 1, "min": 10, "max": 50 },
     "rewards": { "unseen": 30, "hearts": 20, "fast": 15, "envelope": 25, "wonLevelShare": 0.5 },
+    "help": { "min": 30, "max": 50 },
+    "loan": {
+        "amounts": [20, 50, 100],
+        "finishes": 2,
+        "borrowers": [
+            { "id": "tom", "percent": 10, "paysShare": 0.95 },
+            { "id": "nico", "percent": 25, "paysShare": 0.75 },
+            { "id": "slick", "percent": 50, "paysShare": 0.35 }
+        ],
+        "oneBadShare": 0.4,
+        "allBadShare": 0.35
+    },
+    "letters": { "job": 2, "help": 3, "loan": 5 },
     "packs": [
         { "id": "money_small", "money": 200, "editorPrice": "$0.99" },
         { "id": "money_medium", "money": 700, "editorPrice": "$2.99" },

@@ -36,6 +36,17 @@ namespace Hidden.Tests.Core
             laterJobShare = 0.25f,
             steal = new StealDef { rangeCells = 0.9f, min = 3, max = 9 },
             rewards = new RewardsDef { unseen = 4, hearts = 5, fast = 6, envelope = 10, wonLevelShare = 0.25f },
+            help = new HelpDef { min = 12, max = 14 },
+            loan = new LoanDef
+            {
+                amounts = new[] { 10, 30, 60 }, finishes = 3, oneBadShare = 0.5f, allBadShare = 0.5f,
+                borrowers = new[]
+                {
+                    new BorrowerDef { id = "tom", percent = 20, paysShare = 0.9f }, new BorrowerDef { id = "nico", percent = 5, paysShare = 0.5f },
+                    new BorrowerDef { id = "slick", percent = 40, paysShare = 0.2f },
+                },
+            },
+            letters = new LettersDef { job = 1, help = 1, loan = 1 },
             packs = new[] { new PackDef { id = "money_small", money = 50, editorPrice = "$0.99" } },
         };
     }

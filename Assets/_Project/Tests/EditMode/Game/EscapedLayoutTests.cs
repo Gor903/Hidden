@@ -47,6 +47,23 @@ namespace Hidden.Tests.Game
         [TestCase(720f, 1600f)]
         [TestCase(1600f, 2560f)]
         [TestCase(966f, 2147f)]
+        public void TheExtraLine_StandsUnderTheTotal_AndEndsAboveBack(float width, float height)
+        {
+            var layout = new EscapedLayout(width, height);
+            Box also = layout.Also(Rows);
+
+            Assert.GreaterOrEqual(also.Y, layout.Total(Rows).Bottom - Eps);
+            Assert.LessOrEqual(also.Bottom, layout.Back.Y + Eps);
+            Assert.IsTrue(also.X >= -Eps && also.Right <= width + Eps, "inside the screen's width");
+            Assert.AreEqual(layout.Row(0).X, also.X, Eps);
+        }
+
+        [TestCase(1080f, 2400f)]
+        [TestCase(1080f, 1920f)]
+        [TestCase(1080f, 2640f)]
+        [TestCase(720f, 1600f)]
+        [TestCase(1600f, 2560f)]
+        [TestCase(966f, 2147f)]
         public void NothingOverlaps_OrLeavesTheScreen(float width, float height)
         {
             var layout = new EscapedLayout(width, height);

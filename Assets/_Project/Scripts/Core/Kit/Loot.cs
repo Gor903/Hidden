@@ -10,10 +10,15 @@ namespace Hidden.Core
         readonly int[] pockets;
         readonly float reach;
         readonly Cell? envelope;
+        readonly Cell? thing;
 
         public int EnvelopeWorth { get; }
         public bool EnvelopeTaken { get; private set; }
         public bool EnvelopeWaits => envelope.HasValue && !EnvelopeTaken;
+        // The thing a prisoner misses, or null in a run that hides none.
+        public string Thing { get; }
+        public bool ThingTaken { get; private set; }
+        public bool ThingWaits => Thing != null && !ThingTaken;
         public int Stolen { get; private set; }
         public int Thefts { get; private set; }
         public int LastGuard { get; private set; } = -1;
@@ -26,6 +31,8 @@ namespace Hidden.Core
             if (pay == null) return;
             envelope = level.Envelope;
             EnvelopeWorth = pay.Envelope;
+            thing = level.Thing;
+            if (thing.HasValue) Thing = pay.Thing;
             reach = pay.Steal.rangeCells;
             var rng = new Rng(level.Seed ^ StealSalt);
             for (int i = 0; i < pockets.Length; i++) pockets[i] = pay.Share(rng.Range(pay.Steal.min, pay.Steal.max));
@@ -44,6 +51,7 @@ namespace Hidden.Core
         {
             if (sim.Outcome != Outcome.Playing) return;
             if (EnvelopeWaits && Cell.Of(sim.PlayerPosition) == envelope.Value) EnvelopeTaken = true;
+            if (ThingWaits && Cell.Of(sim.PlayerPosition) == thing.Value) ThingTaken = true;
             for (int i = 0; i < pockets.Length; i++)
             {
                 if (pockets[i] == 0 || !sim.CanRob(i, reach)) continue;

@@ -12,6 +12,8 @@ namespace Hidden.Core
         readonly StealthConfig stealth;
         readonly List<Cell> path;
         readonly GridPath.Scratch scratch;
+        // Null when prisoners only have small jobs to give.
+        readonly OfferMaker maker;
         // The prisoner whose job was just left; he waits until the player has stepped away from him.
         int leftRoom = Nobody;
         // The bed's screen was just closed; it opens again only after the player has stepped away.
@@ -25,18 +27,21 @@ namespace Hidden.Core
         public PrisonState State { get; private set; }
         // Whose request being seen cost, or -1 when nobody was asking.
         public int LostRoom { get; private set; } = Nobody;
-        // Who is giving the job while the state is AtPrisoner.
+        // Whom he stands at while the state is AtPrisoner or Bringing.
         public int JobRoom { get; private set; } = Nobody;
         // Told from outside, because the walk knows nothing of money or days.
         public bool GiftWaits { get; set; }
+        // Who waits for the thing the player has with him, or -1.
+        public int ThingRoom => maker == null ? Nobody : maker.ThingRoom;
         public bool PlayerSafe => Map.RoomAt(PlayerPosition) != PrisonMap.Corridor;
 
-        public PrisonSim(PrisonConfig config, StealthConfig stealth, ulong seed)
+        public PrisonSim(PrisonConfig config, StealthConfig stealth, ulong seed, OfferMaker maker = null)
         {
             this.config = config;
             this.stealth = stealth;
+            this.maker = maker;
             Map = new PrisonMap(config);
-            Letters = new Letters(config, new Rng(seed));
+            Letters = new Letters(config, new Rng(seed), maker);
             path = new List<Cell>(Map.Floor.Width * Map.Floor.Height);
             scratch = new GridPath.Scratch(Map.Floor);
             ReturnHome();
@@ -112,11 +117,11 @@ namespace Hidden.Core
         {
             bool near = room > 0 && Vec2.Distance(PlayerPosition, Map.Prisoner(room)) <= config.reachDistance;
             if (!near) leftRoom = Nobody;
-            else if (Letters.Open(room) && room != leftRoom)
+            else if (room != leftRoom && (room == ThingRoom || Letters.Open(room)))
             {
                 Stance = Stance.Still;
                 JobRoom = room;
-                State = PrisonState.AtPrisoner;
+                State = room == ThingRoom ? PrisonState.Bringing : PrisonState.AtPrisoner;
             }
         }
 
@@ -145,10 +150,18 @@ namespace Hidden.Core
             if (State == PrisonState.Seen) State = PrisonState.Walking;
         }
 
-        // A finished job uses the request up; one given up leaves it for when the player comes back.
-        public void EndJob(bool finished)
+        // His offer was taken, so nobody else needs to ask for the same.
+        public void Accept()
         {
             if (State != PrisonState.AtPrisoner) return;
+            Letters.RemoveAll(Letters.Offer(JobRoom).Kind);
+            EndJob(true);
+        }
+
+        // A finished job or a refusal uses the request up; one left open waits for when the player comes back.
+        public void EndJob(bool finished)
+        {
+            if (State != PrisonState.AtPrisoner && State != PrisonState.Bringing) return;
             if (finished) Letters.Remove(JobRoom);
             leftRoom = JobRoom;
             JobRoom = Nobody;

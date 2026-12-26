@@ -51,7 +51,7 @@ namespace Hidden.Editor
             return Poly(color, points);
         }
 
-        public static IReadOnlyList<PartArt> All() => People().Concat(Props()).Concat(Cell()).Concat(Jobs()).Concat(Laundry()).Concat(Signs())
+        public static IReadOnlyList<PartArt> All() => People().Concat(Props()).Concat(Cell()).Concat(Jobs()).Concat(Laundry()).Concat(Things()).Concat(Signs())
             .Concat(FigureShapes.All().Where(p => p.Name.StartsWith("officer_", StringComparison.Ordinal))).ToList();
 
         static IEnumerable<PartArt> People()
@@ -227,16 +227,41 @@ namespace Hidden.Editor
             new ShapePath(0, -12).Quad(5, -12, 9, -15).To(20, -8).To(15, 2).To(11, -1).To(11, 17).To(0, 17).Fill(H(dark)),
         }.Concat(marks);
 
+        static Shape[] KitArt(string name) => KitShapes.All().First(p => p.Name == name).Shapes;
+
+        static Shape[] Bubble() => new[] { Rp(-52, -46, 104, 80, 12, "#F1EFE8"), Poly("#F1EFE8", 25, -6, 35, -11, 25, 4) };
+
+        // What prisoners miss; a level draws them from here too, because the other atlases are full.
+        static IEnumerable<PartArt> Things()
+        {
+            yield return new PartArt("thing_radio", new[]
+            {
+                R(-19, -8, 38, 24, 3, "#8a5e36"), E(-9, 4, 7, 7, "#3a2412"), R(3, -2, 12, 4, 1, "#FFD98A"), E(6, 9, 2.4f, 2.4f, "#F1EFE8"), E(13, 9, 2.4f, 2.4f, "#F1EFE8"),
+            }.Concat(Stroke("#c9ced8", 2f, 10, -8, 18, -21)));
+            yield return new PartArt("thing_letter", new[]
+            {
+                R(-20, -14, 40, 28, 2, "#BFE6F7"), Poly("#93C4DB", -20, -14, 0, 5, 20, -14), E(0, 3, 4.5f, 4.5f, "#E24B4A"),
+            });
+            yield return new PartArt("thing_book", new[]
+            {
+                R(-15, -20, 30, 40, 2, "#c0463c"), R(-15, -20, 6, 40, 2, "#8f2f28"), R(-9, 15, 23, 3.5f, 0, "#F1EFE8"), R(-4, -12, 14, 7, 1, "#FFD98A"),
+            });
+        }
+
         static IEnumerable<PartArt> Signs()
         {
             // The tail points right, to a prisoner standing on that side; the other row flips it.
-            yield return new PartArt("sign_letter", new[]
+            yield return new PartArt("sign_letter", Bubble().Concat(new[]
             {
-                Rp(-52, -46, 104, 80, 12, "#F1EFE8"), Poly("#F1EFE8", 25, -6, 35, -11, 25, 4),
                 Rp(-26.6f, -22.8f, 53.2f, 35, 2.8f, "#D9B98A"), Poly("#B8935F", -13.3f, -11.4f, 0, -0.2f, 13.3f, -11.4f),
-            });
+            }));
+            // An empty bubble for a picture laid over it, so a flipped row does not mirror the dollar.
+            yield return new PartArt("sign_bubble", Bubble());
+            yield return new PartArt("sign_bill", KitArt("ui_bill"));
+            // Over the words of a prisoner, up to him.
+            yield return new PartArt("sign_pointer", new[] { Poly("#F1EFE8", -6, 1, 6, 1, 0, -5) });
             // The level's envelope, here on the prison's own texture so the home adds no other.
-            yield return new PartArt("sign_gift", KitShapes.All().First(p => p.Name == "ui_envelope").Shapes);
+            yield return new PartArt("sign_gift", KitArt("ui_envelope"));
             yield return new PartArt("sign_alert", new[] { E(0, 0, 8, 8, "#E24B4A"), R(-1.2f, -5, 2.4f, 6, 0.6f, "#ffffff"), E(0, 3.8f, 1.4f, 1.4f, "#ffffff") });
         }
     }

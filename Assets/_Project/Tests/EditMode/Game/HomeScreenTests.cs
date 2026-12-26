@@ -35,6 +35,17 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void TheHintLine_ShowsWhatItIsTold_AndStartsWithTheHowTo()
+        {
+            Open();
+            Assert.AreEqual(Strings.Get(Strings.Key.PrisonHint), screen.HintText);
+
+            screen.ShowHint("Bring the radio to Nico");
+
+            Assert.AreEqual("Bring the radio to Nico", screen.HintText);
+        }
+
+        [Test]
         public void TheFourButtons_AskForTheirThing()
         {
             Open();

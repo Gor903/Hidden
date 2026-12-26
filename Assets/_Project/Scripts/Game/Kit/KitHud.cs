@@ -51,9 +51,9 @@ namespace Hidden.Game
         Text gainLabel;
         float gainLeft;
         Vec2 gainAt;
-        // The start hints still to come; one past the end when there are none.
-        readonly string[] taught = new string[2];
-        int taughtNext = 2;
+        // The start hints, and which of them is next; none are left once it reaches the end.
+        string[] taught = new string[0];
+        int taughtNext;
         Kit kit;
         KitPad pad;
         string hintKey;
@@ -171,13 +171,12 @@ namespace Hidden.Game
             hint.gameObject.SetActive(true);
         }
 
-        // Two hints one after the other, for a level not yet won; any other hint cancels what is left.
-        public void Teach(string first, string second)
+        // Hints one after the other; any other hint cancels what is left.
+        public void Teach(params string[] lines)
         {
-            taught[0] = first;
-            taught[1] = second;
+            taught = lines;
             taughtNext = 0;
-            ShowNextTeaching();
+            if (lines.Length > 0) ShowNextTeaching();
         }
 
         void ShowNextTeaching()
