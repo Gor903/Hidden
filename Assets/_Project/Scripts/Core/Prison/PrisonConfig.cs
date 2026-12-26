@@ -48,5 +48,6 @@ namespace Hidden.Core
         public int lettersAtOnce = 5;
         // Pieces of each kind in the laundry job.
         public int laundryEach = 4;
+        public JobsConfig jobs = new JobsConfig();
     }
 }

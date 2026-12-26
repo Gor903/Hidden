@@ -15,7 +15,8 @@ namespace Hidden.Game
         [SerializeField] HomeScreen screen;
         [SerializeField] LevelsScreen levels;
         [SerializeField] JobsScreen jobs;
-        [SerializeField] LaundryScreen laundry;
+        // One for every job that is ready.
+        [SerializeField] JobScreen[] jobScreens;
         [SerializeField] GiftScreen gift;
         [SerializeField] HelpScreen help;
         [SerializeField] LoanScreen loan;
@@ -32,6 +33,8 @@ namespace Hidden.Game
         // The job runs for a prisoner who asked, or from the list, which then waits and comes back.
         bool fromPrisoner;
         bool listWaits;
+        // The job in progress, or null.
+        JobScreen job;
         // How long home has gone without a known day, which the bed waits out before it says there is no internet.
         float unknownFor;
 
@@ -43,18 +46,22 @@ namespace Hidden.Game
 
         public bool IsOpen => open;
         public PrisonSim Sim { get; private set; }
-        public LaundrySort Sort { get; private set; }
+        // The last job started.
+        public JobTask Task { get; private set; }
+        public LaundrySort Sort => Task as LaundrySort;
         public Look Look => look;
         public PrisonView View => prisonView;
         public HomeScreen Screen => screen;
         public LevelsScreen Levels => levels;
         public JobsScreen Jobs => jobs;
-        public LaundryScreen Laundry => laundry;
+        public LaundryScreen Laundry => (LaundryScreen)JobScreenOf(JobCatalogue.Laundry);
+        // The screen of the job in progress, or null.
+        public JobScreen Job => job;
         public GiftScreen Gift => gift;
         public HelpScreen Help => help;
         public LoanScreen Loan => loan;
         public OutcomeScreen Outcome => outcome;
-        public bool Blocked => levels.IsOpen || jobs.IsOpen || laundry.IsOpen || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
+        public bool Blocked => levels.IsOpen || jobs.IsOpen || job != null || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
         // Set by the game: true while a screen of its own, such as the shop, lies over the prison.
         public Func<bool> Covered { get; set; }
         // Set by the game: true while money is on sale, which is when the level list may lead to the shop.
@@ -68,6 +75,13 @@ namespace Hidden.Game
 
         public bool CanLeave => open && Sim.State == PrisonState.Walking && !Blocked;
 
+        public JobScreen JobScreenOf(string id)
+        {
+            foreach (JobScreen one in jobScreens)
+                if (one.Job == id) return one;
+            throw new ArgumentOutOfRangeException(nameof(id), id, "No screen for this job.");
+        }
+
         // Without a list there is no level to choose and nobody asks for a thing from one.
         public void Bind(PlayerSave playerSave, IDaySource days, ulong seed, LevelList levelList = null)
         {
@@ -79,13 +93,14 @@ namespace Hidden.Game
             save.KeepHelpIn(ThingLevelIds);
             seeds = new Rng(seed);
             Sim = null;
-            Sort = null;
+            Task = null;
+            job = null;
             fromPrisoner = listWaits = levelsWait = false;
             unknownFor = 0f;
             screen.Bind();
             levels.Bind(save, list);
             jobs.Bind(save, days);
-            laundry.Bind();
+            foreach (JobScreen one in jobScreens) one.Bind();
             gift.Bind(save);
             gift.Wear(look);
             help.Bind(save);
@@ -109,8 +124,12 @@ namespace Hidden.Game
             screen.JobsRequested += OpenJobs;
             screen.SeenRead += Continue;
             jobs.WorkRequested += Work;
-            laundry.Finished += Finish;
-            laundry.Left += Leave;
+            foreach (JobScreen one in jobScreens)
+            {
+                one.Finished += Finish;
+                one.Again += TryAgain;
+                one.Left += Leave;
+            }
             gift.Closed += GiftClosed;
             help.Taken += TakeRequest;
             help.Left += LeaveOffer;
@@ -132,8 +151,12 @@ namespace Hidden.Game
             screen.JobsRequested -= OpenJobs;
             screen.SeenRead -= Continue;
             jobs.WorkRequested -= Work;
-            laundry.Finished -= Finish;
-            laundry.Left -= Leave;
+            foreach (JobScreen one in jobScreens)
+            {
+                one.Finished -= Finish;
+                one.Again -= TryAgain;
+                one.Left -= Leave;
+            }
             gift.Closed -= GiftClosed;
             help.Taken -= TakeRequest;
             help.Left -= LeaveOffer;
@@ -181,9 +204,10 @@ namespace Hidden.Game
         {
             if (!open) return;
             open = false;
-            if (laundry.IsOpen)
+            if (job != null)
             {
-                laundry.Hide();
+                job.Hide();
+                job = null;
                 if (fromPrisoner) Sim.EndJob(false);
             }
             fromPrisoner = listWaits = levelsWait = false;
@@ -227,7 +251,7 @@ namespace Hidden.Game
             screen.Relayout();
             if (levels.IsOpen) levels.Relayout();
             if (jobs.IsOpen) jobs.Relayout();
-            if (laundry.IsOpen) laundry.Refit();
+            if (job != null) job.Refit();
             if (gift.IsOpen) gift.Relayout();
             if (help.IsOpen) help.Relayout();
             if (loan.IsOpen) loan.Relayout();
@@ -264,7 +288,7 @@ namespace Hidden.Game
             Offer offer = Sim.Letters.Offer(room);
             if (offer.Kind == LetterKind.Help) help.Open(room, offer, HomeHint.LevelNumber(LevelIds, offer.Level));
             else if (offer.Kind == LetterKind.Loan) loan.Open(room, offer);
-            else StartLaundry(true);
+            else StartJob(JobCatalogue.TryGet(offer.Job, out JobDef def) && def.Ready ? offer.Job : JobCatalogue.Laundry, true);
         }
 
         void Bring(int room)
@@ -318,11 +342,23 @@ namespace Hidden.Game
             Sim.EndJob(false);
         }
 
-        void StartLaundry(bool prisoner)
+        void StartJob(string id, bool prisoner)
         {
             fromPrisoner = prisoner;
-            Sort = new LaundrySort(config.prison.laundryEach, seeds.NextULong());
-            laundry.Open(Sort, save.JobPay(JobCatalogue.Laundry));
+            job = JobScreenOf(id);
+            NewTask();
+        }
+
+        void NewTask()
+        {
+            Task = JobTasks.New(job.Job, config.prison, seeds.NextULong());
+            job.Open(Task, save.JobPay(job.Job));
+        }
+
+        // Time ran out: a new one at once, with the letter and the list as they were.
+        void TryAgain()
+        {
+            if (job != null) NewTask();
         }
 
         IReadOnlyList<string> LevelIds => list != null ? list.Ids : NoLevels;
@@ -386,12 +422,12 @@ namespace Hidden.Game
             if (Free) jobs.Open();
         }
 
-        void Work(string job)
+        void Work(string id)
         {
-            if (job != JobCatalogue.Laundry || !jobs.IsOpen) return;
+            if (!jobs.IsOpen || !JobCatalogue.TryGet(id, out JobDef def) || !def.Ready) return;
             listWaits = true;
             jobs.Hide();
-            StartLaundry(false);
+            StartJob(id, false);
         }
 
         void Continue()
@@ -402,7 +438,7 @@ namespace Hidden.Game
         // Paid on the last piece, so closing the game on the button loses nothing.
         void Finish()
         {
-            laundry.ShowPaid(save.FinishJob(JobCatalogue.Laundry));
+            job.ShowPaid(save.FinishJob(job.Job));
             if (fromPrisoner) Sim.EndJob(true);
             ShowAsks();
         }
@@ -411,9 +447,10 @@ namespace Hidden.Game
         {
             if (fromPrisoner && !finished) Sim.EndJob(false);
             fromPrisoner = false;
+            job = null;
             if (!listWaits) return;
             listWaits = false;
-            jobs.Open();
+            jobs.Return();
         }
     }
 }

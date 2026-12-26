@@ -62,6 +62,8 @@ namespace Hidden.Editor
             if (shopArt == null) throw new InvalidOperationException("Shop art missing at " + FigureArtBuilder.ShopSetPath + "; run FigureArtBuilder first.");
             var prisonArt = AssetDatabase.LoadAssetAtPath<PrisonArtSet>(FigureArtBuilder.PrisonSetPath);
             if (prisonArt == null) throw new InvalidOperationException("Prison art missing at " + FigureArtBuilder.PrisonSetPath + "; run FigureArtBuilder first.");
+            var jobArt = AssetDatabase.LoadAssetAtPath<JobArtSet>(FigureArtBuilder.JobSetPath);
+            if (jobArt == null) throw new InvalidOperationException("Job art missing at " + FigureArtBuilder.JobSetPath + "; run FigureArtBuilder first.");
             Material spriteMaterial = LoadOrCreateMaterial(SpriteMaterialPath, SpriteShader);
             Material coneMaterial = LoadOrCreateMaterial(ConeMaterialPath, ConeShader);
 
@@ -106,13 +108,13 @@ namespace Hidden.Editor
             HomeScreen homeScreen;
             LevelsScreen levelsScreen;
             JobsScreen jobsScreen;
-            LaundryScreen laundryScreen;
+            JobScreen[] jobScreens;
             GiftScreen giftScreen;
             HelpScreen helpScreen;
             LoanScreen loanScreen;
             OutcomeScreen outcomeScreen;
-            BuildUi(config, square, disc, heart, shopArt, prisonArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
-                out homeScreen, out levelsScreen, out jobsScreen, out laundryScreen, out giftScreen, out helpScreen, out loanScreen, out outcomeScreen);
+            BuildUi(config, square, disc, heart, shopArt, prisonArt, jobArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
+                out homeScreen, out levelsScreen, out jobsScreen, out jobScreens, out giftScreen, out helpScreen, out loanScreen, out outcomeScreen);
 
             // Asleep until the game opens it, so the level's own world is the only one drawn before that.
             var prison = Child(game, "Prison");
@@ -131,7 +133,7 @@ namespace Hidden.Editor
             Set(home, "screen", homeScreen);
             Set(home, "levels", levelsScreen);
             Set(home, "jobs", jobsScreen);
-            Set(home, "laundry", laundryScreen);
+            Set(home, "jobScreens", jobScreens);
             Set(home, "gift", giftScreen);
             Set(home, "help", helpScreen);
             Set(home, "loan", loanScreen);
@@ -159,9 +161,9 @@ namespace Hidden.Editor
                 throw new InvalidOperationException("Could not save " + ScenePath);
         }
 
-        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt,
+        static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt, JobArtSet jobArt,
             out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop,
-            out HomeScreen homeScreen, out LevelsScreen levelsScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen, out HelpScreen helpScreen, out LoanScreen loanScreen,
+            out HomeScreen homeScreen, out LevelsScreen levelsScreen, out JobsScreen jobsScreen, out JobScreen[] jobScreens, out GiftScreen giftScreen, out HelpScreen helpScreen, out LoanScreen loanScreen,
             out OutcomeScreen outcomeScreen)
         {
             ViewConfig view = config.view;
@@ -283,8 +285,17 @@ namespace Hidden.Editor
             // Over the end screen and the home, so a job opens from either; the kit and the shop still open over them.
             jobsScreen = FullScreen<JobsScreen>(canvasObject, "Jobs", config, square, font, shopArt, prisonArt);
             jobsScreen.gameObject.SetActive(false);
-            laundryScreen = FullScreen<LaundryScreen>(canvasObject, "Laundry", config, square, font, shopArt, prisonArt);
-            laundryScreen.gameObject.SetActive(false);
+            jobScreens = new JobScreen[]
+            {
+                FullScreen<MailScreen>(canvasObject, "MailRoom", config, square, font, shopArt, prisonArt),
+                FullScreen<CookingScreen>(canvasObject, "Cooking", config, square, font, shopArt, prisonArt),
+                FullScreen<LaundryScreen>(canvasObject, "Laundry", config, square, font, shopArt, prisonArt),
+            };
+            foreach (JobScreen job in jobScreens)
+            {
+                Set(job, "jobArt", jobArt);
+                job.gameObject.SetActive(false);
+            }
             giftScreen = FullScreen<GiftScreen>(canvasObject, "Gift", config, square, font, shopArt, prisonArt);
             giftScreen.gameObject.SetActive(false);
             helpScreen = FullScreen<HelpScreen>(canvasObject, "Help", config, square, font, shopArt, prisonArt);

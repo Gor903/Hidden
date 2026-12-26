@@ -1,0 +1,89 @@
+using System;
+using Hidden.Core;
+using Hidden.Game;
+using UnityEngine;
+
+namespace Hidden.Editor
+{
+    // Plays the jobs through their own touch methods, for the frame capture and the tests that have no thumb; every move is the right one.
+    public static class JobHands
+    {
+        // Enough for any job of the shipped size, so a move that does nothing fails instead of hanging.
+        const int MostMoves = 500;
+
+        // The next right move: where the finger comes down, where it goes and where it leaves.
+        public static Vector2[] Move(JobScreen screen)
+        {
+            switch (screen)
+            {
+                case LaundryScreen laundry:
+                    var sort = (LaundrySort)laundry.Running;
+                    return new[] { Middle(laundry.Layout.Piece(0)), Middle(laundry.Layout.Basket((int)sort.KindOf(sort.At(0)))) };
+                case MailScreen mail:
+                    return new[] { Middle(mail.Layout.Letter(0)), Middle(mail.Layout.Hole(((MailSort)mail.Running).At(0))) };
+                case CookingScreen cooking:
+                    var soup = (SoupCooking)cooking.Running;
+                    return new[] { Middle(cooking.Layout.Ingredient((int)soup.At(soup.Added))), Middle(cooking.Layout.PotFrame) };
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(screen), screen.Job, "Nobody plays this job.");
+            }
+        }
+
+        public static void Play(JobScreen screen)
+        {
+            Vector2[] path = Move(screen);
+            screen.Grab(path[0]);
+            for (int i = 1; i < path.Length; i++) screen.Drag(path[i]);
+            screen.Release(path[path.Length - 1]);
+        }
+
+        // Until that much is done.
+        public static void PlayTo(JobScreen screen, int count)
+        {
+            for (int i = 0; screen.Running.Count < count; i++)
+            {
+                if (i == MostMoves || screen.Running.TimeUp) throw new InvalidOperationException("The hand is stuck at " + screen.Running.Count + " of " + count + " in " + screen.Job + ".");
+                Play(screen);
+            }
+        }
+
+        public static void PlayAll(JobScreen screen) => PlayTo(screen, screen.Running.Total);
+
+        public static Vector2 Middle(Box box) => new Vector2(box.X + box.W / 2f, box.Y + box.H / 2f);
+    }
+
+    // The same moves at a human pace, one tick at a time, for the sequences.
+    public sealed class JobThumb
+    {
+        const int LegTicks = 12;
+        const int RestTicks = 5;
+
+        readonly JobScreen screen;
+        Vector2[] path;
+        int tick;
+
+        public JobThumb(JobScreen screen) => this.screen = screen;
+
+        public void Step(float dt)
+        {
+            if (!screen.Running.Over) Finger();
+            screen.Step(dt);
+        }
+
+        void Finger()
+        {
+            if (path == null)
+            {
+                path = JobHands.Move(screen);
+                tick = 0;
+                screen.Grab(path[0]);
+                return;
+            }
+            tick++;
+            int leg = (tick - 1) / LegTicks;
+            if (leg < path.Length - 1) screen.Drag(Vector2.Lerp(path[leg], path[leg + 1], (float)(tick - leg * LegTicks) / LegTicks));
+            else if (screen.IsHolding) screen.Release(path[path.Length - 1]);
+            else if (tick >= (path.Length - 1) * LegTicks + RestTicks) path = null;
+        }
+    }
+}

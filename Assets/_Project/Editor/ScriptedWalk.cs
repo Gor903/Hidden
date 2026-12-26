@@ -107,7 +107,7 @@ namespace Hidden.Editor
                 for (int i = 0; i < FirstLetterTicks && home.Sim.Letters.Count == 0; i++) controller.HomeAdvance(Vec2.Zero, dt);
                 if (!home.Sim.Letters.Open(AcrossRoom)) continue;
                 // Every letter was a laundry once; a bubble is one only when it says so now.
-                home.Sim.Letters.Ask(AcrossRoom, LetterKind.Job);
+                home.Sim.Letters.Ask(AcrossRoom, LetterKind.Job, job: JobCatalogue.Laundry);
                 return true;
             }
             return false;

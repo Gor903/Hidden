@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using Hidden.Core;
 using Hidden.Editor;
@@ -27,6 +28,8 @@ namespace Hidden.Tests.Game
         const float WalkPush = 0.5f;
         const float Eps = 1e-3f;
         const string Start = "1|money=cash:40";
+
+        static IEnumerable<string> ReadyJobs => JobCatalogue.Ready;
 
         GameController controller;
         HomeController home;
@@ -97,7 +100,7 @@ namespace Hidden.Tests.Game
         }
 
         // Until the first request lies across the corridor from his own cell, then stands in front of it; false when nobody asks.
-        bool GoToAPrisoner(out int room)
+        bool GoToAPrisoner(out int room, string job = JobCatalogue.Laundry)
         {
             for (int seed = 1; seed < SeedsToTry; seed++)
             {
@@ -105,8 +108,7 @@ namespace Hidden.Tests.Game
                 Rest(0.2f);
                 room = 1;
                 if (!home.Sim.Letters.Open(room)) continue;
-                // Every letter was a laundry once; a bubble is one only when it says so now.
-                home.Sim.Letters.Ask(room, LetterKind.Job);
+                home.Sim.Letters.Ask(room, LetterKind.Job, job: job);
                 Assert.IsTrue(WalkTo(home.Sim.Map.Door(0)), "the way to the corridor");
                 WalkTo(home.Sim.Map.Spot(room));
                 return home.Sim.State == PrisonState.AtPrisoner;
@@ -308,6 +310,62 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(1, store.Saves);
         }
 
+        [TestCaseSource(nameof(ReadyJobs))]
+        public void ALetter_OpensTheJobItNames_AndFinishingPaysThatJob_InOneWrite(string job)
+        {
+            Assert.IsTrue(GoToAPrisoner(out int room, job));
+            Assert.AreEqual(job, home.Job.Job);
+            int money = controller.Save.Money;
+            int pay = controller.Save.JobPay(job);
+            store.Saves = 0;
+
+            JobHands.PlayAll(home.Job);
+
+            Assert.AreEqual(money + pay, controller.Save.Money);
+            Assert.AreEqual(1, store.Saves);
+            StringAssert.Contains(job + ":1", store.Text);
+            Assert.IsFalse(home.Sim.Letters.Open(room));
+            home.Job.OkButton.onClick.Invoke();
+            Assert.IsNull(home.Job);
+            Assert.IsTrue(home.CanLeave);
+        }
+
+        [TestCaseSource(nameof(ReadyJobs))]
+        public void FromTheList_EveryReadyJobOpens_AndGivingUpComesBackUnpaid(string job)
+        {
+            home.Screen.JobsButton.onClick.Invoke();
+            home.Jobs.WorkButton(job).onClick.Invoke();
+            Assert.AreEqual(job, home.Job.Job);
+            Assert.IsTrue(home.Blocked);
+            store.Saves = 0;
+
+            JobHands.Play(home.Job);
+            home.Job.BackButton.onClick.Invoke();
+
+            Assert.AreEqual(0, store.Saves);
+            Assert.IsNull(home.Job);
+            Assert.IsTrue(home.Jobs.IsOpen);
+        }
+
+        [Test]
+        public void TheHomeClosing_ClosesTheJob_AndKeepsTheLetter()
+        {
+            Assert.IsTrue(GoToAPrisoner(out int room));
+
+            home.Close();
+
+            Assert.IsNull(home.Job);
+            Assert.IsFalse(home.Laundry.IsOpen);
+            Assert.IsTrue(home.Sim.Letters.Open(room));
+        }
+
+        [Test]
+        public void ALetterForAJobWithNoGameYet_OpensTheLaundry()
+        {
+            Assert.IsTrue(GoToAPrisoner(out _, JobCatalogue.Garden));
+            Assert.AreEqual(JobCatalogue.Laundry, home.Job.Job);
+        }
+
         [Test]
         public void GivingUp_PaysNothing_AndKeepsTheLetter()
         {
@@ -384,6 +442,7 @@ namespace Hidden.Tests.Game
             home.Jobs.WorkButton(JobCatalogue.Laundry).onClick.Invoke();
             Press(keyboard.escapeKey);
             Update(home.Laundry);
+            Update(home.Jobs);
             Release(keyboard.escapeKey);
 
             Assert.IsFalse(home.Laundry.IsOpen);

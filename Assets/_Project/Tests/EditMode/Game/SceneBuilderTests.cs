@@ -174,6 +174,25 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
+        public void GameScene_EveryReadyJob_HasOneScreen_WiredClosed_BetweenTheListAndTheGift()
+        {
+            var home = AssertWired<HomeController>();
+            int list = AssertWired<JobsScreen>().transform.GetSiblingIndex();
+            int gift = AssertWired<GiftScreen>().transform.GetSiblingIndex();
+            JobScreen[] screens = Object.FindObjectsByType<JobScreen>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            CollectionAssert.AreEquivalent(JobCatalogue.Ready, System.Array.ConvertAll(screens, s => s.Job));
+            foreach (JobScreen screen in screens)
+            {
+                Assert.AreSame(screen, home.JobScreenOf(screen.Job));
+                Assert.IsFalse(screen.gameObject.activeSelf, screen.Job);
+                Assert.That(screen.transform.GetSiblingIndex(), Is.InRange(list + 1, gift - 1), screen.Job);
+                var serialized = new SerializedObject(screen);
+                for (SerializedProperty p = serialized.GetIterator(); p.NextVisible(true);)
+                    if (p.propertyType == SerializedPropertyType.ObjectReference && p.name != "m_Script") Assert.IsNotNull(p.objectReferenceValue, screen.Job + "." + p.name);
+            }
+        }
+
+        [Test]
         public void GameScene_TheGiftScreen_IsWiredToTheHome_StartsClosed_BetweenTheLaundryAndTheKitScreen()
         {
             var gift = AssertWired<GiftScreen>();

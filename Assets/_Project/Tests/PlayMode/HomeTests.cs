@@ -77,6 +77,37 @@ namespace Hidden.Tests.PlayMode
             EndTouch(Thumb, origin, screen: screen);
         }
 
+        // Once with a real finger, for the touches every job shares.
+        [UnityTest]
+        public IEnumerator APieceOfTheLaundry_FollowsAFingerIntoItsBasket()
+        {
+            yield return Boot();
+            yield return Tap(game.Home.Screen.JobsButton);
+            yield return Tap(game.Home.Jobs.WorkButton(JobCatalogue.Laundry));
+            LaundryScreen laundry = game.Home.Laundry;
+            Assert.IsTrue(laundry.IsOpen);
+            LaundrySort sort = game.Home.Sort;
+            Vector2 from = OnScreen(laundry, laundry.Layout.Piece(0));
+            Vector2 to = OnScreen(laundry, laundry.Layout.Basket((int)sort.KindOf(sort.At(0))));
+
+            BeginTouch(Tapper, from, screen: screen);
+            yield return null;
+            Assert.IsTrue(laundry.IsHolding);
+            MoveTouch(Tapper, to, screen: screen);
+            yield return null;
+            EndTouch(Tapper, to, screen: screen);
+            yield return null;
+
+            Assert.AreEqual(1, sort.Sorted);
+        }
+
+        static Vector2 OnScreen(JobScreen job, Box box)
+        {
+            var area = (RectTransform)job.transform.Find("SafeArea");
+            Vector3 at = area.TransformPoint(new Vector3(area.rect.xMin + box.X + box.W / 2f, area.rect.yMax - box.Y - box.H / 2f));
+            return RectTransformUtility.WorldToScreenPoint(null, at);
+        }
+
         [UnityTest]
         public IEnumerator JobsButton_OpensTheList_AndBack()
         {

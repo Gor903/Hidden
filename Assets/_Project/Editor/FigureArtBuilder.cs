@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Hidden.Editor
 {
-    // Draws the level's, the shop's and the prison's atlases from shape tables and slices them, so no hand-made art or external tool is involved.
+    // Draws the level's, the shop's, the prison's and the jobs' atlases from shape tables and slices them, so no hand-made art or external tool is involved.
     public static class FigureArtBuilder
     {
         public const string TexturePath = PlaceholderArt.Directory + "/figures.png";
@@ -24,6 +24,9 @@ namespace Hidden.Editor
         public const int ShopPixelsPerUnit = 8;
         public const string PrisonTexturePath = PlaceholderArt.Directory + "/figures_prison.png";
         public const string PrisonSetPath = PlaceholderArt.Directory + "/figures_prison.asset";
+
+        public const string JobTexturePath = PlaceholderArt.Directory + "/figures_jobs.png";
+        public const string JobSetPath = PlaceholderArt.Directory + "/figures_jobs.asset";
 
         const int GapPixels = 2;
         const int BleedPasses = 2;
@@ -59,6 +62,9 @@ namespace Hidden.Editor
                 Fill(set.officer, "officer_", prison);
                 Fill(set, string.Empty, prison);
             });
+
+            var jobs = BuildAtlas(JobShapes.All(), JobTexturePath, JobShapes.AtlasSize, JobShapes.PixelsPerUnit, TextureImporterCompression.CompressedHQ);
+            UpdateSet<JobArtSet>(JobSetPath, set => Fill(set, string.Empty, jobs));
         }
 
         static Dictionary<string, Sprite> BuildAtlas(IReadOnlyList<PartArt> parts, string path, int atlasSize, int pixelsPerUnit, TextureImporterCompression compression)

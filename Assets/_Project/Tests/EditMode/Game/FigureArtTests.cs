@@ -93,6 +93,24 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(PrisonShapes.Neighbours.Length, set.inmates.Length);
         }
 
+        static JobArtSet JobSet()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<JobArtSet>(FigureArtBuilder.JobSetPath);
+            Assert.IsNotNull(set, "No job art; run tools/bootstrap.sh setup.");
+            return set;
+        }
+
+        [Test]
+        public void JobArtSet_EveryDrawingIsSet_AndEveryIngredientIsNamed()
+        {
+            JobArtSet set = JobSet();
+            var all = Sprites(set, string.Empty).ToList();
+            Assert.AreEqual(JobShapes.All().Count, all.Count, "a drawing without a field, or a field without a drawing");
+            foreach (var (name, sprite) in all) Assert.IsNotNull(sprite, name + " is not set");
+            foreach (Ingredient food in Enum.GetValues(typeof(Ingredient))) Assert.AreEqual("food_" + food.ToString().ToLowerInvariant(), set.Food(food).name);
+            Assert.Throws<ArgumentOutOfRangeException>(() => set.Food((Ingredient)99));
+        }
+
         [Test]
         public void ThePrisonArtSet_NamesAJobAndAClothesDrawing_ForEveryOne()
         {
@@ -126,6 +144,7 @@ namespace Hidden.Tests.Game
             AssertOneTexture(LevelSet(), FigureArtBuilder.AtlasSize);
             AssertOneTexture(ShopSet(), FigureArtBuilder.ShopAtlasSize);
             AssertOneTexture(PrisonSet(), PrisonShapes.AtlasSize);
+            AssertOneTexture(JobSet(), JobShapes.AtlasSize);
         }
 
         [Test]
@@ -136,7 +155,7 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(TextureImporterCompression.CompressedHQ, importer.textureCompression, "16 MB uncompressed is too much for one screen");
         }
 
-        static void AssertPivots(IEnumerable<PartArt> parts, string texturePath, int perUnit, string legName = "outfit_classic_nearLeg")
+        static Dictionary<string, Sprite> AssertSlices(IEnumerable<PartArt> parts, string texturePath, int perUnit)
         {
             var sprites = AssetDatabase.LoadAllAssetsAtPath(texturePath).OfType<Sprite>().ToDictionary(s => s.name);
 
@@ -149,8 +168,12 @@ namespace Hidden.Tests.Game
                 Assert.AreEqual((x1 - x0) * perUnit, sprite.rect.width, PivotEps, part.Name + " width");
                 Assert.AreEqual((y1 - y0) * perUnit, sprite.rect.height, PivotEps, part.Name + " height");
             }
+            return sprites;
+        }
 
-            Sprite leg = sprites[legName];
+        static void AssertPivots(IEnumerable<PartArt> parts, string texturePath, int perUnit, string legName = "outfit_classic_nearLeg")
+        {
+            Sprite leg = AssertSlices(parts, texturePath, perUnit)[legName];
             Assert.AreEqual(leg.rect.width * 0.5f, leg.pivot.x, PivotEps, "a leg hangs from the middle of its top");
             Assert.AreEqual(leg.rect.height, leg.pivot.y, PivotEps);
             Assert.AreEqual(perUnit, leg.pixelsPerUnit, PivotEps, "one world unit is one art unit");
@@ -166,6 +189,9 @@ namespace Hidden.Tests.Game
         [Test]
         public void PrisonPivots_SitOnTheJoint() =>
             AssertPivots(PrisonShapes.All(), FigureArtBuilder.PrisonTexturePath, PrisonShapes.PixelsPerUnit, "officer_nearLeg");
+
+        [Test]
+        public void JobPivots_SitOnTheJoint() => AssertSlices(JobShapes.All(), FigureArtBuilder.JobTexturePath, JobShapes.PixelsPerUnit);
 
         static Look With(params string[] ids)
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Hidden.Core
 {
@@ -6,20 +7,31 @@ namespace Hidden.Core
     public static class JobCatalogue
     {
         public const string Laundry = "laundry";
+        public const string Dishes = "dishes";
+        public const string Workshop = "workshop";
+        public const string Cooking = "cooking";
+        public const string MailRoom = "mail_room";
+        public const string Library = "library";
+        public const string Garden = "garden";
+        public const string Cleaning = "cleaning";
 
         static readonly JobDef[] Defs =
         {
             new JobDef(Laundry, Strings.Key.JobLaundry, Strings.Key.JobLaundryInfo, ready: true),
-            new JobDef("dishes", Strings.Key.JobDishes, Strings.Key.JobDishesInfo),
-            new JobDef("workshop", Strings.Key.JobWorkshop, Strings.Key.JobWorkshopInfo),
-            new JobDef("cooking", Strings.Key.JobCooking, Strings.Key.JobCookingInfo),
-            new JobDef("mail_room", Strings.Key.JobMailRoom, Strings.Key.JobMailRoomInfo),
-            new JobDef("library", Strings.Key.JobLibrary, Strings.Key.JobLibraryInfo),
-            new JobDef("garden", Strings.Key.JobGarden, Strings.Key.JobGardenInfo),
-            new JobDef("cleaning", Strings.Key.JobCleaning, Strings.Key.JobCleaningInfo),
+            new JobDef(Dishes, Strings.Key.JobDishes, Strings.Key.JobDishesInfo),
+            new JobDef(Workshop, Strings.Key.JobWorkshop, Strings.Key.JobWorkshopInfo),
+            new JobDef(Cooking, Strings.Key.JobCooking, Strings.Key.JobCookingInfo, ready: true),
+            new JobDef(MailRoom, Strings.Key.JobMailRoom, Strings.Key.JobMailRoomInfo, ready: true),
+            new JobDef(Library, Strings.Key.JobLibrary, Strings.Key.JobLibraryInfo),
+            new JobDef(Garden, Strings.Key.JobGarden, Strings.Key.JobGardenInfo),
+            new JobDef(Cleaning, Strings.Key.JobCleaning, Strings.Key.JobCleaningInfo),
         };
 
+        // The jobs a prisoner's letter can lead to.
+        static readonly string[] ReadyIds = Defs.Where(def => def.Ready).Select(def => def.Id).ToArray();
+
         public static IReadOnlyList<JobDef> All => Defs;
+        public static IReadOnlyList<string> Ready => ReadyIds;
 
         public static bool TryGet(string id, out JobDef def)
         {

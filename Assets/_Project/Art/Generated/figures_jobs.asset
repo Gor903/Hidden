@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d669b26c035209f288356c5b05a12449, type: 3}
+  m_Name: figures_jobs
+  m_EditorClassIdentifier: Hidden.Game::Hidden.Game.JobArtSet
+  sign_tick: {fileID: 1178495265, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  mail_letter: {fileID: 626942499, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_carrot: {fileID: 838820105, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_onion: {fileID: -486446465, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_fish: {fileID: 463684268, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_mushroom: {fileID: -1696155506, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_cheese: {fileID: 1352229798, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  food_salt: {fileID: 1589772667, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  cook_pot: {fileID: 913809619, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}

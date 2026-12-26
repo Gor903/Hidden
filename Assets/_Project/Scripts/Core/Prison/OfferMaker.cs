@@ -15,12 +15,14 @@ namespace Hidden.Core
         readonly PlayerSave save;
         // The levels the player can already play, in their order.
         readonly IReadOnlyList<string> levels;
+        readonly IReadOnlyList<string> jobs;
         readonly Rng rng;
 
-        public OfferMaker(PlayerSave save, IReadOnlyList<string> levels, ulong seed)
+        public OfferMaker(PlayerSave save, IReadOnlyList<string> levels, ulong seed, IReadOnlyList<string> jobs = null)
         {
             this.save = save;
             this.levels = levels;
+            this.jobs = jobs ?? JobCatalogue.Ready;
             rng = new Rng(seed ^ Salt);
         }
 
@@ -51,14 +53,21 @@ namespace Hidden.Core
             int roll = rng.Next(shares.job + help + loan);
             if (roll < help) FillHelp(offer);
             else if (roll < help + loan) FillLoan(offer, room, rng.NextDouble() < save.Economy.loan.Of(Roster.Ids[room]).paysShare);
-            else offer.Kind = LetterKind.Job;
+            else FillJob(offer);
         }
 
-        internal void Fill(Offer offer, int room, LetterKind kind, bool willPay)
+        internal void Fill(Offer offer, int room, LetterKind kind, bool willPay, string job)
         {
             if (kind == LetterKind.Help) FillHelp(offer);
             else if (kind == LetterKind.Loan) FillLoan(offer, room, willPay);
-            else offer.Kind = LetterKind.Job;
+            else FillJob(offer, job);
+        }
+
+        // Every ready job is as likely as another.
+        void FillJob(Offer offer, string job = null)
+        {
+            offer.Kind = LetterKind.Job;
+            offer.Job = job ?? jobs[rng.Next(jobs.Count)];
         }
 
         void FillHelp(Offer offer)
