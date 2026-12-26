@@ -15,6 +15,8 @@ namespace Hidden.Game
         public float ownRingAlpha = 0.6f;
         // The neighbours start their breathing this many seconds apart, so they do not rise and fall together.
         public float breathStaggerSeconds = 0.37f;
+        // How small a spot gets before it is gone, as a share of its size.
+        public float smallestSpot = 0.45f;
 
         public Color corridor = new Color32(0x1F, 0x27, 0x35, 255);
         public Color bars = new Color32(0x3A, 0x43, 0x54, 255);
@@ -24,6 +26,7 @@ namespace Hidden.Game
         public Color laundryWall = new Color32(0x46, 0x50, 0x65, 255);
         public Color beltTop = new Color32(0x8D, 0x96, 0xA8, 255);
         public Color barFill = new Color32(0xFF, 0xD9, 0x8A, 255);
+        public Color dishWater = new Color32(0x4F, 0x8F, 0xB8, 255);
         public Color giftBlanket = new Color32(0x5D, 0x7A, 0x99, 255);
         public Color speaker = new Color32(0x6B, 0x4A, 0x1F, 255);
         public Color loss = new Color32(0xFF, 0x8E, 0x8A, 255);

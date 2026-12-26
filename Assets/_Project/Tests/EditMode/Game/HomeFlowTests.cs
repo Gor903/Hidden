@@ -347,6 +347,41 @@ namespace Hidden.Tests.Game
             Assert.IsTrue(home.Jobs.IsOpen);
         }
 
+        [TestCase(JobCatalogue.Dishes)]
+        public void WhenTimeRunsOut_HeTriesAgainAtOnce_AndLosesNothing(string job)
+        {
+            Assert.IsTrue(GoToAPrisoner(out int room, job));
+            string saved = store.Text;
+            JobTask first = home.Task;
+            home.Job.Step(100f);
+            Assert.IsTrue(first.TimeUp);
+
+            home.Job.OkButton.onClick.Invoke();
+
+            Assert.AreEqual(job, home.Job.Job);
+            Assert.AreNotSame(first, home.Task);
+            Assert.IsFalse(home.Task.Over);
+            Assert.AreEqual(saved, store.Text, "no money, no life and no count changed");
+            Assert.IsTrue(home.Sim.Letters.Open(room));
+            JobHands.PlayAll(home.Job);
+            Assert.IsFalse(home.Sim.Letters.Open(room), "the letter is still worth the job");
+        }
+
+        [Test]
+        public void BackFromTheTimeUpPanel_IsTheBackArrow_NothingIsPaidAndTheLetterStays()
+        {
+            Assert.IsTrue(GoToAPrisoner(out int room, JobCatalogue.Dishes));
+            home.Job.Step(100f);
+            Assert.IsTrue(home.Task.TimeUp);
+            store.Saves = 0;
+
+            home.Job.BackButton.onClick.Invoke();
+
+            Assert.IsNull(home.Job);
+            Assert.AreEqual(0, store.Saves);
+            Assert.IsTrue(home.Sim.Letters.Open(room));
+        }
+
         [Test]
         public void TheHomeClosing_ClosesTheJob_AndKeepsTheLetter()
         {

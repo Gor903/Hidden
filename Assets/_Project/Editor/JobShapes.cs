@@ -10,7 +10,7 @@ namespace Hidden.Editor
         public const int AtlasSize = 2048;
         public const int PixelsPerUnit = 6;
 
-        public static IReadOnlyList<PartArt> All() => Shared().Concat(Mail()).Concat(Cooking()).ToList();
+        public static IReadOnlyList<PartArt> All() => Shared().Concat(Mail()).Concat(Cooking()).Concat(Dishes()).Concat(Cleaning()).ToList();
 
         static IEnumerable<PartArt> Shared()
         {
@@ -60,6 +60,44 @@ namespace Hidden.Editor
                 R(-34, -28, 68, 7, 3, "#69748a"), R(-26, -36, 52, 36, 6, "#8d96a8"), R(0, -36, 26, 36, 6, "#7b8598"), R(0, -36, 10, 36, 0, "#7b8598"),
                 E(0, -36, 28, 6, "#c9ced8"), E(0, -36, 24, 4, "#c0602c"),
             }.Concat(Stroke("#a87446", 3f, 8, -36, 18, -56)));
+        }
+
+        static IEnumerable<PartArt> Dishes()
+        {
+            yield return new PartArt("dish_plate", new[] { E(0, 0, 40, 40, "#8d96a8"), E(0, -1, 40, 39, "#F1EFE8"), E(0, 0, 28, 28, "#d5d9e0"), E(0, 1, 27, 26, "#e6e8ec") });
+            yield return new PartArt("dish_sponge", new[] { R(-15, -10, 30, 20, 4, "#c98f28"), R(-15, -10, 30, 14, 4, "#FFD98A"), E(-7, -5, 1.8f, 1.8f, "#c98f28"), E(3, -2, 1.6f, 1.6f, "#c98f28"), E(9, -6, 1.4f, 1.4f, "#c98f28"),
+                E(-14, 9, 5, 5, "#BFE6F7"), E(-6, 12, 4, 4, "#BFE6F7"), E(12, 10, 5, 5, "#BFE6F7") });
+            // Every spot's drawing reaches 20 units from its middle, so its size on the screen is the rules' size.
+            yield return new PartArt("dish_sauce", new[] { E(-3, 2, 15, 13, "#a83a2a"), E(9, -7, 9, 8, "#a83a2a"), E(12, 10, 6, 5, "#a83a2a"), E(-13, -11, 5, 5, "#a83a2a"), E(-5, 0, 7, 5, "#c0563f") });
+            yield return new PartArt("dish_crumbs", new[]
+            {
+                Poly("#8a5e36", -16, -8, -7, -15, -4, -5, -11, 0), Poly("#8a5e36", 2, -17, 13, -14, 9, -5), Poly("#75502e", -4, 0, 7, -1, 9, 9, -2, 10), Poly("#75502e", -17, 7, -9, 5, -8, 15, -14, 16),
+                Poly("#8a5e36", 12, 3, 19, 6, 13, 13), Poly("#8a5e36", 2, 14, 9, 13, 6, 19),
+            });
+            yield return new PartArt("dish_grease", new[] { E(0, 0, 19, 12, "#c98f28"), E(-9, 8, 8, 8, "#c98f28"), E(9, -9, 8, 7, "#c98f28"), E(0, 0, 12, 6, "#e0b050") });
+        }
+
+        static IEnumerable<PartArt> Cleaning()
+        {
+            yield return new PartArt("clean_window", new[]
+            {
+                R(-24, -20, 48, 40, 2, "#2d3646"), R(-21, -17, 42, 34, 1, "#6FB8E8"), E(10, -7, 5, 5, "#FFD98A"), R(-14, -17, 3, 34, 0, "#c9ced8"), R(-5, -17, 3, 34, 0, "#c9ced8"), R(4, -17, 3, 34, 0, "#c9ced8"),
+                R(13, -17, 3, 34, 0, "#c9ced8"),
+            });
+            yield return new PartArt("clean_bucket", new[]
+            {
+                ShapePath.Arc(0, -30, 17, 16, 180, 360, 2, H("#c9ced8")), Poly("#8d96a8", -20, -30, 20, -30, 15, 0, -15, 0), Poly("#7b8598", 0, -30, 20, -30, 15, 0, 0, 0), E(0, -30, 20, 5, "#c9ced8"), E(0, -30, 17, 3.4f, "#6FB8E8"),
+            });
+            // Its pivot is the middle of the head, which is what wipes.
+            yield return new PartArt("clean_mop", Stroke("#8a5e36", 4f, 0, -8, 16, -44)
+                .Concat(new[] { Poly("#F1EFE8", -12, -6, 12, -6, 15, 9, -15, 9), R(-9, -10, 18, 5, 2, "#8d96a8") })
+                .Concat(Stroke("#c9ced8", 1.6f, -6, -3, -8, 7)).Concat(Stroke("#c9ced8", 1.6f, 0, -3, 0, 7)).Concat(Stroke("#c9ced8", 1.6f, 6, -3, 8, 7)));
+            yield return new PartArt("clean_mud", new[] { E(-2, 1, 16, 12, "#8a5e36"), E(11, -9, 7, 6, "#8a5e36"), E(-13, -11, 5, 4, "#8a5e36"), E(13, 11, 6, 5, "#8a5e36"), E(-4, 0, 8, 5, "#a87446") });
+            yield return new PartArt("clean_puddle", new[] { E(0, 2, 20, 11, "#6FB8E8"), E(-7, -5, 10, 8, "#6FB8E8"), E(-6, -4, 6, 3, "#BFE6F7") });
+            yield return new PartArt("clean_prints", new[]
+            {
+                E(-10, -7, 7, 10, "#c9ced8"), E(-9, 8, 5.5f, 5.5f, "#c9ced8"), E(10, -3, 7, 10, "#c9ced8"), E(11, 12, 5.5f, 5.5f, "#c9ced8"),
+            });
         }
     }
 }

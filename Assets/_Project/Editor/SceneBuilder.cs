@@ -289,6 +289,8 @@ namespace Hidden.Editor
             {
                 FullScreen<MailScreen>(canvasObject, "MailRoom", config, square, font, shopArt, prisonArt),
                 FullScreen<CookingScreen>(canvasObject, "Cooking", config, square, font, shopArt, prisonArt),
+                FullScreen<DishesScreen>(canvasObject, "Dishes", config, square, font, shopArt, prisonArt),
+                FullScreen<CleaningScreen>(canvasObject, "Cleaning", config, square, font, shopArt, prisonArt),
                 FullScreen<LaundryScreen>(canvasObject, "Laundry", config, square, font, shopArt, prisonArt),
             };
             foreach (JobScreen job in jobScreens)

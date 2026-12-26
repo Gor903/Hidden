@@ -18,13 +18,13 @@ namespace Hidden.Core
         static readonly JobDef[] Defs =
         {
             new JobDef(Laundry, Strings.Key.JobLaundry, Strings.Key.JobLaundryInfo, ready: true),
-            new JobDef(Dishes, Strings.Key.JobDishes, Strings.Key.JobDishesInfo),
+            new JobDef(Dishes, Strings.Key.JobDishes, Strings.Key.JobDishesInfo, ready: true),
             new JobDef(Workshop, Strings.Key.JobWorkshop, Strings.Key.JobWorkshopInfo),
             new JobDef(Cooking, Strings.Key.JobCooking, Strings.Key.JobCookingInfo, ready: true),
             new JobDef(MailRoom, Strings.Key.JobMailRoom, Strings.Key.JobMailRoomInfo, ready: true),
             new JobDef(Library, Strings.Key.JobLibrary, Strings.Key.JobLibraryInfo),
             new JobDef(Garden, Strings.Key.JobGarden, Strings.Key.JobGardenInfo),
-            new JobDef(Cleaning, Strings.Key.JobCleaning, Strings.Key.JobCleaningInfo),
+            new JobDef(Cleaning, Strings.Key.JobCleaning, Strings.Key.JobCleaningInfo, ready: true),
         };
 
         // The jobs a prisoner's letter can lead to.

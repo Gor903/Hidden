@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Hidden.Core;
 using Hidden.Editor;
+using Hidden.Game;
 using NUnit.Framework;
 
 namespace Hidden.Tests.Game
@@ -42,6 +43,19 @@ namespace Hidden.Tests.Game
                     int any = outlines[i].Zip(outlines[j], (a, b) => a || b).Count(x => x);
                     Assert.Less((float)both / any, MostAlike, (Ingredient)i + " and " + (Ingredient)j);
                 }
+        }
+
+        // The rules say how big a spot is, so its drawing has to be as big as the screens believe.
+        [Test]
+        public void EverySpot_ReachesAsFarAsTheScreensCount()
+        {
+            foreach (string name in new[] { "dish_sauce", "dish_crumbs", "dish_grease", "clean_mud", "clean_puddle", "clean_prints" })
+            {
+                var box = Bounds(Part(name));
+                int most = new[] { -box.X0, -box.Y0, box.X1, box.Y1 }.Max();
+                Assert.That(most, Is.InRange(DishesLayout.SpotArtRadius - 2f, DishesLayout.SpotArtRadius + 1f), name);
+            }
+            Assert.AreEqual(DishesLayout.SpotArtRadius, CleaningLayout.SpotArtRadius);
         }
 
         [Test]

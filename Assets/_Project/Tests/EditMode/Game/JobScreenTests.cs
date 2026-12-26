@@ -17,6 +17,7 @@ namespace Hidden.Tests.Game
         const int Measured = 10;
         const int Windows = 6;
         const int MostCopies = 8;
+        const float LongSeconds = 100f;
 
         static IEnumerable<string> Ready => JobCatalogue.Ready;
 
@@ -122,6 +123,40 @@ namespace Hidden.Tests.Game
             for (int i = 0; i < Windows; i++) least = System.Math.Min(least, Allocations.During(Frames));
 
             Assert.AreEqual(0L, least);
+        }
+
+        static IEnumerable<object[]> LimitedOnScreens => Limited.SelectMany(job => new[] { new object[] { job, 1080f, 2400f }, new object[] { job, 1080f, 1920f } });
+
+        static readonly string[] Limited = { JobCatalogue.Dishes };
+
+        [TestCaseSource(nameof(LimitedOnScreens))]
+        public void WhenTimeRunsOut_ItOffersAnotherTry_AndNothingIsFinished(string job, float width, float height)
+        {
+            JobScreen screen = JobStage.Open(job, width, height);
+            int finished = 0, again = 0, left = 0;
+            screen.Finished += () => finished++;
+            screen.Again += () => again++;
+            screen.Left += _ => left++;
+            screen.Grab(JobHands.Move(screen)[0]);
+
+            screen.Step(LongSeconds);
+
+            Assert.IsTrue(screen.Running.TimeUp);
+            Assert.IsFalse(screen.IsHolding);
+            Assert.AreEqual(Strings.Get(Strings.Key.JobTimeUp), screen.CountText);
+            Assert.AreEqual(Strings.Get(Strings.Key.TryAgain), screen.OkText);
+            Assert.IsFalse(screen.HintVisible);
+            Assert.IsFalse(screen.Grab(JobHands.Move(screen)[0]), "nothing can be played any more");
+            AssertFits(screen);
+            screen.OkButton.onClick.Invoke();
+            Assert.AreEqual(1, again);
+            Assert.AreEqual(0, finished + left);
+            Assert.IsTrue(screen.IsOpen);
+
+            screen.Open(JobTasks.New(job, new PrisonConfig(), 8), JobStage.Pay);
+            Assert.IsTrue(screen.HintVisible);
+            JobHands.PlayAll(screen);
+            Assert.AreEqual(1, finished);
         }
 
         static IEnumerable<object[]> ReadyOnScreens => Ready.SelectMany(job => new[] { new object[] { job, 1080f, 2400f }, new object[] { job, 1080f, 1920f } });

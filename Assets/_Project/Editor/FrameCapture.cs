@@ -97,6 +97,8 @@ namespace Hidden.Editor
         const int SortedForPicture = 7;
         const float SettleSeconds = 5f;
         const int CookedForPicture = 6;
+        const int WashedForPicture = 3;
+        const int MoppedForPicture = 5;
         const string MoneySave = "1|money=cash:95";
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
@@ -269,6 +271,12 @@ namespace Hidden.Editor
             CaptureJob(directory, "56-laundry", "57-laundry-9x16", JobCatalogue.Laundry, SortedForPicture, controller, canvas, camera);
             CaptureJob(directory, "109-mail-room", "110-mail-room-9x16", JobCatalogue.MailRoom, SortedForPicture, controller, canvas, camera);
             CaptureJob(directory, "111-cooking", "112-cooking-9x16", JobCatalogue.Cooking, CookedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "113-dishes", "114-dishes-9x16", JobCatalogue.Dishes, WashedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "115-cleaning", "116-cleaning-9x16", JobCatalogue.Cleaning, MoppedForPicture, controller, canvas, camera);
+            home.Jobs.WorkButton(JobCatalogue.Dishes).onClick.Invoke();
+            home.Job.Step(home.Task.ClockSeconds);
+            Pair(directory, "117-time-ran-out", "118-time-ran-out-9x16", controller, canvas, camera, home);
+            home.Job.BackButton.onClick.Invoke();
             home.Jobs.BackButton.onClick.Invoke();
 
             CaptureHomeSequences(directory, controller, canvas, camera);

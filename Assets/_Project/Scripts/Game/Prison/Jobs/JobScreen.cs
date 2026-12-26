@@ -389,6 +389,19 @@ namespace Hidden.Game
             text.resizeTextMinSize = text.fontSize / 2;
         }
 
+        // From the screen's pixels to the rules' own, which are the concept's.
+        protected Vec2 ToTask(Vector2 way) => new Vec2(way.x / Unit, way.y / Unit);
+
+        // A spot being rubbed off gets smaller, so what is left of it needs no colour to be seen.
+        protected void ShowSpot(Image image, RubSpots spots, int i, float artRadius, Vector2 origin)
+        {
+            float left = spots.Left(i);
+            image.enabled = left > 0f;
+            if (left <= 0f) return;
+            Vec2 at = spots.At(i);
+            AtPoint(image, spots.Radius(i) / artRadius * Mathf.Lerp(view.prison.smallestSpot, 1f, left) * Unit, origin + new Vector2(at.X, at.Y) * Unit);
+        }
+
         protected static Vector2 Middle(Box box) => new Vector2(box.X + box.W / 2f, box.Y + box.H / 2f);
 
         protected static bool Holds(Box box, Vector2 at) => at.x >= box.X && at.x <= box.Right && at.y >= box.Y && at.y <= box.Bottom;

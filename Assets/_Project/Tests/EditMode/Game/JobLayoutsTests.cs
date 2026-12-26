@@ -22,6 +22,10 @@ namespace Hidden.Tests.Game
                     return Enumerable.Range(0, MailLayout.Holes).Select(mail.Hole).Append(mail.Letter(0));
                 case CookingLayout cooking:
                     return Enumerable.Range(0, CookingLayout.Boxes).Select(cooking.Ingredient).Append(cooking.Card).Append(cooking.PotFrame);
+                case DishesLayout dishes:
+                    return Enumerable.Range(0, new JobsConfig().dishes.plates).Select(dishes.Rack).Append(dishes.Shelf).Append(dishes.Sink);
+                case CleaningLayout cleaning:
+                    return new[] { cleaning.Floor, cleaning.Ledge };
                 default:
                     return new Box[0];
             }
@@ -45,6 +49,8 @@ namespace Hidden.Tests.Game
             yield return new MailLayout(width, height);
             yield return new CookingLayout(width, height, jobs.cooking.steps);
             yield return new CookingLayout(width, height, CookingLayout.MostSteps);
+            yield return new DishesLayout(width, height, jobs.dishes.plates);
+            yield return new CleaningLayout(width, height);
         }
 
         [Test]
@@ -79,6 +85,8 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(MailSort.Holes, MailLayout.Holes);
             Assert.AreEqual(SoupCooking.Kinds, CookingLayout.Boxes);
             Assert.LessOrEqual(jobs.cooking.steps, CookingLayout.MostSteps);
+            Assert.LessOrEqual(jobs.dishes.plates, DishesLayout.MostPlates);
+            Assert.LessOrEqual(jobs.dishes.spots, DishesLayout.MostSpots);
         }
 
         [Test]
@@ -114,6 +122,20 @@ namespace Hidden.Tests.Game
                     }
                     for (int i = 0; i < CookingLayout.Boxes; i++) Assert.IsTrue(layout.Ingredient(i).Contains(layout.IngredientLabel(i)));
                 }
+        }
+
+        [Test]
+        public void ThePlateAndTheFloor_AreAsBigAsTheRulesSay()
+        {
+            foreach ((float w, float h) in Screens)
+            {
+                var dishes = new DishesLayout(w, h, 6);
+                Assert.AreEqual(2f * DishWash.PlateRadius, dishes.Plate.W / dishes.Unit, 0.01f);
+                Assert.IsTrue(dishes.Water.Contains(dishes.Plate) && dishes.Sink.Contains(dishes.Water));
+                var cleaning = new CleaningLayout(w, h);
+                Assert.AreEqual(FloorMop.Width, cleaning.Floor.W / cleaning.Unit, 0.01f);
+                Assert.AreEqual(FloorMop.Height, cleaning.Floor.H / cleaning.Unit, 0.01f);
+            }
         }
     }
 }

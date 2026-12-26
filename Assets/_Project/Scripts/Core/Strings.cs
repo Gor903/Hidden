@@ -190,6 +190,12 @@ namespace Hidden.Core
             public const string FoodMushroom = "food_mushroom";
             public const string FoodCheese = "food_cheese";
             public const string FoodSalt = "food_salt";
+            public const string DishesWashed = "dishes_washed";
+            public const string DishesHint = "dishes_hint";
+            public const string DishesDone = "dishes_done";
+            public const string CleaningMopped = "cleaning_mopped";
+            public const string CleaningHint = "cleaning_hint";
+            public const string CleaningDone = "cleaning_done";
             public const string JobLaundry = "job_laundry";
             public const string JobLaundryInfo = "job_laundry_info";
             public const string JobDishes = "job_dishes";
@@ -424,6 +430,12 @@ namespace Hidden.Core
             [Key.FoodMushroom] = "Mushroom",
             [Key.FoodCheese] = "Cheese",
             [Key.FoodSalt] = "Salt",
+            [Key.DishesWashed] = "Washed {0} of {1}",
+            [Key.DishesHint] = "Rub every spot off with your finger.\nWash all {0} plates before time runs out.",
+            [Key.DishesDone] = "All clean! You earned {0}",
+            [Key.CleaningMopped] = "Mopped {0} of {1}",
+            [Key.CleaningHint] = "Rub every spot away with the mop.\nYou are paid when all {0} are gone.",
+            [Key.CleaningDone] = "All clean! You earned {0}",
             [Key.JobLaundry] = "Laundry",
             [Key.JobLaundryInfo] = "Sort the clothes",
             [Key.JobDishes] = "Dishes",
