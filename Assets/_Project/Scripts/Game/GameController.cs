@@ -11,14 +11,13 @@ namespace Hidden.Game
     public sealed class GameController : MonoBehaviour
     {
         const int TargetFrameRate = 60;
-        const int FirstLevelNumber = 1;
         const float CameraDepth = -10f;
 
         // Tests pin the next seed here; null means a fresh one on every attempt.
         public static ulong? SeedOverride;
 
         [SerializeField] HiddenConfig config;
-        [SerializeField] TextAsset levelJson;
+        [SerializeField] TextAsset[] levelFiles;
         [SerializeField] TextAsset economyJson;
         [SerializeField] LevelView levelView;
         [SerializeField] ActorLayer actors;
@@ -33,8 +32,11 @@ namespace Hidden.Game
         [SerializeField] HomeController home;
         [SerializeField] Camera boardCamera;
 
-        LevelDef def;
-        LevelGenerator generator;
+        LevelDef[] levels;
+        // Made when a level is first played; the later ones need the item numbers and a bigger solver.
+        LevelGenerator[] generators;
+        LevelList levelList;
+        int current;
         Rng seedSource;
         ulong lastSeed;
         bool booted;
@@ -50,7 +52,11 @@ namespace Hidden.Game
         float buttonsDeadHeight;
         bool homeWasBlocked;
 
+        LevelDef Def => levels[current];
+
         public GeneratedLevel Level { get; private set; }
+        // The place in the list of the level that is or was played last, from 0.
+        public int LevelIndex => current;
         public Run Run { get; private set; }
         public StealthSim Sim => Run?.Sim;
         public StickInput Stick => stickInput;
@@ -85,15 +91,15 @@ namespace Hidden.Game
         {
             if (booted) return;
             booted = true;
-            def = JsonUtility.FromJson<LevelDef>(levelJson.text);
-            generator = new LevelGenerator(def, config.stealth);
+            levels = Array.ConvertAll(levelFiles, file => JsonUtility.FromJson<LevelDef>(file.text));
+            generators = new LevelGenerator[levels.Length];
             seedSource = new Rng((ulong)DateTime.UtcNow.Ticks);
-            hud.Bind(FirstLevelNumber, config.stealth.lives.count, config.view);
+            hud.Bind(current + 1, config.stealth.lives.count, config.view);
             hud.RestartRequested += RestartFromPanel;
             hud.ShopRequested += OpenShop;
             hud.KitRequested += OpenKit;
             hud.BackRequested += GoHomeFromPanel;
-            escaped.Bind(FirstLevelNumber);
+            escaped.Bind(current + 1);
             escaped.BackRequested += GoHomeFromPanel;
 
             ShopServices services = ShopServices.Create();
@@ -109,9 +115,10 @@ namespace Hidden.Game
             shop.Bind(ShopModel);
             KitModel = new KitModel(Save);
             kitScreen.Bind(KitModel);
-            home.Bind(Save, services.Days, NextSeed(), FirstLevelNumber, def.id);
+            levelList = ListFor(Save);
+            home.Bind(Save, services.Days, NextSeed(), levelList);
             home.Covered = () => Covered;
-            home.EscapeRequested += Restart;
+            home.LevelRequested += Play;
             home.KitRequested += OpenKit;
             home.ShopRequested += OpenShop;
         }
@@ -128,6 +135,25 @@ namespace Hidden.Game
             if (fixedScreen) return;
             screenWidth = Screen.width;
             screenHeight = Screen.height;
+        }
+
+        // The list on a save of the caller's, for tests and captures.
+        public LevelList ListFor(PlayerSave save) => new LevelList(levels, save, config.stealth.lives.count);
+
+        public void Play(int index)
+        {
+            if (!levelList.CanPlay(index)) return;
+            Choose(index);
+            Restart();
+        }
+
+        // The level the next attempt is of; a seam for tests and captures, which start levels that are not open yet.
+        public void Choose(int index)
+        {
+            Boot();
+            current = index;
+            hud.ShowLevel(index + 1);
+            escaped.ShowLevel(index + 1);
         }
 
         public void Restart() => StartAttempt(NextSeed());
@@ -151,19 +177,20 @@ namespace Hidden.Game
             ShowLevel(true);
             fittedAspect = 0f;
             long started = Stopwatch.GetTimestamp();
+            LevelGenerator generator = generators[current] ?? (generators[current] = new LevelGenerator(Def, config.stealth, Save.Economy));
             UsedFallbackSeed = false;
             if (!generator.TryGenerate(seed, out GeneratedLevel level))
             {
                 UsedFallbackSeed = true;
-                seed = def.fallbackSeed;
+                seed = Def.fallbackSeed;
                 if (!generator.TryGenerate(seed, out level))
-                    throw new InvalidOperationException("The fallback seed of level '" + def.id + "' does not generate a level.");
+                    throw new InvalidOperationException("The fallback seed of level '" + Def.id + "' does not generate a level.");
             }
             GenerationMilliseconds = (float)((Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency);
 
             lastSeed = seed;
             Level = level;
-            Run = new Run(level, config.stealth, lives, new Kit(Save), new LevelPay(Save, def, config.stealth.lives.count));
+            Run = new Run(level, config.stealth, lives, new Kit(Save, Def.needs), new LevelPay(Save, Def, config.stealth.lives.count));
             kitInput.Pad.Bind(Run.Kit);
             kitHud.Bind(Run.Kit, kitInput.Pad);
             TeachTheStart();
@@ -187,7 +214,7 @@ namespace Hidden.Game
             var lines = new List<string>();
             Loot loot = Run.Loot;
             if (loot.ThingWaits) lines.Add(Strings.Get(Strings.Key.HintThing, Roster.Name(Save.Help.Room), ThingCatalogue.Name(loot.Thing)));
-            if (!Save.HasWon(def.id))
+            if (!Save.HasWon(Def.id))
             {
                 lines.Add(Strings.Get(Strings.Key.HintSteal, Save.Economy.steal.min, Save.Economy.steal.max));
                 lines.Add(Strings.Get(Strings.Key.HintStealTurns));
@@ -377,7 +404,14 @@ namespace Hidden.Game
         // A key press can still reach the panel's button while a screen covers it.
         void RestartFromPanel()
         {
-            if (!Covered) Restart();
+            if (Covered) return;
+            if (levelList.CanPlay(current))
+            {
+                Restart();
+                return;
+            }
+            GoHome();
+            home.OpenLevels();
         }
 
         // One frame of the game: Update calls it with the real stick and time, the editor capture with scripted ones.

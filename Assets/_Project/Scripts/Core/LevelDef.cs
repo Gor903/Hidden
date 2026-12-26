@@ -14,6 +14,12 @@ namespace Hidden.Core
         public ulong fallbackSeed;
         // Escaping within this pays the fast reward; zero means the level has none.
         public float fastSeconds;
+        // Escape items without which the level cannot be won; none means it needs no money.
+        public NeedDef[] needs;
+        // Where the level check lets a bottle land.
+        public CellDef[] lures;
+
+        public bool NeedsItems => needs != null && needs.Length > 0;
 
         // Returns every authoring problem found, or an empty list when the level is usable.
         public List<string> Validate()
@@ -22,6 +28,7 @@ namespace Hidden.Core
             GridMap grid = ValidateMap(problems);
             if (!LevelRecord.CanHold(id)) problems.Add("id must be lower case letters, digits and underscores, or a win cannot be saved");
             if (!(fastSeconds >= 0f)) problems.Add("fastSeconds must not be negative");
+            ValidateNeeds(grid, problems);
             if (slots == null) return problems;
             for (int i = 0; i < slots.Length; i++)
             {
@@ -30,6 +37,26 @@ namespace Hidden.Core
                 else slot.Validate(i, grid, problems);
             }
             return problems;
+        }
+
+        // The check plays one bottle, alone or with one jammer, so nothing else can be asked for.
+        void ValidateNeeds(GridMap grid, List<string> problems)
+        {
+            if (!NeedsItems) return;
+            var kinds = new List<KitItem>();
+            foreach (NeedDef need in needs)
+            {
+                if (need == null || !KitCatalogue.TryGet(need.id, out KitItemDef def)) problems.Add("needs has an unknown item '" + need?.id + "'");
+                else if (def.Item != KitItem.Bottle && def.Item != KitItem.Jammer) problems.Add("needs has '" + need.id + "', which the level check cannot use");
+                else if (kinds.Contains(def.Item)) problems.Add("needs lists '" + need.id + "' twice");
+                else if (need.count != 1) problems.Add("needs must ask for exactly one '" + need.id + "', which is all the level check uses");
+                else kinds.Add(def.Item);
+            }
+            if (!kinds.Contains(KitItem.Bottle)) problems.Add("needs has no bottle, and the level check cannot do without one");
+            if (lures == null || lures.Length == 0) problems.Add("needs a bottle but has no lure to throw it at");
+            else if (grid != null)
+                foreach (CellDef lure in lures)
+                    if (grid.IsBlocked(new Cell(lure.x, lure.y))) problems.Add("lure " + new Cell(lure.x, lure.y) + " is blocked");
         }
 
         // Null when the map cannot be parsed; the problems say why.
@@ -62,12 +89,23 @@ namespace Hidden.Core
     }
 
     [Serializable]
+    public class NeedDef
+    {
+        public string id;
+        public int count;
+
+        public KitItem Item => KitCatalogue.TryGet(id, out KitItemDef def) ? def.Item : throw new InvalidOperationException("No escape item is called '" + id + "'.");
+    }
+
+    [Serializable]
     public class EnemySlotDef
     {
         public string name;
         public string[] allowed;
         public RouteDef[] routes;
         public MountDef[] mounts;
+        // Placed on purpose, so it may stand closer to the others than chance would be allowed to.
+        public bool crowded;
 
         internal void Validate(int index, GridMap grid, List<string> problems)
         {
@@ -123,6 +161,7 @@ namespace Hidden.Core
                 string where = label + " mount " + m + " at (" + mount.x.ToString(CultureInfo.InvariantCulture) + ", " + mount.y.ToString(CultureInfo.InvariantCulture) + ")";
                 if (!grid.Contains(cell)) problems.Add(where + " is outside the map");
                 else if (grid.IsBlocked(cell)) problems.Add(where + " is blocked");
+                if (!(mount.sweep >= 0f)) problems.Add(where + " has a negative sweep");
             }
         }
     }
@@ -196,5 +235,7 @@ namespace Hidden.Core
         public float x;
         public float y;
         public float facing;
+        // Its own half-swing in degrees; zero takes the camera config's.
+        public float sweep;
     }
 }

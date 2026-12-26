@@ -73,7 +73,7 @@ namespace Hidden.Tests.Game
             config.prison.letterMaxSeconds = 0.05f;
             serialized.FindProperty("config").objectReferenceValue = config;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            home.Bind(controller.Save, new UnknownDay(), (ulong)seed, 1);
+            home.Bind(controller.Save, new UnknownDay(), (ulong)seed, controller.ListFor(controller.Save));
             home.Open();
         }
 
@@ -166,11 +166,14 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void Escape_StartsLevelOne_WithTheSeedsLevel()
+        public void Escape_OpensTheList_AndPlayStartsLevelOne_WithTheSeedsLevel()
         {
             GameController.SeedOverride = Seed;
 
             home.Screen.EscapeButton.onClick.Invoke();
+            Assert.IsTrue(home.Levels.IsOpen, "the level list opens first");
+            Assert.IsNull(controller.Sim);
+            home.Levels.PlayButton(0).onClick.Invoke();
 
             Assert.IsFalse(home.IsOpen);
             GeneratedLevel started = controller.Level;
@@ -267,7 +270,7 @@ namespace Hidden.Tests.Game
             AskQuickly(1);
             BeSeen();
             int asked = 0;
-            home.EscapeRequested += () => asked++;
+            home.LevelRequested += _ => asked++;
             home.ShopRequested += () => asked++;
             home.KitRequested += () => asked++;
 
@@ -275,6 +278,7 @@ namespace Hidden.Tests.Game
                 button.onClick.Invoke();
 
             Assert.AreEqual(0, asked);
+            Assert.IsFalse(home.Levels.IsOpen);
             Assert.IsFalse(home.Jobs.IsOpen);
             Assert.IsFalse(controller.Shop.IsOpen);
             Assert.IsFalse(controller.KitScreen.IsOpen);
@@ -365,7 +369,7 @@ namespace Hidden.Tests.Game
         {
             var keyboard = InputSystem.AddDevice<Keyboard>();
             int asked = 0;
-            home.EscapeRequested += () => asked++;
+            home.LevelRequested += _ => asked++;
             home.ShopRequested += () => asked++;
             home.KitRequested += () => asked++;
 
@@ -404,6 +408,7 @@ namespace Hidden.Tests.Game
                 Assert.IsNull(controller.Sim, "no attempt starts behind cover " + i);
                 Assert.IsTrue(home.IsOpen, "the prison stays open behind cover " + i);
                 Assert.IsFalse(home.Jobs.IsOpen, "no job list opens behind cover " + i);
+                Assert.IsFalse(home.Levels.IsOpen, "no level list opens behind cover " + i);
                 uncovers[i]();
             }
             home.Screen.JobsButton.onClick.Invoke();

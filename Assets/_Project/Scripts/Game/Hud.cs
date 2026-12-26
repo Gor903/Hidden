@@ -40,6 +40,7 @@ namespace Hidden.Game
         public event Action BackRequested;
 
         public GameObject CaughtPanel => caughtPanel;
+        public string LevelText => levelLabel.text;
         public Button CaughtButton => caughtButton;
         public Button CaughtShopButton => caughtShopButton;
         public Button CaughtKitButton => caughtKitButton;
@@ -50,6 +51,13 @@ namespace Hidden.Game
         public int HeartCount => hearts.Length;
 
         public Color HeartColour(int index) => hearts[index].color;
+
+        // Before the balance, which stands behind the label.
+        public void ShowLevel(int levelNumber)
+        {
+            levelLabel.text = Strings.Get(Strings.Key.LevelNumber, levelNumber);
+            PlaceMoney(hearts.Length);
+        }
 
         public void Bind(int levelNumber, int lives, ViewConfig view)
         {

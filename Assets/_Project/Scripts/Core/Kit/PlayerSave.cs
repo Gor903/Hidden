@@ -53,6 +53,18 @@ namespace Hidden.Core
         // The money leaves and the item arrives in the same write.
         public bool Buy(KitItem item) => Saved(wallet.Buy(item));
 
+        public bool HasAll(IReadOnlyList<NeedDef> needs)
+        {
+            for (int i = 0; needs != null && i < needs.Count; i++)
+                if (wallet.Missing(needs[i]) > 0) return false;
+            return true;
+        }
+
+        public int MissingPrice(IReadOnlyList<NeedDef> needs) => wallet.MissingPrice(needs);
+
+        // Everything a level still lacks, in one write; the items picked for other levels stay as they are.
+        public bool BuyMissing(IReadOnlyList<NeedDef> needs) => Saved(wallet.BuyMissing(needs));
+
         public bool Use(KitItem item) => Saved(wallet.Use(item));
 
         // Any payer may call it: a job, a side task, a purchase; the source only names who paid.
@@ -65,6 +77,13 @@ namespace Hidden.Core
         }
 
         public bool HasWon(string level) => levels.Won(level);
+
+        // For the editor's menu: a win that pays nothing and counts for no loan.
+        public void MarkWon(IReadOnlyList<string> ids)
+        {
+            foreach (string id in ids) levels.Win(id);
+            Saved(true);
+        }
 
         public bool WasPaid(string level, string reward) => levels.Paid(level, reward);
 

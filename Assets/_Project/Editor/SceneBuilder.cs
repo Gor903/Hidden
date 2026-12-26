@@ -50,7 +50,7 @@ namespace Hidden.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             HiddenConfig config = ConfigBuilder.LoadOrCreate();
-            TextAsset level = LevelBuilder.Write();
+            TextAsset[] levels = LevelBuilder.Write();
             var economy = AssetDatabase.LoadAssetAtPath<TextAsset>(EconomyPath);
             if (economy == null) throw new InvalidOperationException("No economy file at " + EconomyPath + ".");
             Sprite square = LoadSprite(PlaceholderArt.SquarePath);
@@ -104,6 +104,7 @@ namespace Hidden.Editor
             EscapedScreen escaped;
             KitHud kitHud;
             HomeScreen homeScreen;
+            LevelsScreen levelsScreen;
             JobsScreen jobsScreen;
             LaundryScreen laundryScreen;
             GiftScreen giftScreen;
@@ -111,7 +112,7 @@ namespace Hidden.Editor
             LoanScreen loanScreen;
             OutcomeScreen outcomeScreen;
             BuildUi(config, square, disc, heart, shopArt, prisonArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
-                out homeScreen, out jobsScreen, out laundryScreen, out giftScreen, out helpScreen, out loanScreen, out outcomeScreen);
+                out homeScreen, out levelsScreen, out jobsScreen, out laundryScreen, out giftScreen, out helpScreen, out loanScreen, out outcomeScreen);
 
             // Asleep until the game opens it, so the level's own world is the only one drawn before that.
             var prison = Child(game, "Prison");
@@ -128,6 +129,7 @@ namespace Hidden.Editor
             Set(home, "config", config);
             Set(home, "prisonView", prisonView);
             Set(home, "screen", homeScreen);
+            Set(home, "levels", levelsScreen);
             Set(home, "jobs", jobsScreen);
             Set(home, "laundry", laundryScreen);
             Set(home, "gift", giftScreen);
@@ -137,7 +139,7 @@ namespace Hidden.Editor
             BuildEventSystem();
 
             Set(controller, "config", config);
-            Set(controller, "levelJson", level);
+            Set(controller, "levelFiles", levels);
             Set(controller, "economyJson", economy);
             Set(controller, "levelView", levelView);
             Set(controller, "actors", actors);
@@ -159,7 +161,7 @@ namespace Hidden.Editor
 
         static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt,
             out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop,
-            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen, out HelpScreen helpScreen, out LoanScreen loanScreen,
+            out HomeScreen homeScreen, out LevelsScreen levelsScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen, out HelpScreen helpScreen, out LoanScreen loanScreen,
             out OutcomeScreen outcomeScreen)
         {
             ViewConfig view = config.view;
@@ -273,6 +275,10 @@ namespace Hidden.Editor
             escaped = FullScreen<EscapedScreen>(canvasObject, "Escaped", config, square, font, shopArt);
             Set(escaped, "heart", heart);
             escaped.gameObject.SetActive(false);
+
+            levelsScreen = FullScreen<LevelsScreen>(canvasObject, "Levels", config, square, font, shopArt);
+            Set(levelsScreen, "heart", heart);
+            levelsScreen.gameObject.SetActive(false);
 
             // Over the end screen and the home, so a job opens from either; the kit and the shop still open over them.
             jobsScreen = FullScreen<JobsScreen>(canvasObject, "Jobs", config, square, font, shopArt, prisonArt);
@@ -428,6 +434,16 @@ namespace Hidden.Editor
             SerializedProperty found = serialized.FindProperty(property);
             if (found == null) throw new InvalidOperationException(target.GetType().Name + " has no field '" + property + "'.");
             found.floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void Set(UnityEngine.Object target, string property, UnityEngine.Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty found = serialized.FindProperty(property);
+            if (found == null || !found.isArray) throw new InvalidOperationException(target.GetType().Name + " has no list '" + property + "'.");
+            found.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) found.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

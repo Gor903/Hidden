@@ -177,7 +177,7 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(guard.Y, home.Sim.Guard.Pose.Position.Y, 1e-3f, "the guard");
             Assert.AreEqual(player.X, home.Sim.PlayerPosition.X, 1e-3f, "the player");
             Assert.AreEqual(letters, home.Sim.Letters.Count, "the letters");
-            Assert.IsNull(controller.Sim, "no level started from behind it");
+            Assert.IsFalse(home.Levels.IsOpen, "the level list");
         }
 
         [Test]

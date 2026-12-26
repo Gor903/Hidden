@@ -51,6 +51,17 @@ namespace Hidden.Core
             return reward;
         }
 
+        // The rewards of a level that are still to be had, with what each pays and asks for.
+        public static List<RewardLine> StillOpen(PlayerSave save, LevelDef level, int fullHearts)
+        {
+            RewardsDef pay = save.Economy.rewards;
+            var open = new List<RewardLine>();
+            if (!save.WasPaid(level.id, UnseenId)) open.Add(new RewardLine(RewardKind.Unseen, pay.unseen));
+            if (!save.WasPaid(level.id, HeartsId)) open.Add(new RewardLine(RewardKind.Hearts, pay.hearts, fullHearts));
+            if (level.fastSeconds > 0f && !save.WasPaid(level.id, FastId)) open.Add(new RewardLine(RewardKind.Fast, pay.fast, level.fastSeconds));
+            return open;
+        }
+
         void Once(bool earned, string id, RewardLine line, List<RewardLine> lines, List<string> once)
         {
             if (!earned || save.WasPaid(level.id, id)) return;

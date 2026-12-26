@@ -14,11 +14,6 @@ namespace Hidden.Game
         const float BadgeSize = 68f;
         const float BadgeOut = 4f;
         const int BadgeFont = 40;
-        const int HintFont = 40;
-        const float HintLeft = 48f;
-        const float HintBottom = 160f;
-        const float HintWidth = 440f;
-        const float HintHeight = 160f;
         const int CrashFont = 36;
         const float CrashWidth = 140f;
         const float CrashHeight = 56f;
@@ -60,6 +55,7 @@ namespace Hidden.Game
         float hintLeft;
         Vector4 laidFor;
 
+        public Text Hint => hint;
         public string HintText => hint.gameObject.activeSelf ? hint.text : "";
         public bool CrashShown => crash.gameObject.activeSelf;
         public string GainText => gain.gameObject.activeSelf ? gainLabel.text : "";
@@ -108,8 +104,8 @@ namespace Hidden.Game
                 ShopUi.Stretch(b.Count.rectTransform);
                 buttons[i] = b;
             }
-            hint = ShopUi.Label(transform, "Hint", font, config.view.shop.muted, TextAnchor.LowerLeft);
-            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            hint = ShopUi.Label(transform, "Hint", font, config.view.text, TextAnchor.MiddleLeft);
+            ShopUi.ShrinkToFit(hint);
             Corner(hint.rectTransform);
             hint.rectTransform.pivot = Vector2.zero;
             crash = ShopUi.Picture(transform, "Crash", square, config.view.background);
@@ -151,9 +147,14 @@ namespace Hidden.Game
                 b.Badge.rectTransform.anchoredPosition = Vector2.one * (size / 2f + (BadgeOut - BadgeSize / 2f) * unit);
                 b.Count.fontSize = Mathf.RoundToInt(BadgeFont * unit);
             }
-            hint.fontSize = Mathf.RoundToInt(HintFont * unit);
-            hint.rectTransform.anchoredPosition = new Vector2(safe.xMin / scale + HintLeft * unit, safe.yMin / scale + HintBottom * unit);
-            hint.rectTransform.sizeDelta = new Vector2(HintWidth, HintHeight) * unit;
+            float right = safe.xMax;
+            for (int i = 0; i < buttons.Length; i++)
+                if (pad.SlotAt(i) >= 0) right = Mathf.Min(right, layout.Centre(i).X - layout.Size / 2f);
+            var words = new KitHintLayout(width, safe.xMin, safe.yMin, right, frame.ScreenY(0f, height));
+            hint.fontSize = hint.resizeTextMaxSize = Mathf.RoundToInt(words.Font / scale);
+            hint.resizeTextMinSize = Mathf.RoundToInt(words.SmallestFont / scale);
+            hint.rectTransform.anchoredPosition = new Vector2(words.X, words.Y) / scale;
+            hint.rectTransform.sizeDelta = new Vector2(words.W, words.H) / scale;
             crash.rectTransform.sizeDelta = new Vector2(CrashWidth, CrashHeight) * unit;
             crashLabel.fontSize = Mathf.RoundToInt(CrashFont * unit);
             gain.rectTransform.sizeDelta = new Vector2(CrashWidth, CrashHeight) * unit;

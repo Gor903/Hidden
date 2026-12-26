@@ -223,16 +223,21 @@ namespace Hidden.Core
         }
 
         // Whether any guard or camera shows a "?" or a "!" now.
-        public bool Noticed
+        public bool Noticed => AnyoneNotices(countNoise: true);
+
+        // The same, but a guard who only went to look at a noise has seen nobody.
+        public bool Seen => AnyoneNotices(countNoise: false);
+
+        bool AnyoneNotices(bool countNoise)
         {
-            get
+            for (int i = 0; i < officers.Length; i++)
             {
-                for (int i = 0; i < officers.Length; i++)
-                    if (officers[i].State == OfficerState.Suspicious || officers[i].State == OfficerState.Alert) return true;
-                for (int i = 0; i < cameras.Length; i++)
-                    if (cameras[i].Suspicion >= config.suspicion.suspiciousAt) return true;
-                return false;
+                if (officers[i].State == OfficerState.Alert) return true;
+                if (officers[i].State == OfficerState.Suspicious && (countNoise || !officers[i].OnlyHeard)) return true;
             }
+            for (int i = 0; i < cameras.Length; i++)
+                if (cameras[i].Suspicion >= config.suspicion.suspiciousAt) return true;
+            return false;
         }
 
         // Returns how far enemies can see the player now, as a fraction of their range.

@@ -11,7 +11,6 @@ namespace Hidden.Editor
         const float CreepPush = 0.5f;
         const float CreepWithin = 1f;
         const float ArrivedDistance = 0.1f;
-        const int FirstLevel = 1;
         // The prisoner right across the corridor from the player's own cell.
         const int AcrossRoom = 1;
         const int FirstLetterTicks = 600;
@@ -103,7 +102,7 @@ namespace Hidden.Editor
             HomeController home = controller.Home;
             for (int seed = 1; seed <= seeds; seed++)
             {
-                home.Bind(controller.Save, new UnknownDay(), (ulong)seed, FirstLevel);
+                home.Bind(controller.Save, new UnknownDay(), (ulong)seed, controller.ListFor(controller.Save));
                 home.Open();
                 for (int i = 0; i < FirstLetterTicks && home.Sim.Letters.Count == 0; i++) controller.HomeAdvance(Vec2.Zero, dt);
                 if (!home.Sim.Letters.Open(AcrossRoom)) continue;

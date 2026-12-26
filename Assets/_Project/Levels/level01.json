@@ -65,7 +65,8 @@
                     ]
                 }
             ],
-            "mounts": []
+            "mounts": [],
+            "crowded": false
         },
         {
             "name": "watch",
@@ -77,26 +78,33 @@
                 {
                     "x": 10.899999618530273,
                     "y": 13.5,
-                    "facing": 200.0
+                    "facing": 200.0,
+                    "sweep": 0.0
                 },
                 {
                     "x": 10.899999618530273,
                     "y": 7.5,
-                    "facing": 170.0
+                    "facing": 170.0,
+                    "sweep": 0.0
                 },
                 {
                     "x": 1.100000023841858,
                     "y": 6.5,
-                    "facing": 0.0
+                    "facing": 0.0,
+                    "sweep": 0.0
                 },
                 {
                     "x": 5.5,
                     "y": 5.900000095367432,
-                    "facing": -90.0
+                    "facing": -90.0,
+                    "sweep": 0.0
                 }
-            ]
+            ],
+            "crowded": false
         }
     ],
     "fallbackSeed": 7,
-    "fastSeconds": 30.0
+    "fastSeconds": 30.0,
+    "needs": [],
+    "lures": []
 }
