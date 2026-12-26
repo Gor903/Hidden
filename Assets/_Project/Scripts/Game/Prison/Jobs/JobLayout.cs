@@ -58,6 +58,8 @@ namespace Hidden.Game
         public Box Count => At(CountX, CountY, 640f, CountHeight);
         public Box Seconds => At(ConceptWidth - CountX - 300f, CountY, 300f, CountHeight);
         public Box Bar => At(CountX, 330f, ConceptWidth - 2f * CountX, 34f);
+        // Everything between the bar and the hint, for a tool that may be picked up anywhere.
+        public Box Play => new Box(0f, Bar.Bottom, width, Hint.Y - Bar.Bottom);
         public Box Hint => Low(60f, 2160f, 960f, 170f);
         // Takes the hint's place once the job is over.
         public Box Finish => Low(60f, 2184f, 960f, 146f);

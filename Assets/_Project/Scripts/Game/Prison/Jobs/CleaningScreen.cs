@@ -58,7 +58,7 @@ namespace Hidden.Game
 
         protected override bool Take(Vector2 at)
         {
-            if (!Holds(Layout.Floor, at)) return false;
+            if (!Holds(Layout.Play, at)) return false;
             last = at;
             Carry(at);
             return true;

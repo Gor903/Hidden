@@ -73,7 +73,7 @@ namespace Hidden.Tests.Core
         public void EveryJob_HasAPay_AndTheReadyOnesAreListed()
         {
             Assert.AreEqual(8, JobCatalogue.All.Count);
-            CollectionAssert.AreEqual(new[] { "laundry", "dishes", "cooking", "mail_room", "cleaning" }, JobCatalogue.Ready);
+            CollectionAssert.AreEqual(new[] { "laundry", "dishes", "workshop", "cooking", "mail_room", "library", "garden", "cleaning" }, JobCatalogue.Ready);
             foreach (JobDef job in JobCatalogue.All) Assert.IsTrue(LevelRecord.CanHold(job.Id) && job.Id != "day", job.Id);
         }
 

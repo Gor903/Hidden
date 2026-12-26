@@ -11,6 +11,7 @@ namespace Hidden.Editor
         // Enough for any job of the shipped size, so a move that does nothing fails instead of hanging.
         const int MostMoves = 500;
         const int Strokes = 4;
+        const float Tick = 1f / 60f;
 
         // The next right move: where the finger comes down, where it goes and where it leaves.
         public static Vector2[] Move(JobScreen screen)
@@ -29,6 +30,15 @@ namespace Hidden.Editor
                     return Rub(((DishWash)dishes.Running).Plate, Middle(dishes.Layout.Plate), dishes.Layout.Unit);
                 case CleaningScreen cleaning:
                     return Rub(((FloorMop)cleaning.Running).Spots, new Vector2(cleaning.Layout.Floor.X, cleaning.Layout.Floor.Y), cleaning.Layout.Unit);
+                case WorkshopScreen workshop:
+                    return new[] { Middle(workshop.Layout.Plate(((PlateStamp)workshop.Running).Next)) };
+                case LibraryScreen library:
+                    var shelves = (BookShelves)library.Running;
+                    int from = 0;
+                    while (shelves.InPlace(from)) from++;
+                    return new[] { Middle(library.Layout.Place(from)), Middle(library.Layout.Place(shelves.PlaceOf(from))) };
+                case GardenScreen garden:
+                    return new[] { Middle(garden.Layout.Cell(((PlantCare)garden.Running).Next)) };
                 default:
                     throw new ArgumentOutOfRangeException(nameof(screen), screen.Job, "Nobody plays this job.");
             }
@@ -50,8 +60,13 @@ namespace Hidden.Editor
             Vector2[] path = Move(screen);
             screen.Grab(path[0]);
             for (int i = 1; i < path.Length; i++) screen.Drag(path[i]);
+            int before = screen.Running.Count;
+            for (int waited = 0; waited < MostMoves && HasToWait(screen, before); waited++) screen.Step(Tick);
             screen.Release(path[path.Length - 1]);
         }
+
+        // A plant drinks only while the can is held on it.
+        public static bool HasToWait(JobScreen screen, int before) => screen is GardenScreen && screen.IsHolding && screen.Running.Count == before;
 
         // Until that much is done.
         public static void PlayTo(JobScreen screen, int count)
@@ -77,6 +92,7 @@ namespace Hidden.Editor
         readonly JobScreen screen;
         Vector2[] path;
         int tick;
+        int before;
 
         public JobThumb(JobScreen screen) => this.screen = screen;
 
@@ -92,9 +108,11 @@ namespace Hidden.Editor
             {
                 path = JobHands.Move(screen);
                 tick = 0;
+                before = screen.Running.Count;
                 screen.Grab(path[0]);
                 return;
             }
+            if (path.Length == 1 && JobHands.HasToWait(screen, before)) return;
             tick++;
             int leg = (tick - 1) / LegTicks;
             if (leg < path.Length - 1) screen.Drag(Vector2.Lerp(path[leg], path[leg + 1], (float)(tick - leg * LegTicks) / LegTicks));

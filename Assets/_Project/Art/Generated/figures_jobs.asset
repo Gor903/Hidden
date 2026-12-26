@@ -32,3 +32,14 @@ MonoBehaviour:
   clean_mud: {fileID: -151448096, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
   clean_puddle: {fileID: 664170159, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
   clean_prints: {fileID: 1713290584, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  work_plate: {fileID: -713605857, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  work_press: {fileID: 528168810, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  book_bands: {fileID: 1477715658, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  book_star: {fileID: -1988480193, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  book_stripe: {fileID: -2088026816, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_fresh: {fileID: 299470536, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_thirsty: {fileID: 2067037493, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_dry: {fileID: 1366008824, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_bloom: {fileID: 31101609, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_can: {fileID: 2057264592, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
+  garden_drops: {fileID: 631167922, guid: eb4779e3d5b469aa2910a352986ae069, type: 3}
