@@ -19,7 +19,7 @@ namespace Hidden.Core
         public Loot Loot { get; }
         // Playing time over all lives, without the pauses between them.
         public float PlayedSeconds { get; private set; }
-        // Anyone showed a "?" or a "!" in any life.
+        // Anyone showed a "?" or a "!" in any life; where a bottle must be thrown, its noise alone does not count.
         public bool Noticed { get; private set; }
         // Null until the run is won, and for good in one that pays nothing.
         public LevelReward Reward { get; private set; }
@@ -43,7 +43,7 @@ namespace Hidden.Core
             {
                 Sim.Tick(stick, dt);
                 PlayedSeconds += dt;
-                Noticed |= Sim.Noticed;
+                Noticed |= Level.Plan != null ? Sim.Seen : Sim.Noticed;
                 Loot.Take(Sim);
                 if (Sim.Outcome != Outcome.Playing) EndLife();
                 return;
@@ -102,6 +102,7 @@ namespace Hidden.Core
         void StartLife()
         {
             StealthSim earlier = Sim;
+            Kit.NewLife();
             Sim = new StealthSim(Level, config);
             if (earlier != null) Sim.KeepDown(earlier);
             Weapon = Lives > 1 ? Weapon.Taser : Weapon.Gun;

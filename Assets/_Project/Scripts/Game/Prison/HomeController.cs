@@ -1,15 +1,19 @@
 using System;
+using System.Collections.Generic;
 using Hidden.Core;
 using UnityEngine;
 
 namespace Hidden.Game
 {
-    // Owns the prison home, its four screens and the job in progress; the game controller only switches between home and a level.
+    // Owns the prison home, its screens and the job in progress; the game controller only switches between home and a level.
     public sealed class HomeController : MonoBehaviour
     {
+        static readonly string[] NoLevels = new string[0];
+
         [SerializeField] HiddenConfig config;
         [SerializeField] PrisonView prisonView;
         [SerializeField] HomeScreen screen;
+        [SerializeField] LevelsScreen levels;
         [SerializeField] JobsScreen jobs;
         [SerializeField] LaundryScreen laundry;
         [SerializeField] GiftScreen gift;
@@ -22,15 +26,17 @@ namespace Hidden.Game
         Look look = Look.Default;
         bool open;
         bool boundOnce;
-        // The levels the player can play, which a request may hide a thing in.
-        string[] levels = new string[0];
+        LevelList list;
+        // The jobs were opened from the level list, which waits under them.
+        bool levelsWait;
         // The job runs for a prisoner who asked, or from the list, which then waits and comes back.
         bool fromPrisoner;
         bool listWaits;
         // How long home has gone without a known day, which the bed waits out before it says there is no internet.
         float unknownFor;
 
-        public event Action EscapeRequested;
+        // The place in the list of the level he starts, from 0.
+        public event Action<int> LevelRequested;
         public event Action KitRequested;
         public event Action ShopRequested;
 
@@ -40,13 +46,14 @@ namespace Hidden.Game
         public Look Look => look;
         public PrisonView View => prisonView;
         public HomeScreen Screen => screen;
+        public LevelsScreen Levels => levels;
         public JobsScreen Jobs => jobs;
         public LaundryScreen Laundry => laundry;
         public GiftScreen Gift => gift;
         public HelpScreen Help => help;
         public LoanScreen Loan => loan;
         public OutcomeScreen Outcome => outcome;
-        public bool Blocked => jobs.IsOpen || laundry.IsOpen || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
+        public bool Blocked => levels.IsOpen || jobs.IsOpen || laundry.IsOpen || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
         // Set by the game: true while a screen of its own, such as the shop, lies over the prison.
         public Func<bool> Covered { get; set; }
 
@@ -54,20 +61,22 @@ namespace Hidden.Game
 
         public bool CanLeave => open && Sim.State == PrisonState.Walking && !Blocked;
 
-        public void Bind(PlayerSave playerSave, IDaySource days, ulong seed, int level, params string[] playable)
+        // Without a list there is no level to choose and nobody asks for a thing from one.
+        public void Bind(PlayerSave playerSave, IDaySource days, ulong seed, LevelList levelList = null)
         {
             Close();
             if (boundOnce) Unhook();
             boundOnce = true;
             save = playerSave;
-            levels = playable;
-            save.KeepHelpIn(levels);
+            list = levelList;
+            save.KeepHelpIn(OpenLevelIds);
             seeds = new Rng(seed);
             Sim = null;
             Sort = null;
-            fromPrisoner = listWaits = false;
+            fromPrisoner = listWaits = levelsWait = false;
             unknownFor = 0f;
-            screen.Bind(level);
+            screen.Bind();
+            levels.Bind(save, list);
             jobs.Bind(save, days);
             laundry.Bind();
             gift.Bind(save);
@@ -83,7 +92,10 @@ namespace Hidden.Game
 
         void Hook()
         {
-            screen.EscapeRequested += AskToEscape;
+            screen.EscapeRequested += OpenLevels;
+            levels.PlayRequested += AskToPlay;
+            levels.EarnRequested += EarnMoney;
+            jobs.Closed += BackToLevels;
             screen.KitRequested += AskForKit;
             screen.ShopRequested += AskForShop;
             screen.JobsRequested += OpenJobs;
@@ -97,12 +109,15 @@ namespace Hidden.Game
             loan.Lent += Lend;
             loan.Refused += Refuse;
             loan.Left += LeaveOffer;
-            outcome.Left += outcome.Hide;
+            outcome.Left += LeaveOutcome;
         }
 
         void Unhook()
         {
-            screen.EscapeRequested -= AskToEscape;
+            screen.EscapeRequested -= OpenLevels;
+            levels.PlayRequested -= AskToPlay;
+            levels.EarnRequested -= EarnMoney;
+            jobs.Closed -= BackToLevels;
             screen.KitRequested -= AskForKit;
             screen.ShopRequested -= AskForShop;
             screen.JobsRequested -= OpenJobs;
@@ -116,7 +131,7 @@ namespace Hidden.Game
             loan.Lent -= Lend;
             loan.Refused -= Refuse;
             loan.Left -= LeaveOffer;
-            outcome.Left -= outcome.Hide;
+            outcome.Left -= LeaveOutcome;
         }
 
         // Stays on through a rebuild and shows on the player already standing there.
@@ -137,11 +152,12 @@ namespace Hidden.Game
             if (Sim == null)
             {
                 ulong prison = seeds.NextULong();
-                Sim = new PrisonSim(config.prison, config.stealth, prison, new OfferMaker(save, levels, prison));
+                Sim = new PrisonSim(config.prison, config.stealth, prison, new OfferMaker(save, OpenLevelIds, prison));
                 prisonView.Wear(look);
                 prisonView.Bind(Sim);
             }
             else Sim.ReturnHome();
+            list?.Refresh();
             ShowAsks();
             open = true;
             RefreshGift(0f);
@@ -161,7 +177,8 @@ namespace Hidden.Game
                 laundry.Hide();
                 if (fromPrisoner) Sim.EndJob(false);
             }
-            fromPrisoner = listWaits = false;
+            fromPrisoner = listWaits = levelsWait = false;
+            levels.Hide();
             jobs.Hide();
             if (help.IsOpen || loan.IsOpen)
             {
@@ -199,6 +216,7 @@ namespace Hidden.Game
         public void Relayout()
         {
             screen.Relayout();
+            if (levels.IsOpen) levels.Relayout();
             if (jobs.IsOpen) jobs.Relayout();
             if (laundry.IsOpen) laundry.Refit();
             if (gift.IsOpen) gift.Relayout();
@@ -235,7 +253,7 @@ namespace Hidden.Game
         void Meet(int room)
         {
             Offer offer = Sim.Letters.Offer(room);
-            if (offer.Kind == LetterKind.Help) help.Open(room, offer, HomeHint.LevelNumber(levels, offer.Level));
+            if (offer.Kind == LetterKind.Help) help.Open(room, offer, HomeHint.LevelNumber(LevelIds, offer.Level));
             else if (offer.Kind == LetterKind.Loan) loan.Open(room, offer);
             else StartLaundry(true);
         }
@@ -252,7 +270,7 @@ namespace Hidden.Game
         // The hint line and the thing in his bubble follow what was promised; they make strings, so never per frame.
         void ShowAsks()
         {
-            screen.ShowHint(HomeHint.Of(save, levels));
+            screen.ShowHint(HomeHint.Of(save, LevelIds));
             prisonView.ShowThing(save.Help.Found ? save.Help.Thing : null);
         }
 
@@ -298,9 +316,41 @@ namespace Hidden.Game
             laundry.Open(Sort, save.JobPay(JobCatalogue.Laundry));
         }
 
-        void AskToEscape()
+        IReadOnlyList<string> LevelIds => list != null ? list.Ids : NoLevels;
+
+        IReadOnlyList<string> OpenLevelIds => list != null ? list.OpenIds : NoLevels;
+
+        // Also the way back from a lost level he no longer has the items for.
+        public void OpenLevels()
         {
-            if (Free) EscapeRequested?.Invoke();
+            if (Free && list != null) levels.Open();
+        }
+
+        void AskToPlay(int level)
+        {
+            if (levels.IsOpen && list.CanPlay(level)) LevelRequested?.Invoke(level);
+        }
+
+        void EarnMoney()
+        {
+            if (!levels.IsOpen) return;
+            levelsWait = true;
+            levels.Hide();
+            jobs.Open();
+        }
+
+        void LeaveOutcome()
+        {
+            outcome.Hide();
+            BackToLevels();
+        }
+
+        // A loan that fell due meanwhile comes first, so its money can be spent in the list.
+        void BackToLevels()
+        {
+            if (!levelsWait || Settle()) return;
+            levelsWait = false;
+            levels.Open();
         }
 
         void AskForKit()

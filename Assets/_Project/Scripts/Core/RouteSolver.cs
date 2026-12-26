@@ -36,6 +36,9 @@ namespace Hidden.Core
         int[] frontier;
         int[] reached;
         int visibilityTests;
+        // Cameras see nothing from the first of these steps up to the second.
+        int blindFrom;
+        int blindTo;
 
         // Time to walk one cell; the solver's clock tick.
         public float StepSeconds { get; }
@@ -56,12 +59,20 @@ namespace Hidden.Core
         public SolveResult Solve(IReadOnlyList<EnemySpec> enemies)
         {
             visibilityTests = 0;
+            return Search(enemies, map.Start, 0, 0, 0);
+        }
+
+        // From a cell at a step of the level's clock, with the cameras off between two steps; the route starts at that cell.
+        internal SolveResult Search(IReadOnlyList<EnemySpec> enemies, Cell start, int firstStep, int camerasOffFrom, int camerasOffTo)
+        {
+            blindFrom = camerasOffFrom;
+            blindTo = camerasOffTo;
             SampleEnemies(enemies, horizonSteps * samplesPerStep);
             for (int i = 0; i < cameFrom.Length; i++) cameFrom[i] = Unreached;
 
             int frontierCount = 1;
-            frontier[0] = IndexOf(map.Start);
-            for (int step = 0; step < horizonSteps && frontierCount > 0; step++)
+            frontier[0] = IndexOf(start);
+            for (int step = firstStep; step < horizonSteps && frontierCount > 0; step++)
             {
                 int row = (step + 1) * cellCount;
                 int reachedCount = 0;
@@ -75,7 +86,7 @@ namespace Hidden.Core
                         int index = IndexOf(to);
                         if (cameFrom[row + index] != Unreached || IsSeen(enemies, from, to, step)) continue;
                         cameFrom[row + index] = frontier[f];
-                        if (map.IsExit(to)) return new SolveResult(RouteTo(index, step + 1), (step + 1) * StepSeconds, visibilityTests);
+                        if (map.IsExit(to)) return new SolveResult(RouteTo(index, firstStep, step + 1), (step + 1) * StepSeconds, visibilityTests);
                         reached[reachedCount++] = index;
                     }
                 }
@@ -87,9 +98,19 @@ namespace Hidden.Core
             return new SolveResult(null, 0f, visibilityTests);
         }
 
+        internal int HorizonSteps => horizonSteps;
+
+        internal int SamplesPerStep => samplesPerStep;
+
+        // Whether the last search got to that cell at that step; the first step belongs to nobody.
+        internal bool Reached(Cell at, int step) => cameFrom[step * cellCount + IndexOf(at)] != Unreached;
+
+        internal List<Cell> RouteTo(Cell at, int firstStep, int step) => RouteTo(IndexOf(at), firstStep, step);
+
         // Whether standing still at a cell from time zero goes unnoticed for that long.
         public bool StaysUnseen(IReadOnlyList<EnemySpec> enemies, Cell at, float seconds)
         {
+            blindFrom = blindTo = 0;
             int steps = (int)Math.Ceiling(seconds / StepSeconds);
             SampleEnemies(enemies, steps * samplesPerStep);
             for (int step = 0; step < steps; step++)
@@ -123,11 +144,13 @@ namespace Hidden.Core
             bool shaded = map.IsShadow(from) && map.IsShadow(to);
             float multiplier = MoveModel.RangeMultiplier(from == to ? Stance.Still : Stance.Walk, shaded, config.visibility);
             float contact = config.officer.contactDistance + config.solver.contactPad;
+            bool camerasOff = step >= blindFrom && step < blindTo;
             for (int s = 0; s < samplesPerStep; s++)
             {
                 Vec2 player = Vec2.Lerp(from.Center, to.Center, (s + 0.5f) / samplesPerStep);
                 for (int e = 0; e < enemies.Count; e++)
                 {
+                    if (camerasOff && enemies[e].Kind == EnemyKind.Camera) continue;
                     visibilityTests++;
                     Sight sight = sights[e][step * samplesPerStep + s];
                     if (enemies[e].Kind == EnemyKind.Patrol && Vec2.Distance(sight.Pose.Position, player) < contact) return true;
@@ -147,10 +170,10 @@ namespace Hidden.Core
             return Vision.Sees(map, sight.Pose, new ViewCone(halfAngle, zone.Range * multiplier + config.solver.rangePad), player, 1f);
         }
 
-        List<Cell> RouteTo(int index, int steps)
+        List<Cell> RouteTo(int index, int firstStep, int lastStep)
         {
-            var route = new List<Cell>(steps + 1);
-            for (int step = steps; step > 0; step--)
+            var route = new List<Cell>(lastStep - firstStep + 1);
+            for (int step = lastStep; step > firstStep; step--)
             {
                 route.Add(CellAt(index));
                 index = cameFrom[step * cellCount + index];

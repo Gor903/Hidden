@@ -68,6 +68,12 @@ namespace Hidden.Game
             Build();
         }
 
+        public void ShowLevel(int number)
+        {
+            levelNumber = number;
+            title.text = Strings.Get(Strings.Key.LevelEscaped, number);
+        }
+
         public void Wear(Look look)
         {
             this.look = look;

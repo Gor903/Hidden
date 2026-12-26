@@ -75,7 +75,7 @@ namespace Hidden.Editor
 
         const int HomeWaitTicks = 2400;
         const int MinHomeLetters = 3;
-        const int HomeLevel = 1;
+        const int LastLevel = 3;
         const int GiftDay = 2;
         const float GiftWalkPush = 0.5f;
         const string GiftSave = "1|money=cash:95|gift=day:1,next:2";
@@ -320,7 +320,7 @@ namespace Hidden.Editor
             var days = new CaptureDay { Today = GiftDay };
             var save = new PlayerSave(new MemoryWardrobeStore { Text = GiftSave }, controller.Save.Economy, days);
             SetScreen(controller, canvas, Width, TallHeight);
-            home.Bind(save, days, Seed, HomeLevel, HomeLevelId);
+            home.Bind(save, days, Seed, controller.ListFor(save));
             home.Open();
             for (int i = 0; i < MostHomeTicks && !home.Gift.IsOpen; i++) controller.HomeAdvance(new Vec2(-GiftWalkPush, 0f), Tick);
             if (!home.Gift.IsOpen) throw new InvalidOperationException("The walk to the bed did not open the gift.");
@@ -336,8 +336,9 @@ namespace Hidden.Editor
             Pair(directory, "66-gift-taken", "67-gift-taken-9x16", controller, canvas, camera, home);
 
             home.Gift.Close();
-            home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+            home.Bind(controller.Save, new UnknownDay(), Seed, controller.ListFor(controller.Save));
             CaptureHelpAndLoan(directory, controller, canvas, camera);
+            CaptureLevels(directory, controller, canvas, camera);
         }
 
         // The bubbles, the three prisoner screens and the thing in a level; on saves of their own, except where a level needs the game's.
@@ -390,7 +391,43 @@ namespace Hidden.Editor
             Save(directory, "86-escaped-thing-9x16", Width, Height, canvas, camera, null, null, controller.Escaped);
             controller.Escaped.Hide();
 
-            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, controller.ListFor(controller.Save));
+        }
+
+        // The list as a new player, with a thing hidden, lacking an item, too poor for it and with everything; then every level at its start with its hint.
+        static void CaptureLevels(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            CaptureList(directory, "87-levels-new", controller, canvas, camera, "1|money=cash:0|gift=day:1,next:2");
+            CaptureList(directory, "89-levels-thing", controller, canvas, camera,
+                "1|money=cash:95,bottle:2|levels=level01.unseen.hearts.fast,level02.hearts,level03|gift=day:1,next:2|help=who:nico,what:radio,where:level03,pay:40,found:0");
+            CaptureList(directory, "91-levels-poor", controller, canvas, camera, "1|money=cash:20|levels=level01,level02,level03|gift=day:1,next:2|help=who:nico,what:radio,where:level04,pay:40,found:0");
+            CaptureList(directory, "93-levels-ready", controller, canvas, camera, "1|money=cash:95,bottle:1,jammer:1|levels=level01,level02,level03|gift=day:1,next:2");
+            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, controller.ListFor(controller.Save));
+
+            NeedDef[] needs = LevelBuilder.All()[LastLevel].needs;
+            controller.Save.Earn("capture", controller.Save.MissingPrice(needs));
+            controller.Save.BuyMissing(needs);
+            for (int i = 0; i <= LastLevel; i++)
+            {
+                foreach (int height in new[] { TallHeight, Height })
+                {
+                    SetScreen(controller, canvas, Width, height);
+                    controller.Choose(i);
+                    controller.StartAttempt(Seed);
+                    Ticks(controller, SettleTicks);
+                    Save(directory, 95 + 2 * i + (height == Height ? 1 : 0) + "-level-" + (i + 1) + (height == Height ? "-9x16" : ""), Width, height, canvas, camera);
+                }
+            }
+            controller.Choose(0);
+        }
+
+        static void CaptureList(string directory, string name, GameController controller, Canvas canvas, Camera camera, string saved)
+        {
+            HomeController home = BindHome(controller, canvas, saved, out _);
+            home.OpenLevels();
+            if (!home.Levels.IsOpen) throw new InvalidOperationException("The level list did not open for " + name + ".");
+            int number = int.Parse(name.Substring(0, 2), System.Globalization.CultureInfo.InvariantCulture);
+            Pair(directory, name, number + 1 + name.Substring(2) + "-9x16", controller, canvas, camera, home);
         }
 
         // Home on a save of its own; the game's save is left as it was.
@@ -400,7 +437,7 @@ namespace Hidden.Editor
             save = new PlayerSave(new MemoryWardrobeStore { Text = saved }, controller.Save.Economy, days);
             SetScreen(controller, canvas, Width, TallHeight);
             HomeController home = controller.Home;
-            home.Bind(save, days, Seed, HomeLevel, HomeLevelId);
+            home.Bind(save, days, Seed, controller.ListFor(save));
             home.Open();
             return home;
         }
@@ -440,7 +477,7 @@ namespace Hidden.Editor
         // The level that hides his thing, with the player two cells from it and the hint on screen; on the game's own save.
         static void CaptureThing(string directory, GameController controller, Canvas canvas, Camera camera, string id)
         {
-            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, controller.ListFor(controller.Save));
             controller.Home.Open();
             Offer offer = AskForThing(controller.Home, NicoRoom, id);
             if (!controller.Save.TakeRequest(NicoRoom, offer)) throw new InvalidOperationException("The request was not taken.");

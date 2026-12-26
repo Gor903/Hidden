@@ -38,7 +38,6 @@ namespace Hidden.Game
         HomeLayout layout;
         RectTransform content;
         Vector2 laidOut;
-        int level;
         Look look = Look.Default;
         Vector2 youShown = new Vector2(float.NaN, float.NaN);
         Vec2 youAt;
@@ -81,9 +80,8 @@ namespace Hidden.Game
 
         public string TagText(int room) => tags[room].Label.text;
 
-        public void Bind(int levelNumber)
+        public void Bind()
         {
-            level = levelNumber;
             view = config.view;
             ViewUtil.DiscardChildren(transform);
             laidOut = Vector2.zero;
@@ -170,7 +168,7 @@ namespace Hidden.Game
             ShopUi.ShrinkToFit(hint);
 
             buttons[0] = NewButton(0, view.button, view.buttonText, Strings.Get(Strings.Key.Escape), () => EscapeRequested?.Invoke(), null);
-            escapeLevel = ShopUi.Words(buttons[0].transform, "EscapeLevel", font, view.buttonText, TextAnchor.MiddleCenter, Strings.Get(Strings.Key.LevelNumber, level));
+            escapeLevel = ShopUi.Words(buttons[0].transform, "EscapeLevel", font, view.buttonText, TextAnchor.MiddleCenter, Strings.Get(Strings.Key.ChooseALevel));
             ShopUi.ShrinkToFit(escapeLevel);
             labels[0].name = "EscapeLabel";
             buttons[1] = NewButton(1, view.wallFront, view.text, Strings.Get(Strings.Key.Jobs), () => JobsRequested?.Invoke(), prisonArt.Job(JobCatalogue.Laundry));

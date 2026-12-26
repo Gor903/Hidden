@@ -1,7 +1,9 @@
+using System;
 using Hidden.Core;
 using Hidden.Game;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Hidden.Editor
 {
@@ -47,6 +49,23 @@ namespace Hidden.Editor
             PlayerSave save = EditorApplication.isPlaying ? Object.FindAnyObjectByType<GameController>()?.Save : LoadSave();
             if (save == null || !save.Earn(EditorSource, EditorMoney)) Debug.LogWarning("[Hidden] no money was added");
             else Debug.Log("[Hidden] game money is now " + MoneyText.Of(save.Money));
+        }
+
+        // Marks every level but the last as won without paying anything; a running game shows it the next time the list opens.
+        [MenuItem("Hidden/Open All Levels")]
+        public static void OpenAllLevels()
+        {
+            PlayerSave save = EditorApplication.isPlaying ? Object.FindAnyObjectByType<GameController>()?.Save : LoadSave();
+            if (save == null)
+            {
+                Debug.LogWarning("[Hidden] no level was opened");
+                return;
+            }
+            // The last one stays unwon, so its first win can be tried too.
+            string[] ids = Array.ConvertAll(LevelBuilder.All(), level => level.id);
+            Array.Resize(ref ids, ids.Length - 1);
+            save.MarkWon(ids);
+            Debug.Log("[Hidden] every level is open");
         }
 
         [MenuItem("Hidden/Letters/Small Job")]

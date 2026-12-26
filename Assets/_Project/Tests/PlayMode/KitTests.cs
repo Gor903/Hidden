@@ -44,6 +44,8 @@ namespace Hidden.Tests.PlayMode
             Assert.IsTrue(game.Home.IsOpen, "the game opens at the prison");
             Assert.IsNull(game.Sim, "no level has started yet");
             yield return Tap(game.Home.Screen.EscapeButton);
+            Assert.IsTrue(game.Home.Levels.IsOpen, "the level list opens first");
+            yield return Tap(game.Home.Levels.PlayButton(0));
             Assert.IsNotNull(game.Sim, "The attempt did not start.");
         }
 

@@ -20,6 +20,7 @@ namespace Hidden.Core
         float lookSeconds;
         float lookFrom;
         bool facingSighting;
+        bool onlyHeard;
         float aimedSeconds;
         float stoppedSeconds;
         float stoppedFor;
@@ -27,6 +28,8 @@ namespace Hidden.Core
         public Pose Pose { get; private set; }
         public OfficerState State { get; private set; }
         public float Suspicion => meter.Value;
+        // His "?" comes from a noise alone; he has seen nothing yet.
+        public bool OnlyHeard => State == OfficerState.Suspicious && onlyHeard;
         public bool Aiming => aimedSeconds > 0f;
         public bool Fired => aimedSeconds >= config.aimSeconds;
         // Out of action: he neither sees, hears, shoots nor catches.
@@ -89,7 +92,9 @@ namespace Hidden.Core
         {
             if (Stopped || State == OfficerState.Alert) return;
             lastSeen = at;
+            bool nothingSeen = State != OfficerState.Suspicious || onlyHeard;
             Investigate();
+            onlyHeard = nothingSeen;
         }
 
         // When the time is up he searches the place it came from.
@@ -229,6 +234,7 @@ namespace Hidden.Core
         void BecomeSuspicious()
         {
             State = OfficerState.Suspicious;
+            onlyHeard = false;
             facingSighting = false;
             walker.GoTo(Pose.Position, lastSeen);
             lookSeconds = 0f;

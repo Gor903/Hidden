@@ -80,7 +80,7 @@ namespace Hidden.Tests.Game
             config.prison.letterMaxSeconds = Never;
             serialized.FindProperty("config").objectReferenceValue = config;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            home.Bind(controller.Save, new UnknownDay(), 1, 1, Levels);
+            home.Bind(controller.Save, new UnknownDay(), 1, new LevelList(new[] { LevelOne.Def(), LaterLevels.Two() }, controller.Save, 3));
             home.Open();
         }
 

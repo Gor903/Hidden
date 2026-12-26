@@ -53,6 +53,8 @@ namespace Hidden.Tests.PlayMode
             Assert.IsTrue(game.Home.IsOpen, "the game opens at the prison");
             Assert.IsNull(game.Sim, "no level has started yet");
             yield return Tap(game.Home.Screen.EscapeButton);
+            Assert.IsTrue(game.Home.Levels.IsOpen, "the level list opens first");
+            yield return Tap(game.Home.Levels.PlayButton(0));
             // The level's actors sleep until the level starts, and a search skips what sleeps.
             actors = Object.FindAnyObjectByType<ActorLayer>();
             Assert.IsNotNull(actors, "The level's actors are not awake.");

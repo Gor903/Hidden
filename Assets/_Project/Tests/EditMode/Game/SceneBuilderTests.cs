@@ -1,4 +1,5 @@
 using System.Linq;
+using Hidden.Core;
 using Hidden.Editor;
 using Hidden.Game;
 using NUnit.Framework;
@@ -34,6 +35,7 @@ namespace Hidden.Tests.Game
             AssertWired<HomeController>();
             AssertWired<PrisonView>();
             AssertWired<HomeScreen>();
+            AssertWired<LevelsScreen>();
             AssertWired<JobsScreen>();
             AssertWired<LaundryScreen>();
             AssertWired<GiftScreen>();
@@ -49,7 +51,11 @@ namespace Hidden.Tests.Game
             var serialized = new SerializedObject(controller);
 
             Assert.AreEqual(AssetDatabase.LoadAssetAtPath<HiddenConfig>(ConfigBuilder.ConfigPath), serialized.FindProperty("config").objectReferenceValue);
-            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<TextAsset>(LevelBuilder.Level01Path), serialized.FindProperty("levelJson").objectReferenceValue);
+            SerializedProperty levels = serialized.FindProperty("levelFiles");
+            LevelDef[] all = LevelBuilder.All();
+            Assert.AreEqual(all.Length, levels.arraySize);
+            for (int i = 0; i < all.Length; i++)
+                Assert.AreEqual(AssetDatabase.LoadAssetAtPath<TextAsset>(LevelBuilder.PathOf(all[i])), levels.GetArrayElementAtIndex(i).objectReferenceValue, all[i].id);
             Assert.AreEqual(Camera.main, serialized.FindProperty("boardCamera").objectReferenceValue);
         }
 

@@ -28,7 +28,7 @@ namespace Hidden.Tests.Game
             canvas.GetComponent<CanvasScaler>().enabled = false;
             canvas.renderMode = RenderMode.WorldSpace;
             ((RectTransform)canvas.transform).sizeDelta = new Vector2(width, height);
-            screen.Bind(1);
+            screen.Bind();
             screen.Wear(Look.Default);
             screen.ShowMoney(95);
             screen.Show();
@@ -61,7 +61,7 @@ namespace Hidden.Tests.Game
             screen.ShopButton.onClick.Invoke();
 
             Assert.AreEqual("escape jobs kit shop ", heard);
-            Assert.AreEqual("Level 1", screen.EscapeLevelText);
+            Assert.AreEqual("Choose a level", screen.EscapeLevelText);
             Assert.AreEqual("Prison", screen.TitleText);
             Assert.AreEqual("95", screen.BalanceText);
             screen.Hide();
