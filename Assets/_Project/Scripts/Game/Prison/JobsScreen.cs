@@ -36,6 +36,7 @@ namespace Hidden.Game
         JobsLayout layout;
         RectTransform content;
         Vector2 laidOut;
+        int returnedFrame = -1;
         Card[] cards = new Card[0];
         Image header, backIcon, balanceBill;
         Text title, balance, sub;
@@ -83,6 +84,12 @@ namespace Hidden.Game
             Relayout();
         }
 
+        public void Return()
+        {
+            returnedFrame = Time.frameCount;
+            Open();
+        }
+
         // Goes without telling anyone, for a job that opens over the list and leaves it waiting.
         public void Hide() => gameObject.SetActive(false);
 
@@ -95,7 +102,8 @@ namespace Hidden.Game
 
         void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            // The press that left a job over this list must not close it too.
+            if (Time.frameCount != returnedFrame && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 Close();
                 return;

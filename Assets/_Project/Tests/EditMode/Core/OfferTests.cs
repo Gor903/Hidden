@@ -177,6 +177,38 @@ namespace Hidden.Tests.Core
         }
 
         [Test]
+        public void ASmallJob_IsAnyReadyOne_FixedWhileItsBubbleIsOpen()
+        {
+            string[] ready = { "laundry", "cooking", "mail_room" };
+            var seen = new Dictionary<string, int>();
+            for (ulong seed = 0; seed < 300; seed++)
+            {
+                var letters = new Letters(new PrisonConfig(), new Rng(seed), new OfferMaker(Save("1|money="), new string[0], seed, ready));
+                Fill(letters);
+                for (int room = 1; room < PrisonMap.Rooms; room++)
+                {
+                    if (!letters.Open(room)) continue;
+                    string job = letters.Offer(room).Job;
+                    seen[job] = seen.TryGetValue(job, out int times) ? times + 1 : 1;
+                    Fill(letters, 100);
+                    Assert.AreEqual(job, letters.Offer(room).Job);
+                }
+            }
+            CollectionAssert.AreEquivalent(ready, seen.Keys);
+            foreach (int times in seen.Values) Assert.That(times, Is.InRange(400, 600), "1500 letters among three jobs");
+        }
+
+        [Test]
+        public void ALetterAskedFor_CanNameItsJob()
+        {
+            Letters letters = New(Save(), 2);
+            Assert.IsTrue(letters.Ask(Doc, LetterKind.Job, job: "garden"));
+            Assert.AreEqual("garden", letters.Offer(Doc).Job);
+            Assert.IsTrue(letters.Ask(Doc, LetterKind.Job));
+            CollectionAssert.Contains(JobCatalogue.Ready, letters.Offer(Doc).Job);
+        }
+
+        [Test]
         public void ANewLetter_AllocatesNothing()
         {
             Letters letters = New(Save(), 3);

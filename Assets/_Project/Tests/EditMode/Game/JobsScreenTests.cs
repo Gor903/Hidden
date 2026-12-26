@@ -37,7 +37,7 @@ namespace Hidden.Tests.Game
         }
 
         [Test]
-        public void OnlyTheLaundry_CanBeWorked_TheRestAreComingSoon()
+        public void AReadyJob_CanBeWorked_TheRestAreComingSoon()
         {
             Open();
             string asked = null;
@@ -49,8 +49,11 @@ namespace Hidden.Tests.Game
                 Assert.AreEqual(Strings.Get(job.NameKey), screen.NameText(job.Id));
             }
 
-            screen.WorkButton(JobCatalogue.Laundry).onClick.Invoke();
-            Assert.AreEqual(JobCatalogue.Laundry, asked);
+            foreach (string job in JobCatalogue.Ready)
+            {
+                screen.WorkButton(job).onClick.Invoke();
+                Assert.AreEqual(job, asked);
+            }
             Assert.AreEqual(JobCatalogue.All.Count, JobCatalogue.All.Count(j => screen.WorkButton(j.Id) != null));
         }
 

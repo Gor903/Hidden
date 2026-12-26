@@ -183,6 +183,9 @@ MonoBehaviour:
       beam: {r: 1, g: 0.961, b: 0.69, a: 0.039}
       spot: {r: 0.765, g: 0.424, b: 0.01, a: 0.384}
       footShadow: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+      billDark: {r: 0.14117648, g: 0.5019608, b: 0.24705882, a: 1}
+      billLight: {r: 0.18431373, g: 0.61960787, b: 0.30980393, a: 1}
+      billBand: {r: 0.937, g: 0.902, b: 0.812, a: 0.9}
     kit:
       fullDragScreenWidth: 0.37
       hintSeconds: 2.5
@@ -350,3 +353,9 @@ MonoBehaviour:
     letterMaxSeconds: 14
     lettersAtOnce: 5
     laundryEach: 4
+    jobs:
+      mail:
+        letters: 12
+      cooking:
+        recipes: 3
+        steps: 4

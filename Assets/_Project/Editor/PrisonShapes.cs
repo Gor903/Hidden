@@ -17,16 +17,16 @@ namespace Hidden.Editor
         // The word that names each neighbour's sprites, in the roster's order after the player.
         public static readonly string[] Neighbours = { "nico", "tom", "slick", "doc", "sam", "red", "rookie", "chef", "ed" };
 
-        static Rgba H(string hex) => Rgba.Hex(hex);
+        internal static Rgba H(string hex) => Rgba.Hex(hex);
 
-        static Shape R(float x, float y, float w, float h, float radius, string color) => new Shape(false, x, y, x + w, y + h, radius, NoClip, H(color));
+        internal static Shape R(float x, float y, float w, float h, float radius, string color) => new Shape(false, x, y, x + w, y + h, radius, NoClip, H(color));
 
-        static Shape E(float cx, float cy, float rx, float ry, string color, float maxY = NoClip) =>
+        internal static Shape E(float cx, float cy, float rx, float ry, string color, float maxY = NoClip) =>
             new Shape(true, cx - rx, cy - ry, cx + rx, cy + ry, 0f, maxY, H(color));
 
-        static Shape Poly(string color, params float[] points) => Shape.Polygon(H(color), points);
+        internal static Shape Poly(string color, params float[] points) => Shape.Polygon(H(color), points);
 
-        static IEnumerable<Shape> Stroke(string color, float width, params float[] points)
+        internal static IEnumerable<Shape> Stroke(string color, float width, params float[] points)
         {
             for (int i = 0; i + 3 < points.Length; i += 2) yield return ShapePath.Line(points[i], points[i + 1], points[i + 2], points[i + 3], width, H(color));
             for (int i = 0; i < points.Length; i += 2) yield return E(points[i], points[i + 1], width / 2f, width / 2f, color);

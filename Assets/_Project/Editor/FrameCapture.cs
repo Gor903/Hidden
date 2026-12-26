@@ -96,8 +96,7 @@ namespace Hidden.Editor
         const int MostFirstSeeds = 200;
         const int SortedForPicture = 7;
         const float SettleSeconds = 5f;
-        const int PieceTicks = 18;
-        const int PieceTravelTicks = 12;
+        const int CookedForPicture = 6;
         const string MoneySave = "1|money=cash:95";
         const string KitSave = "1|money=cash:350,bottle:2,shock:1,take:bottle.shock";
         const int CaptureMoney = 3000;
@@ -267,28 +266,40 @@ namespace Hidden.Editor
             home.Screen.JobsButton.onClick.Invoke();
             Pair(directory, "54-jobs", "55-jobs-9x16", controller, canvas, camera, home);
 
-            home.Jobs.WorkButton(JobCatalogue.Laundry).onClick.Invoke();
-            SetScreen(controller, canvas, Width, TallHeight);
-            Save(directory, "56-laundry", Width, TallHeight, canvas, camera, home: home, afterLayout: () => HoldAPiece(home));
-            SetScreen(controller, canvas, Width, Height);
-            Save(directory, "57-laundry-9x16", Width, Height, canvas, camera, home: home, afterLayout: () => HoldAPiece(home));
-            home.Laundry.BackButton.onClick.Invoke();
+            CaptureJob(directory, "56-laundry", "57-laundry-9x16", JobCatalogue.Laundry, SortedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "109-mail-room", "110-mail-room-9x16", JobCatalogue.MailRoom, SortedForPicture, controller, canvas, camera);
+            CaptureJob(directory, "111-cooking", "112-cooking-9x16", JobCatalogue.Cooking, CookedForPicture, controller, canvas, camera);
             home.Jobs.BackButton.onClick.Invoke();
 
             CaptureHomeSequences(directory, controller, canvas, camera);
             CaptureGift(directory, controller, canvas, camera);
         }
 
-        // Seven pieces are in their baskets and the eighth is in his fingers over its basket.
-        static void HoldAPiece(HomeController home)
+        // So much is done, and the next thing is in his fingers over where it belongs.
+        static void HoldTheNext(JobScreen screen, int done)
         {
-            LaundryScreen laundry = home.Laundry;
-            LaundrySort sort = home.Sort;
-            for (int i = 0; i < sort.Total && sort.Sorted < SortedForPicture; i++) LaundryHand.Sort(laundry, sort);
-            laundry.Step(SettleSeconds);
-            LaundryLayout layout = laundry.Layout;
-            laundry.Grab(LaundryHand.Middle(layout.Piece(0)));
-            laundry.Drag(LaundryHand.Middle(layout.Basket((int)sort.KindOf(sort.At(0)))));
+            // Only once, since a plant would dry while a second picture settles.
+            if (screen.Running.Count < done)
+            {
+                JobHands.PlayTo(screen, done);
+                screen.Step(SettleSeconds);
+            }
+            Vector2[] move = JobHands.Move(screen);
+            screen.Grab(move[0]);
+            for (int i = 1; i < move.Length; i++) screen.Drag(move[i]);
+        }
+
+        // One job opened from the list, in the tall and in the short shape, and given up again; a relayout puts the held thing back, so it is taken up after it.
+        static void CaptureJob(string directory, string tall, string shortOne, string job, int done, GameController controller, Canvas canvas, Camera camera)
+        {
+            HomeController home = controller.Home;
+            home.Jobs.WorkButton(job).onClick.Invoke();
+            foreach (int height in new[] { TallHeight, Height })
+            {
+                SetScreen(controller, canvas, Width, height);
+                Save(directory, height == TallHeight ? tall : shortOne, Width, height, canvas, camera, home: home, afterLayout: () => HoldTheNext(home.Job, done));
+            }
+            home.Job.BackButton.onClick.Invoke();
         }
 
         static void CaptureHomeSequences(string directory, GameController controller, Canvas canvas, Camera camera)
@@ -303,8 +314,8 @@ namespace Hidden.Editor
                 () => controller.HomeAdvance(walk.Next(home.Sim), Tick), home);
             if (!home.Laundry.IsOpen) throw new InvalidOperationException("The walk to the prisoner did not open his job.");
 
-            var hand = new LaundryHand(home);
-            CaptureSequence(sequence, "11-laundry", controller, canvas, camera, () => home.Sort.Done, hand.Step, home);
+            var thumb = new JobThumb(home.Laundry);
+            CaptureSequence(sequence, "11-laundry", controller, canvas, camera, () => home.Sort.Done, () => thumb.Step(Tick), home);
             home.Laundry.OkButton.onClick.Invoke();
         }
 
@@ -518,48 +529,6 @@ namespace Hidden.Editor
             SetScreen(controller, canvas, Width, Height);
             controller.LayHome();
             Save(directory, shortOne, Width, Height, canvas, camera, home: home);
-        }
-
-        // A thumb for the laundry: takes the piece in front, carries it to its basket and lets go.
-        sealed class LaundryHand
-        {
-            readonly HomeController home;
-            int tick;
-            Vector2 from;
-            Vector2 to;
-
-            public LaundryHand(HomeController home) => this.home = home;
-
-            public static Vector2 Middle(Box box) => new Vector2(box.X + box.W / 2f, box.Y + box.H / 2f);
-
-            // Puts the front piece in its basket at once.
-            public static void Sort(LaundryScreen laundry, LaundrySort sort)
-            {
-                LaundryLayout layout = laundry.Layout;
-                laundry.Grab(Middle(layout.Piece(0)));
-                laundry.Release(Middle(layout.Basket((int)sort.KindOf(sort.At(0)))));
-            }
-
-            public void Step()
-            {
-                LaundryScreen laundry = home.Laundry;
-                LaundrySort sort = home.Sort;
-                if (!sort.Done)
-                {
-                    int phase = tick % PieceTicks;
-                    LaundryLayout layout = laundry.Layout;
-                    if (phase == 0)
-                    {
-                        from = Middle(layout.Piece(0));
-                        to = Middle(layout.Basket((int)sort.KindOf(sort.At(0))));
-                        laundry.Grab(from);
-                    }
-                    else if (phase <= PieceTravelTicks) laundry.Drag(Vector2.Lerp(from, to, (float)phase / PieceTravelTicks));
-                    else if (phase == PieceTravelTicks + 1) laundry.Release(to);
-                }
-                laundry.Step(Tick);
-                tick++;
-            }
         }
 
         static Look Dressed(params string[] ids)

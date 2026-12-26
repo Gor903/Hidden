@@ -68,10 +68,10 @@ namespace Hidden.Core
         }
 
         // For the editor's menu and the captures, which cannot wait for luck; false when the rules allow no such request now.
-        public bool Ask(int room, LetterKind kind, bool willPay = true)
+        public bool Ask(int room, LetterKind kind, bool willPay = true, string job = null)
         {
             if (maker == null || maker.Busy(room) || !maker.Can(kind, room) || !open[room] && Count >= AtOnce) return false;
-            maker.Fill(offers[room], room, kind, willPay);
+            maker.Fill(offers[room], room, kind, willPay, job);
             if (!open[room]) Count++;
             open[room] = true;
             return true;

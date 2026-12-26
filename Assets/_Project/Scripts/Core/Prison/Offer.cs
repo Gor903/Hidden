@@ -10,6 +10,8 @@ namespace Hidden.Core
         internal readonly Clue[] ClueList = new Clue[ClueCount];
 
         public LetterKind Kind { get; internal set; }
+        // A small job: which one. He learns it only when it opens.
+        public string Job { get; internal set; } = JobCatalogue.Laundry;
         // Help: the thing, the level it is hidden in and what bringing it pays.
         public string Thing { get; internal set; }
         public string Level { get; internal set; }
