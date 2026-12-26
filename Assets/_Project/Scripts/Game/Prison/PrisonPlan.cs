@@ -17,6 +17,9 @@ namespace Hidden.Game
         public const float FurniturePixels = 2f;
         // Concept pixels per art unit of the gift envelope on his bed.
         public const float GiftPixels = 1.35f;
+        // Concept pixels per art unit of the picture on a request bubble, and how far above the bubble's middle it sits.
+        public const float BubbleIconPixels = 1.35f;
+        public const float BubbleIconUp = 6f;
         // The darker face of the wall at the top of a cell.
         public const float FrontHeight = 18f;
         public const float DoorwayHeight = 102f;

@@ -96,6 +96,8 @@ namespace Hidden.Game
         public Box Total(int rows) => Row(rows);
         public Box TotalLabel => new Box(TotalTextX * Unit, 0f, (TextWidth - TotalTextX) * Unit, RowHeight * Unit);
         public Box TotalAmount => Amount(TotalAmountWidth);
+        // The line about a thing he carries stands where the row after the sum would.
+        public Box Also(int rows) => Row(rows + 1);
         public Box Nothing => At(Side, RowsY, ConceptWidth - 2f * Side, RowHeight);
 
         // Measured from the real bottom edge, so a tall screen keeps it under the thumb.

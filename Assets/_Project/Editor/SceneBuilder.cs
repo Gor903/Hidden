@@ -92,6 +92,7 @@ namespace Hidden.Editor
             Set(actors, "config", config);
             Set(actors, "art", figureArt);
             Set(actors, "itemArt", shopArt);
+            Set(actors, "prisonArt", prisonArt);
             Set(actors, "disc", disc);
             Set(actors, "spriteMaterial", spriteMaterial);
             Set(actors, "coneMaterial", coneMaterial);
@@ -106,8 +107,11 @@ namespace Hidden.Editor
             JobsScreen jobsScreen;
             LaundryScreen laundryScreen;
             GiftScreen giftScreen;
+            HelpScreen helpScreen;
+            LoanScreen loanScreen;
+            OutcomeScreen outcomeScreen;
             BuildUi(config, square, disc, heart, shopArt, prisonArt, out hud, out stickView, out kitHud, out escaped, out kitScreen, out shop,
-                out homeScreen, out jobsScreen, out laundryScreen, out giftScreen);
+                out homeScreen, out jobsScreen, out laundryScreen, out giftScreen, out helpScreen, out loanScreen, out outcomeScreen);
 
             // Asleep until the game opens it, so the level's own world is the only one drawn before that.
             var prison = Child(game, "Prison");
@@ -127,6 +131,9 @@ namespace Hidden.Editor
             Set(home, "jobs", jobsScreen);
             Set(home, "laundry", laundryScreen);
             Set(home, "gift", giftScreen);
+            Set(home, "help", helpScreen);
+            Set(home, "loan", loanScreen);
+            Set(home, "outcome", outcomeScreen);
             BuildEventSystem();
 
             Set(controller, "config", config);
@@ -152,7 +159,8 @@ namespace Hidden.Editor
 
         static void BuildUi(HiddenConfig config, Sprite square, Sprite disc, Sprite heart, ShopArtSet shopArt, PrisonArtSet prisonArt,
             out Hud hud, out StickView stickView, out KitHud kitHud, out EscapedScreen escaped, out KitScreen kitScreen, out ShopScreen shop,
-            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen)
+            out HomeScreen homeScreen, out JobsScreen jobsScreen, out LaundryScreen laundryScreen, out GiftScreen giftScreen, out HelpScreen helpScreen, out LoanScreen loanScreen,
+            out OutcomeScreen outcomeScreen)
         {
             ViewConfig view = config.view;
             Font font = Resources.GetBuiltinResource<Font>(FontName);
@@ -273,6 +281,12 @@ namespace Hidden.Editor
             laundryScreen.gameObject.SetActive(false);
             giftScreen = FullScreen<GiftScreen>(canvasObject, "Gift", config, square, font, shopArt, prisonArt);
             giftScreen.gameObject.SetActive(false);
+            helpScreen = FullScreen<HelpScreen>(canvasObject, "Help", config, square, font, shopArt, prisonArt);
+            helpScreen.gameObject.SetActive(false);
+            loanScreen = FullScreen<LoanScreen>(canvasObject, "Loan", config, square, font, shopArt, prisonArt);
+            loanScreen.gameObject.SetActive(false);
+            outcomeScreen = FullScreen<OutcomeScreen>(canvasObject, "Outcome", config, square, font, shopArt, prisonArt);
+            outcomeScreen.gameObject.SetActive(false);
 
             kitScreen = FullScreen<KitScreen>(canvasObject, "KitScreen", config, square, font, shopArt);
             kitScreen.gameObject.SetActive(false);

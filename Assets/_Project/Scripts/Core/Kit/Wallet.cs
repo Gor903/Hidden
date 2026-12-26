@@ -53,6 +53,13 @@ namespace Hidden.Core
             return true;
         }
 
+        public bool Spend(int amount)
+        {
+            if (amount <= 0 || amount > Money) return false;
+            Money -= amount;
+            return true;
+        }
+
         // The last one of a kind also frees its place in the kit.
         public bool Use(KitItem item)
         {

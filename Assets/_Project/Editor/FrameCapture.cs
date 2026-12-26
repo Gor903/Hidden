@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Hidden.Core;
@@ -78,6 +79,19 @@ namespace Hidden.Editor
         const int GiftDay = 2;
         const float GiftWalkPush = 0.5f;
         const string GiftSave = "1|money=cash:95|gift=day:1,next:2";
+        const string HomeLevelId = "level01";
+        // His gift for today is taken, so no envelope lies on his bed.
+        const string AsksMoney = "1|money=cash:95|gift=day:1,next:2";
+        const int GiftTakenDay = 1;
+        const string FoundRadio = AsksMoney + "|help=who:nico,what:radio,where:" + HomeLevelId + ",pay:40,found:1";
+        const string LoanToPay = AsksMoney + "|loan=who:tom,lent:50,back:55,left:0,pays:1";
+        const string LoanToLie = AsksMoney + "|loan=who:slick,lent:50,back:75,left:0,pays:0";
+        const int NicoRoom = 1;
+        const int TomRoom = 2;
+        const int SlickRoom = 3;
+        const int DocRoom = 4;
+        const int MostAskTries = 400;
+        const int ThingStandOff = 2;
         const int MostHomeTicks = 6000;
         const int MostFirstSeeds = 200;
         const int SortedForPicture = 7;
@@ -306,7 +320,7 @@ namespace Hidden.Editor
             var days = new CaptureDay { Today = GiftDay };
             var save = new PlayerSave(new MemoryWardrobeStore { Text = GiftSave }, controller.Save.Economy, days);
             SetScreen(controller, canvas, Width, TallHeight);
-            home.Bind(save, days, Seed, HomeLevel);
+            home.Bind(save, days, Seed, HomeLevel, HomeLevelId);
             home.Open();
             for (int i = 0; i < MostHomeTicks && !home.Gift.IsOpen; i++) controller.HomeAdvance(new Vec2(-GiftWalkPush, 0f), Tick);
             if (!home.Gift.IsOpen) throw new InvalidOperationException("The walk to the bed did not open the gift.");
@@ -322,7 +336,130 @@ namespace Hidden.Editor
             Pair(directory, "66-gift-taken", "67-gift-taken-9x16", controller, canvas, camera, home);
 
             home.Gift.Close();
-            home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel);
+            home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+            CaptureHelpAndLoan(directory, controller, canvas, camera);
+        }
+
+        // The bubbles, the three prisoner screens and the thing in a level; on saves of their own, except where a level needs the game's.
+        static void CaptureHelpAndLoan(string directory, GameController controller, Canvas canvas, Camera camera)
+        {
+            HomeController home = BindHome(controller, canvas, FoundRadio, out _);
+            Ask(home, TomRoom, LetterKind.Loan);
+            Ask(home, SlickRoom, LetterKind.Loan);
+            Ask(home, DocRoom, LetterKind.Job);
+            Ticks(controller, SettleTicks, home: true);
+            Pair(directory, "70-home-asks", "71-home-asks-9x16", controller, canvas, camera, home);
+
+            home = BindHome(controller, canvas, AsksMoney, out _);
+            Ask(home, NicoRoom, LetterKind.Help);
+            WalkUp(controller, home, NicoRoom, () => home.Help.IsOpen, "his request");
+            Pair(directory, "72-help", "73-help-9x16", controller, canvas, camera, home);
+
+            home = BindHome(controller, canvas, AsksMoney, out _);
+            Ask(home, SlickRoom, LetterKind.Loan, false);
+            home.Loan.Open(SlickRoom, home.Sim.Letters.Offer(SlickRoom));
+            Pair(directory, "74-lend", "75-lend-9x16", controller, canvas, camera, home);
+
+            // His bubble outlives the money, so the screen can open on a wallet that is too thin.
+            home = BindHome(controller, canvas, AsksMoney, out PlayerSave wallet);
+            Ask(home, TomRoom, LetterKind.Loan);
+            SpendDownTo(wallet, controller.Save.Economy.loan.Smallest);
+            home.Loan.Open(TomRoom, home.Sim.Letters.Offer(TomRoom));
+            Pair(directory, "76-lend-short", "77-lend-short-9x16", controller, canvas, camera, home);
+
+            home = BindHome(controller, canvas, LoanToPay, out _);
+            controller.HomeAdvance(Vec2.Zero, Tick);
+            if (!home.Outcome.IsOpen) throw new InvalidOperationException("The paid loan did not show.");
+            Pair(directory, "78-paid", "79-paid-9x16", controller, canvas, camera, home);
+
+            home = BindHome(controller, canvas, LoanToLie, out _);
+            controller.HomeAdvance(Vec2.Zero, Tick);
+            if (!home.Outcome.IsOpen) throw new InvalidOperationException("The lied loan did not show.");
+            Pair(directory, "80-lied", "81-lied-9x16", controller, canvas, camera, home);
+
+            home = BindHome(controller, canvas, FoundRadio, out _);
+            WalkUp(controller, home, NicoRoom, () => home.Outcome.IsOpen, "the thanks");
+            Pair(directory, "82-thanks", "83-thanks-9x16", controller, canvas, camera, home);
+
+            foreach (ThingDef thing in ThingCatalogue.All) CaptureThing(directory, controller, canvas, camera, thing.Id);
+
+            SetScreen(controller, canvas, Width, TallHeight);
+            controller.Escaped.Show(FiveRewards(), Strings.Get(Strings.Key.EscapedThing, ThingCatalogue.Name(ThingCatalogue.All[0].Id), Roster.Name(NicoRoom)));
+            Save(directory, "85-escaped-thing", Width, TallHeight, canvas, camera, null, null, controller.Escaped);
+            SetScreen(controller, canvas, Width, Height);
+            Save(directory, "86-escaped-thing-9x16", Width, Height, canvas, camera, null, null, controller.Escaped);
+            controller.Escaped.Hide();
+
+            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+        }
+
+        // Home on a save of its own; the game's save is left as it was.
+        static HomeController BindHome(GameController controller, Canvas canvas, string saved, out PlayerSave save)
+        {
+            var days = new CaptureDay { Today = GiftTakenDay };
+            save = new PlayerSave(new MemoryWardrobeStore { Text = saved }, controller.Save.Economy, days);
+            SetScreen(controller, canvas, Width, TallHeight);
+            HomeController home = controller.Home;
+            home.Bind(save, days, Seed, HomeLevel, HomeLevelId);
+            home.Open();
+            return home;
+        }
+
+        static void Ask(HomeController home, int room, LetterKind kind, bool pays = true)
+        {
+            if (!home.Sim.Letters.Ask(room, kind, pays)) throw new InvalidOperationException("Room " + room + " cannot ask for " + kind + ".");
+        }
+
+        // Asks again until the prisoner wants that very thing.
+        static Offer AskForThing(HomeController home, int room, string thing)
+        {
+            for (int i = 0; i < MostAskTries; i++)
+            {
+                Ask(home, room, LetterKind.Help);
+                Offer offer = home.Sim.Letters.Offer(room);
+                if (offer.Thing == thing) return offer;
+            }
+            throw new InvalidOperationException("Nobody asked for the " + thing + ".");
+        }
+
+        static void WalkUp(GameController controller, HomeController home, int room, Func<bool> opened, string what)
+        {
+            PrisonScript walk = PrisonScript.ToPrisoner(home.Sim, room);
+            for (int i = 0; i < MostHomeTicks && !opened(); i++) controller.HomeAdvance(walk.Next(home.Sim), Tick);
+            if (!opened()) throw new InvalidOperationException("The walk to the prisoner did not open " + what + ".");
+        }
+
+        // Buys what the kit sells until the wallet is below the amount.
+        static void SpendDownTo(PlayerSave save, int below)
+        {
+            foreach (KitItemDef def in KitCatalogue.All)
+                while (save.Money >= below && save.Buy(def.Item)) { }
+            if (save.Money >= below) throw new InvalidOperationException("The wallet could not be emptied below " + below + ".");
+        }
+
+        // The level that hides his thing, with the player two cells from it and the hint on screen; on the game's own save.
+        static void CaptureThing(string directory, GameController controller, Canvas canvas, Camera camera, string id)
+        {
+            controller.Home.Bind(controller.Save, new UnknownDay(), Seed, HomeLevel, HomeLevelId);
+            controller.Home.Open();
+            Offer offer = AskForThing(controller.Home, NicoRoom, id);
+            if (!controller.Save.TakeRequest(NicoRoom, offer)) throw new InvalidOperationException("The request was not taken.");
+            SetScreen(controller, canvas, Width, Height);
+            controller.StartAttempt(Seed);
+            if (!controller.Level.Thing.HasValue) throw new InvalidOperationException("The level has no place for the " + id + ".");
+            Cell thing = controller.Level.Thing.Value;
+            var path = new List<Cell>();
+            if (!GridPath.Find(controller.Level.Map, controller.Level.Map.Start, thing, path, new GridPath.Scratch(controller.Level.Map)))
+                throw new InvalidOperationException("The " + id + " cannot be reached.");
+            Cell near = path[Math.Max(0, path.Count - 1 - ThingStandOff)];
+            if (!ScriptedWalk.WalkTo(controller, near, MaxCatchUpTicks, Tick)) throw new InvalidOperationException("The walk to the " + id + " did not arrive.");
+            controller.KitHud.Teach(Strings.Get(Strings.Key.HintThing, Roster.Name(NicoRoom), ThingCatalogue.Name(id)));
+            Ticks(controller, SettleTicks);
+            Save(directory, "84-thing-" + id, Width, Height, canvas, camera);
+
+            // Ends the request, so the next thing can be asked for.
+            controller.Save.Win(HomeLevelId, 0, new string[0], true);
+            controller.Save.GiveThing();
         }
 
         // Runs the script until it is done, as the capture's own thumb.

@@ -29,6 +29,9 @@ namespace Hidden.Core
         public float laterJobShare;
         public StealDef steal;
         public RewardsDef rewards;
+        public HelpDef help;
+        public LoanDef loan;
+        public LettersDef letters;
         public PackDef[] packs;
 
         public int Price(KitItem item)
@@ -141,6 +144,20 @@ namespace Hidden.Core
                 Above(problems, "rewards.envelope", rewards.envelope);
                 if (!(rewards.wonLevelShare > 0f && rewards.wonLevelShare <= 1f)) problems.Add("rewards.wonLevelShare must be above 0 and at most 1");
             }
+            if (help == null) problems.Add("help is missing");
+            else
+            {
+                Above(problems, "help.min", help.min);
+                if (help.max < help.min) problems.Add("help.max must not be below help.min");
+            }
+            if (loan == null) problems.Add("loan is missing");
+            else loan.Validate(problems);
+            if (letters == null) problems.Add("letters is missing");
+            else
+            {
+                Above(problems, "letters.job", letters.job);
+                if (letters.help < 0 || letters.loan < 0) problems.Add("letters.help and letters.loan must not be negative");
+            }
             foreach (PackDef pack in packs ?? Missing<PackDef>(problems, "packs")) Above(problems, "packs: money in '" + pack.id + "'", pack.money);
             return problems;
         }
@@ -197,6 +214,98 @@ namespace Hidden.Core
         public int fast;
         public int envelope;
         public float wonLevelShare;
+    }
+
+    // What bringing a prisoner his thing pays.
+    [Serializable]
+    public class HelpDef
+    {
+        public int min;
+        public int max;
+    }
+
+    // Lending: the amounts on the three cards, how many finished levels or jobs it lasts, and who borrows.
+    [Serializable]
+    public class LoanDef
+    {
+        public const int Cards = 3;
+
+        // Smallest first.
+        public int[] amounts;
+        public int finishes;
+        public BorrowerDef[] borrowers;
+        // How often an honest offer has its one bad clue, and a lying one has only bad ones.
+        public float oneBadShare;
+        public float allBadShare;
+
+        public int Smallest => amounts[0];
+        public int Largest => amounts[amounts.Length - 1];
+
+        public int HighestPercent
+        {
+            get
+            {
+                int highest = 0;
+                foreach (BorrowerDef borrower in borrowers) highest = Math.Max(highest, borrower.percent);
+                return highest;
+            }
+        }
+
+        // Null for a prisoner who never borrows.
+        public BorrowerDef Of(string id)
+        {
+            foreach (BorrowerDef borrower in borrowers)
+                if (borrower.id == id) return borrower;
+            return null;
+        }
+
+        public bool Offers(int amount) => Array.IndexOf(amounts, amount) >= 0;
+
+        // Halves round up, for the player.
+        public static int Back(int amount, int percent) => (int)Math.Round(amount * (100.0 + percent) / 100.0, MidpointRounding.AwayFromZero);
+
+        internal void Validate(List<string> problems)
+        {
+            if (amounts == null || amounts.Length != Cards) problems.Add("loan.amounts must list " + Cards + " amounts");
+            else
+                for (int i = 0; i < amounts.Length; i++)
+                    if (amounts[i] <= (i == 0 ? 0 : amounts[i - 1])) problems.Add("loan.amounts must be above 0 and grow");
+            if (finishes < 1) problems.Add("loan.finishes must be above 0");
+            if (!IsShare(oneBadShare) || !IsShare(allBadShare)) problems.Add("loan.oneBadShare and loan.allBadShare must be from 0 to 1");
+            if (borrowers == null || borrowers.Length == 0)
+            {
+                problems.Add("loan.borrowers is missing");
+                return;
+            }
+            var ids = new HashSet<string>();
+            foreach (BorrowerDef borrower in borrowers)
+            {
+                if (!Roster.TryRoom(borrower.id, out _)) problems.Add("loan: unknown prisoner '" + borrower.id + "'");
+                if (!ids.Add(borrower.id)) problems.Add("loan: '" + borrower.id + "' is listed twice");
+                if (borrower.percent < 1) problems.Add("loan: percent of '" + borrower.id + "' must be above 0");
+                if (!IsShare(borrower.paysShare)) problems.Add("loan: paysShare of '" + borrower.id + "' must be from 0 to 1");
+            }
+        }
+
+        static bool IsShare(float value) => value >= 0f && value <= 1f;
+    }
+
+    [Serializable]
+    public class BorrowerDef
+    {
+        public string id;
+        public int percent;
+        // How often he means to pay; the clues tell which it is this time.
+        public float paysShare;
+    }
+
+    // How often a bubble is about each kind, as parts of the sum of those that are possible.
+    [Serializable]
+    public class LettersDef
+    {
+        public int job;
+        public int help;
+        public int loan;
     }
 
     // Money sold for real money; the shown price is the fake store's, a player build asks the real one.

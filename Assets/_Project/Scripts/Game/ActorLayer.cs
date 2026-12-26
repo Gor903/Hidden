@@ -17,6 +17,7 @@ namespace Hidden.Game
         [SerializeField] HiddenConfig config;
         [SerializeField] FigureArtSet art;
         [SerializeField] ShopArtSet itemArt;
+        [SerializeField] PrisonArtSet prisonArt;
         [SerializeField] Sprite disc;
         [SerializeField] Material spriteMaterial;
         [SerializeField] Material coneMaterial;
@@ -134,7 +135,8 @@ namespace Hidden.Game
             smoke = new SmokeView(transform, disc, spriteMaterial, view.kit);
             Thrown = new ThrowView(transform, disc, itemArt, spriteMaterial, view);
             shock = new ShockView(transform, art.lens, spriteMaterial, view);
-            Looted = new LootView(transform, itemArt, spriteMaterial, view.kit, loot, level.Envelope);
+            Sprite thingSprite = loot?.Thing == null ? null : prisonArt.Thing(loot.Thing);
+            Looted = new LootView(transform, itemArt, spriteMaterial, view.kit, loot, level.Envelope, thingSprite, level.Thing);
             if (dressed == null) dressed = art.prisoner.Dress(Look.Default);
             player = NewPerson("Player", dressed, false, 2f * config.stealth.move.radius, sim.PlayerPosition, FaceUp);
             Refresh(sim, 0f);

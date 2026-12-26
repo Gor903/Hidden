@@ -20,7 +20,7 @@ namespace Hidden.Tests.Game
         const int WearViews = 3;
         const int LooseLevelSprites = 5;
         const int LooseShopSprites = 22;
-        const int LoosePrisonSprites = 19;
+        const int LoosePrisonSprites = 25;
 
         static T Load<T>(string path) where T : ScriptableObject
         {
@@ -101,6 +101,14 @@ namespace Hidden.Tests.Game
             foreach (ClothesKind kind in Enum.GetValues(typeof(ClothesKind))) Assert.AreEqual("clothes_" + kind.ToString().ToLowerInvariant(), set.Clothes(kind).name);
             Assert.Throws<ArgumentOutOfRangeException>(() => set.Job("nope"));
             Assert.Throws<ArgumentOutOfRangeException>(() => set.Clothes((ClothesKind)99));
+        }
+
+        [Test]
+        public void ThePrisonArtSet_NamesADrawing_ForEveryThing()
+        {
+            PrisonArtSet set = PrisonSet();
+            foreach (ThingDef thing in ThingCatalogue.All) Assert.AreEqual("thing_" + thing.Id, set.Thing(thing.Id).name);
+            Assert.Throws<ArgumentOutOfRangeException>(() => set.Thing("nope"));
         }
 
         static void AssertOneTexture(object set, int size)

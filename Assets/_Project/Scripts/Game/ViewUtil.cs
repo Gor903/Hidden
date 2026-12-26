@@ -58,6 +58,8 @@ namespace Hidden.Game
         public const int Shot = 4000;
         // Over the shots and under the badges, so a request is never hidden by a figure.
         public const int Letter = 4500;
+        // The picture on a request bubble.
+        public const int LetterIcon = 4501;
         public const int Badge = 5000;
 
         // A hundredth of a cell is finer than any figure moves between two frames, and it keeps every figure below the badges.

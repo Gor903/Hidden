@@ -105,6 +105,8 @@ namespace Hidden.Tests.Game
                 Rest(0.2f);
                 room = 1;
                 if (!home.Sim.Letters.Open(room)) continue;
+                // Every letter was a laundry once; a bubble is one only when it says so now.
+                home.Sim.Letters.Ask(room, LetterKind.Job);
                 Assert.IsTrue(WalkTo(home.Sim.Map.Door(0)), "the way to the corridor");
                 WalkTo(home.Sim.Map.Spot(room));
                 return home.Sim.State == PrisonState.AtPrisoner;

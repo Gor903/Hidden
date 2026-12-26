@@ -16,6 +16,8 @@ namespace Hidden.Core
         readonly int fullHearts;
         readonly bool wonBefore;
 
+        // What a prisoner misses and this level hides, or null.
+        internal string Thing { get; }
         internal StealDef Steal => save.Economy.steal;
         internal int Envelope => Share(save.Economy.rewards.envelope);
 
@@ -25,6 +27,7 @@ namespace Hidden.Core
             this.level = level;
             this.fullHearts = fullHearts;
             wonBefore = save.HasWon(level.id);
+            if (save.Help.HiddenIn(level.id)) Thing = save.Help.Thing;
         }
 
         // The envelope and stealing pay less in a level already won; halves round up.
@@ -44,7 +47,7 @@ namespace Hidden.Core
             if (loot.EnvelopeTaken) lines.Add(new RewardLine(RewardKind.Envelope, loot.EnvelopeWorth));
             if (loot.Thefts > 0) lines.Add(new RewardLine(RewardKind.Stolen, loot.Stolen, loot.Thefts));
             var reward = new LevelReward(lines);
-            save.Win(level.id, reward.Total, once);
+            save.Win(level.id, reward.Total, once, loot.ThingTaken);
             return reward;
         }
 

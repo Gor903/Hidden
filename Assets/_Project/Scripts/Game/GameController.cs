@@ -109,7 +109,7 @@ namespace Hidden.Game
             shop.Bind(ShopModel);
             KitModel = new KitModel(Save);
             kitScreen.Bind(KitModel);
-            home.Bind(Save, services.Days, NextSeed(), FirstLevelNumber);
+            home.Bind(Save, services.Days, NextSeed(), FirstLevelNumber, def.id);
             home.Covered = () => Covered;
             home.EscapeRequested += Restart;
             home.KitRequested += OpenKit;
@@ -166,7 +166,7 @@ namespace Hidden.Game
             Run = new Run(level, config.stealth, lives, new Kit(Save), new LevelPay(Save, def, config.stealth.lives.count));
             kitInput.Pad.Bind(Run.Kit);
             kitHud.Bind(Run.Kit, kitInput.Pad);
-            if (!Save.HasWon(def.id)) kitHud.Teach(Strings.Get(Strings.Key.HintSteal, Save.Economy.steal.min, Save.Economy.steal.max), Strings.Get(Strings.Key.HintStealTurns));
+            TeachTheStart();
             levelView.Build(level.Map);
             actors.Bind(Sim, level, Run.Weapon, Run.Loot);
             LetGo();
@@ -179,6 +179,20 @@ namespace Hidden.Game
             FitCamera();
             LayKit();
             DevLog(UsedFallbackSeed, level, GenerationMilliseconds);
+        }
+
+        // What the level hides comes first, then how stealing works while the level is new.
+        void TeachTheStart()
+        {
+            var lines = new List<string>();
+            Loot loot = Run.Loot;
+            if (loot.ThingWaits) lines.Add(Strings.Get(Strings.Key.HintThing, Roster.Name(Save.Help.Room), ThingCatalogue.Name(loot.Thing)));
+            if (!Save.HasWon(def.id))
+            {
+                lines.Add(Strings.Get(Strings.Key.HintSteal, Save.Economy.steal.min, Save.Economy.steal.max));
+                lines.Add(Strings.Get(Strings.Key.HintStealTurns));
+            }
+            if (lines.Count > 0) kitHud.Teach(lines.ToArray());
         }
 
         void Update() => Frame(Time.deltaTime);
@@ -376,6 +390,7 @@ namespace Hidden.Game
             Loot loot = Run.Loot;
             int thefts = loot.Thefts;
             bool envelopeTaken = loot.EnvelopeTaken;
+            bool thingTaken = loot.ThingTaken;
             Run.Tick(stick, dt);
             if (Sim != before)
             {
@@ -389,7 +404,7 @@ namespace Hidden.Game
                 hud.ShowLives(Run.Lives);
             }
 
-            ShowLoot(loot, thefts, envelopeTaken);
+            ShowLoot(loot, thefts, envelopeTaken, thingTaken);
 
             if (wasOver)
             {
@@ -398,7 +413,7 @@ namespace Hidden.Game
                 if (!panelShown && panelTimer >= delay)
                 {
                     panelShown = true;
-                    if (Sim.Outcome == Outcome.Won) escaped.Show(Run.Reward);
+                    if (Sim.Outcome == Outcome.Won) escaped.Show(Run.Reward, ThingLine(loot));
                     else hud.Show(Sim.Outcome);
                 }
             }
@@ -422,8 +437,12 @@ namespace Hidden.Game
             kitHud.Refresh(Run, actors.Thrown, frame, screenWidth, screenHeight, dt);
         }
 
+        // The win's extra line, for a thing he escaped with; null when there is none.
+        string ThingLine(Loot loot) =>
+            loot.ThingTaken ? Strings.Get(Strings.Key.EscapedThing, ThingCatalogue.Name(loot.Thing), Roster.Name(Save.Help.Room)) : null;
+
         // A theft shows over an envelope taken on the same tick, since it is the rarer.
-        void ShowLoot(Loot loot, int thefts, bool envelopeTaken)
+        void ShowLoot(Loot loot, int thefts, bool envelopeTaken, bool thingTaken)
         {
             KitViewConfig look = config.view.kit;
             if (loot.Thefts != thefts)
@@ -436,6 +455,7 @@ namespace Hidden.Game
                 actors.TakeEnvelope();
                 kitHud.ShowGain(loot.EnvelopeWorth, Level.Envelope.Value.Center + new Vec2(0f, look.chipRise));
             }
+            if (loot.ThingTaken && !thingTaken) kitHud.Teach(Strings.Get(Strings.Key.GotThing, ThingCatalogue.Name(loot.Thing)));
         }
 
         public void FitCamera()

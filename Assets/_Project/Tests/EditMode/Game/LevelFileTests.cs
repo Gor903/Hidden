@@ -1,3 +1,4 @@
+using System.IO;
 using Hidden.Core;
 using Hidden.Editor;
 using Hidden.Tests.Core;
@@ -27,6 +28,21 @@ namespace Hidden.Tests.Game
         public void Level01_IsTheLevelTheCoreTestsMeasure()
         {
             Assert.AreEqual(JsonUtility.ToJson(LevelOne.Def()), JsonUtility.ToJson(Load()));
+        }
+
+        // A prisoner's thing needs a second place besides the envelope's.
+        [Test]
+        public void EveryLevel_HasTwoPlacesToHideThings()
+        {
+            string folder = Path.GetDirectoryName(LevelBuilder.Level01Path);
+            string[] files = Directory.GetFiles(folder, "*.json");
+            Assert.IsNotEmpty(files);
+            foreach (string file in files)
+            {
+                var def = JsonUtility.FromJson<LevelDef>(File.ReadAllText(file));
+                Cell[] spots = EnvelopeSpots.In(GridMap.Parse(def.map), new StealthConfig().generation.envelopeStartSteps);
+                Assert.GreaterOrEqual(spots.Length, 2, def.id);
+            }
         }
 
         [Test]

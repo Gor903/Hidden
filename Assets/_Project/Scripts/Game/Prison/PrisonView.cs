@@ -36,15 +36,21 @@ namespace Hidden.Game
         Person guard;
         Person[] neighbours;
         SpriteRenderer[] letters;
+        SpriteRenderer[] icons;
         SpriteRenderer gift;
         SightView sight;
         DressedArt dressed;
         Color neighbourRing;
+        // The drawing of what a prisoner is waiting for, shown in his bubble; null when the player carries nothing.
+        Sprite thing;
 
         // Read-only windows for the tests that check the sim's state reaches the picture.
         public bool LetterShown(int room) => letters[room] != null && letters[room].enabled;
 
         public bool GiftShown => gift != null && gift.enabled;
+
+        // The picture in a room's bubble, or null while there is none.
+        public Sprite BubbleIcon(int room) => icons[room] != null && icons[room].enabled ? icons[room].sprite : null;
 
         public FigureClip PlayerClip => player.Animator.Clip;
 
@@ -61,6 +67,8 @@ namespace Hidden.Game
         {
             if (gift != null) gift.enabled = shown;
         }
+
+        public void ShowThing(string id) => thing = id == null ? null : prisonArt.Thing(id);
 
         public void Bind(PrisonSim sim)
         {
@@ -131,11 +139,7 @@ namespace Hidden.Game
             for (int room = 1; room < neighbours.Length; room++)
             {
                 InmateArt inmate = prisonArt.inmates[room - 1];
-                var layers = (WearSprites[])plain.layers.Clone();
-                layers[(int)WearLayer.Neck] = new WearSprites(inmate.neck, inmate.neck, inmate.neck);
-                layers[(int)WearLayer.NearHand] = new WearSprites(inmate.nearHand, inmate.nearHand, inmate.nearHand);
-                layers[(int)WearLayer.FarHand] = new WearSprites(inmate.farHand, inmate.farHand, inmate.farHand);
-                var own = new DressedArt(plain.body.WithHead(inmate.head), layers);
+                DressedArt own = inmate.Dress(plain);
 
                 var feet = new Vec2(PrisonPlan.X(PrisonPlan.FeetX(room)), PrisonPlan.Y(PrisonPlan.FeetY(room)));
                 Person person = NewPerson("Neighbour" + room, own, false, look.ringDiameter, feet, FaceDown);
@@ -148,12 +152,18 @@ namespace Hidden.Game
         void DrawLetters()
         {
             letters = new SpriteRenderer[PrisonMap.Rooms];
+            icons = new SpriteRenderer[PrisonMap.Rooms];
             for (int room = 1; room < letters.Length; room++)
             {
                 // The art's tail points right, to a prisoner on that side; the other row flips it.
                 letters[room] = Art("Letter" + room, prisonArt.sign_letter, PrisonPlan.LetterX(room), PrisonPlan.LetterY(room), SortOrder.Letter,
                     PrisonPlan.OnTheLeft(room) ? 1f : -1f);
                 letters[room].enabled = false;
+                // Never flipped, so the dollar reads in both rows.
+                float iconSide = PrisonPlan.Cells(PrisonPlan.BubbleIconPixels);
+                icons[room] = ViewUtil.Quad(transform, "BubbleIcon" + room, null, spriteMaterial, Color.white,
+                    Centre(PrisonPlan.LetterX(room), PrisonPlan.LetterY(room) - PrisonPlan.BubbleIconUp), new Vector2(iconSide, iconSide), SortOrder.LetterIcon);
+                icons[room].enabled = false;
             }
 
             float side = PrisonPlan.Cells(PrisonPlan.GiftPixels);
@@ -178,7 +188,7 @@ namespace Hidden.Game
         // dt is the frame's clamped time; the sim has already moved.
         public void Refresh(PrisonSim sim, float dt)
         {
-            for (int room = 1; room < letters.Length; room++) letters[room].enabled = sim.Letters.Open(room);
+            for (int room = 1; room < letters.Length; room++) ShowBubble(room, sim);
             for (int room = 1; room < neighbours.Length; room++)
             {
                 Person n = neighbours[room];
@@ -189,6 +199,22 @@ namespace Hidden.Game
             RefreshPlayer(sim, dt);
             RefreshGuard(sim.Guard, dt);
             sight.Draw(sim.Guard.Pose, false, view);
+        }
+
+        // A bubble is the envelope for a small job or a request, the empty bubble with a picture over it for a loan or the thing he has with him.
+        void ShowBubble(int room, PrisonSim sim)
+        {
+            bool waits = room == sim.ThingRoom;
+            bool plain = !waits && sim.Letters.Offer(room).Kind != LetterKind.Loan;
+            bool shown = waits || sim.Letters.Open(room);
+            SpriteRenderer bubble = letters[room];
+            bubble.enabled = shown;
+            Sprite wanted = plain ? prisonArt.sign_letter : prisonArt.sign_bubble;
+            if (bubble.sprite != wanted) bubble.sprite = wanted;
+            SpriteRenderer icon = icons[room];
+            icon.enabled = shown && !plain;
+            Sprite picture = waits ? thing : prisonArt.sign_bill;
+            if (icon.sprite != picture) icon.sprite = picture;
         }
 
         void RefreshPlayer(PrisonSim sim, float dt)

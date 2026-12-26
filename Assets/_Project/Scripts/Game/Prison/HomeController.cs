@@ -13,12 +13,17 @@ namespace Hidden.Game
         [SerializeField] JobsScreen jobs;
         [SerializeField] LaundryScreen laundry;
         [SerializeField] GiftScreen gift;
+        [SerializeField] HelpScreen help;
+        [SerializeField] LoanScreen loan;
+        [SerializeField] OutcomeScreen outcome;
 
         PlayerSave save;
         Rng seeds;
         Look look = Look.Default;
         bool open;
         bool boundOnce;
+        // The levels the player can play, which a request may hide a thing in.
+        string[] levels = new string[0];
         // The job runs for a prisoner who asked, or from the list, which then waits and comes back.
         bool fromPrisoner;
         bool listWaits;
@@ -38,7 +43,10 @@ namespace Hidden.Game
         public JobsScreen Jobs => jobs;
         public LaundryScreen Laundry => laundry;
         public GiftScreen Gift => gift;
-        public bool Blocked => jobs.IsOpen || laundry.IsOpen || gift.IsOpen;
+        public HelpScreen Help => help;
+        public LoanScreen Loan => loan;
+        public OutcomeScreen Outcome => outcome;
+        public bool Blocked => jobs.IsOpen || laundry.IsOpen || gift.IsOpen || help.IsOpen || loan.IsOpen || outcome.IsOpen;
         // Set by the game: true while a screen of its own, such as the shop, lies over the prison.
         public Func<bool> Covered { get; set; }
 
@@ -46,12 +54,14 @@ namespace Hidden.Game
 
         public bool CanLeave => open && Sim.State == PrisonState.Walking && !Blocked;
 
-        public void Bind(PlayerSave playerSave, IDaySource days, ulong seed, int level)
+        public void Bind(PlayerSave playerSave, IDaySource days, ulong seed, int level, params string[] playable)
         {
             Close();
             if (boundOnce) Unhook();
             boundOnce = true;
             save = playerSave;
+            levels = playable;
+            save.KeepHelpIn(levels);
             seeds = new Rng(seed);
             Sim = null;
             Sort = null;
@@ -62,9 +72,13 @@ namespace Hidden.Game
             laundry.Bind();
             gift.Bind(save);
             gift.Wear(look);
+            help.Bind(save);
+            loan.Bind(save);
+            outcome.Bind(save);
             screen.Wear(look);
             screen.ShowMoney(save.Money);
             Hook();
+            ShowAsks();
         }
 
         void Hook()
@@ -78,6 +92,12 @@ namespace Hidden.Game
             laundry.Finished += Finish;
             laundry.Left += Leave;
             gift.Closed += GiftClosed;
+            help.Taken += TakeRequest;
+            help.Left += LeaveOffer;
+            loan.Lent += Lend;
+            loan.Refused += Refuse;
+            loan.Left += LeaveOffer;
+            outcome.Left += outcome.Hide;
         }
 
         void Unhook()
@@ -91,6 +111,12 @@ namespace Hidden.Game
             laundry.Finished -= Finish;
             laundry.Left -= Leave;
             gift.Closed -= GiftClosed;
+            help.Taken -= TakeRequest;
+            help.Left -= LeaveOffer;
+            loan.Lent -= Lend;
+            loan.Refused -= Refuse;
+            loan.Left -= LeaveOffer;
+            outcome.Left -= outcome.Hide;
         }
 
         // Stays on through a rebuild and shows on the player already standing there.
@@ -110,11 +136,13 @@ namespace Hidden.Game
             prisonView.gameObject.SetActive(true);
             if (Sim == null)
             {
-                Sim = new PrisonSim(config.prison, config.stealth, seeds.NextULong());
+                ulong prison = seeds.NextULong();
+                Sim = new PrisonSim(config.prison, config.stealth, prison, new OfferMaker(save, levels, prison));
                 prisonView.Wear(look);
                 prisonView.Bind(Sim);
             }
             else Sim.ReturnHome();
+            ShowAsks();
             open = true;
             RefreshGift(0f);
             prisonView.Refresh(Sim, 0f);
@@ -135,6 +163,13 @@ namespace Hidden.Game
             }
             fromPrisoner = listWaits = false;
             jobs.Hide();
+            if (help.IsOpen || loan.IsOpen)
+            {
+                help.Hide();
+                loan.Hide();
+                Sim.EndJob(false);
+            }
+            outcome.Hide();
             if (gift.IsOpen)
             {
                 gift.Hide();
@@ -148,6 +183,7 @@ namespace Hidden.Game
         public void Tick(Vec2 stick, float dt)
         {
             if (!open) return;
+            if (Free && Settle()) return;
             PrisonState before = Sim.State;
             RefreshGift(dt);
             Sim.Tick(stick, dt);
@@ -155,7 +191,8 @@ namespace Hidden.Game
             screen.MoveYou(Sim.PlayerPosition);
             if (before == Sim.State) return;
             if (Sim.State == PrisonState.Seen) screen.ShowSeen(Sim.LostRoom >= 0);
-            else if (Sim.State == PrisonState.AtPrisoner) StartLaundry(true);
+            else if (Sim.State == PrisonState.AtPrisoner) Meet(Sim.JobRoom);
+            else if (Sim.State == PrisonState.Bringing) Bring(Sim.JobRoom);
             else if (Sim.State == PrisonState.AtBed) gift.Open();
         }
 
@@ -165,6 +202,9 @@ namespace Hidden.Game
             if (jobs.IsOpen) jobs.Relayout();
             if (laundry.IsOpen) laundry.Refit();
             if (gift.IsOpen) gift.Relayout();
+            if (help.IsOpen) help.Relayout();
+            if (loan.IsOpen) loan.Relayout();
+            if (outcome.IsOpen) outcome.Relayout();
         }
 
         // The envelope lies on his bed while a gift is ready, and once the day stays unknown past the grace, so the bed can ask for internet.
@@ -180,6 +220,75 @@ namespace Hidden.Game
         {
             Sim.LeaveBed();
             RefreshGift(0f);
+        }
+
+        // A loan that is due is settled on the first free home frame, before the player can move.
+        bool Settle()
+        {
+            LoanEnd? end = save.SettleLoan();
+            if (!end.HasValue) return false;
+            ShowAsks();
+            outcome.ShowEnd(end.Value);
+            return true;
+        }
+
+        void Meet(int room)
+        {
+            Offer offer = Sim.Letters.Offer(room);
+            if (offer.Kind == LetterKind.Help) help.Open(room, offer, HomeHint.LevelNumber(levels, offer.Level));
+            else if (offer.Kind == LetterKind.Loan) loan.Open(room, offer);
+            else StartLaundry(true);
+        }
+
+        void Bring(int room)
+        {
+            string thing = save.Help.Thing;
+            int pay = save.GiveThing();
+            Sim.EndJob(true);
+            ShowAsks();
+            outcome.ShowThanks(room, thing, pay);
+        }
+
+        // The hint line and the thing in his bubble follow what was promised; they make strings, so never per frame.
+        void ShowAsks()
+        {
+            screen.ShowHint(HomeHint.Of(save, levels));
+            prisonView.ShowThing(save.Help.Found ? save.Help.Thing : null);
+        }
+
+        void TakeRequest()
+        {
+            if (Sim.State != PrisonState.AtPrisoner) return;
+            int room = Sim.JobRoom;
+            Offer offer = Sim.Letters.Offer(room);
+            if (!save.TakeRequest(room, offer)) return;
+            help.Hide();
+            Sim.Accept();
+            ShowAsks();
+        }
+
+        void Lend(int amount)
+        {
+            if (Sim.State != PrisonState.AtPrisoner) return;
+            int room = Sim.JobRoom;
+            Offer offer = Sim.Letters.Offer(room);
+            if (!save.Lend(room, amount, offer)) return;
+            loan.Hide();
+            Sim.Accept();
+            ShowAsks();
+        }
+
+        void Refuse()
+        {
+            loan.Hide();
+            Sim.EndJob(true);
+        }
+
+        void LeaveOffer()
+        {
+            help.Hide();
+            loan.Hide();
+            Sim.EndJob(false);
         }
 
         void StartLaundry(bool prisoner)
@@ -227,6 +336,7 @@ namespace Hidden.Game
         {
             laundry.ShowPaid(save.FinishJob(JobCatalogue.Laundry));
             if (fromPrisoner) Sim.EndJob(true);
+            ShowAsks();
         }
 
         void Leave(bool finished)

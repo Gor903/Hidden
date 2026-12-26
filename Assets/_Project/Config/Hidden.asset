@@ -268,8 +268,13 @@ MonoBehaviour:
       beltTop: {r: 0.5529412, g: 0.5882353, b: 0.65882355, a: 1}
       barFill: {r: 1, g: 0.8509804, b: 0.5411765, a: 1}
       giftBlanket: {r: 0.3647059, g: 0.47843137, b: 0.6, a: 1}
+      speaker: {r: 0.41960785, g: 0.2901961, b: 0.12156863, a: 1}
+      loss: {r: 1, g: 0.5568628, b: 0.5411765, a: 1}
+      liarWall: {r: 0.23137255, g: 0.20392157, b: 0.27450982, a: 1}
+      liarFloor: {r: 0.14117648, g: 0.12156863, b: 0.18039216, a: 1}
       giftDimAlpha: 0.55
       giftOkSeconds: 0.6
+      outcomeOkSeconds: 0.6
     frontFaceFraction: 0.22
     ringDiameter: 1.15
     cameraSize: 0.55

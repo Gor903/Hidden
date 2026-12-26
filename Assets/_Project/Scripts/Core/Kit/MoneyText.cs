@@ -7,6 +7,8 @@ namespace Hidden.Core
     {
         public static string Gain(int amount) => "+" + Of(amount);
 
+        public static string Loss(int amount) => "−" + Of(amount);
+
         // A count or seconds, with a fraction only when there is one.
         public static string Number(float value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 

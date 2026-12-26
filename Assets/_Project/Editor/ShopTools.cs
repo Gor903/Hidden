@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Hidden.Editor
 {
-    // Lets the shop be tried again from the start in the editor; a player's own save is under another key and is not touched.
+    // Lets the shop, the letters and the loans be tried again from the start in the editor; a player's own save is under another key and is not touched.
     public static class ShopTools
     {
         const string EditorSource = "editor";
@@ -47,6 +47,79 @@ namespace Hidden.Editor
             PlayerSave save = EditorApplication.isPlaying ? Object.FindAnyObjectByType<GameController>()?.Save : LoadSave();
             if (save == null || !save.Earn(EditorSource, EditorMoney)) Debug.LogWarning("[Hidden] no money was added");
             else Debug.Log("[Hidden] game money is now " + MoneyText.Of(save.Money));
+        }
+
+        [MenuItem("Hidden/Letters/Small Job")]
+        public static void AskForAJob() => Raise(LetterKind.Job, true, "for a small job");
+
+        [MenuItem("Hidden/Letters/Help")]
+        public static void AskForHelp() => Raise(LetterKind.Help, true, "for help");
+
+        [MenuItem("Hidden/Letters/Loan, He Will Pay")]
+        public static void AskForALoanThatIsPaid() => Raise(LetterKind.Loan, true, "to borrow, and he will pay");
+
+        [MenuItem("Hidden/Letters/Loan, He Will Lie")]
+        public static void AskForALoanThatIsLied() => Raise(LetterKind.Loan, false, "to borrow, and he will lie");
+
+        [MenuItem("Hidden/Letters/Small Job", true)]
+        [MenuItem("Hidden/Letters/Help", true)]
+        [MenuItem("Hidden/Letters/Loan, He Will Pay", true)]
+        [MenuItem("Hidden/Letters/Loan, He Will Lie", true)]
+        static bool CanAsk() => AtHome() != null;
+
+        // Counts the loan down by one finished job, which also pays that job.
+        [MenuItem("Hidden/Finish the Loan's Wait")]
+        public static void FinishTheLoansWait()
+        {
+            PlayerSave save = Object.FindAnyObjectByType<GameController>().Save;
+            int before = save.Money;
+            while (save.Loan.Active && !save.Loan.Due) save.FinishJob(JobCatalogue.Laundry);
+            Debug.Log("[Hidden] the loan is due; the laundry jobs done for it paid " + (save.Money - before));
+        }
+
+        [MenuItem("Hidden/Finish the Loan's Wait", true)]
+        static bool CanFinishTheWait()
+        {
+            GameController game = AtHome();
+            return game != null && game.Save.Loan.Active && !game.Save.Loan.Due;
+        }
+
+        // Counts as a win of that level, which also pays what a win pays for the loan; he is taken home with the thing.
+        [MenuItem("Hidden/Find the Thing")]
+        public static void FindTheThing()
+        {
+            var game = Object.FindAnyObjectByType<GameController>();
+            game.Save.Win(game.Save.Help.Level, 0, new string[0], true);
+            game.GoHome();
+            Debug.Log("[Hidden] the " + ThingCatalogue.Name(game.Save.Help.Thing) + " is found, and " + game.Save.Help.Level + " counts as won");
+        }
+
+        [MenuItem("Hidden/Find the Thing", true)]
+        static bool CanFindTheThing()
+        {
+            GameController game = AtHome();
+            return game != null && game.Save.Help.Active && !game.Save.Help.Found;
+        }
+
+        // The game while it runs with the prison open, or null.
+        static GameController AtHome()
+        {
+            if (!EditorApplication.isPlaying) return null;
+            var game = Object.FindAnyObjectByType<GameController>();
+            return game != null && game.Home != null && game.Home.IsOpen ? game : null;
+        }
+
+        // The first prisoner who can ask for it, among those not asking already; the others keep their bubbles.
+        static void Raise(LetterKind kind, bool pays, string what)
+        {
+            PrisonSim sim = AtHome().Home.Sim;
+            for (int room = 1; room < PrisonMap.Rooms; room++)
+            {
+                if (sim.Letters.Open(room) || !sim.Letters.Ask(room, kind, pays)) continue;
+                Debug.Log("[Hidden] " + Roster.Name(room) + " now asks " + what);
+                return;
+            }
+            Debug.LogWarning("[Hidden] nobody can ask " + what + " now");
         }
 
         static PlayerSave LoadSave()

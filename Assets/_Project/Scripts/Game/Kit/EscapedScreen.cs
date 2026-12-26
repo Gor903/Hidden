@@ -37,11 +37,12 @@ namespace Hidden.Game
         int levelNumber;
         Look look = Look.Default;
         LevelReward shown;
+        string alsoShown;
         int rowCount;
         Row[] rows = new Row[0];
         FigurePicture figure;
         Image header, balanceBill, totalBill, stage, grass, gate, opening, moon, spot, spotCore;
-        Text title, balance, heading, nothing, totalLabel, totalAmount;
+        Text title, balance, heading, nothing, totalLabel, totalAmount, also;
 
         public event Action BackRequested;
 
@@ -51,6 +52,7 @@ namespace Hidden.Game
         public string BalanceText => balance.text;
         public string TotalText => totalLabel.gameObject.activeSelf ? totalLabel.text + " " + totalAmount.text : "";
         public string NothingText => nothing.gameObject.activeSelf ? nothing.text : "";
+        public string AlsoText => also.gameObject.activeSelf ? also.text : "";
         public int RowCount => rowCount;
 
         public string RowText(int i) => rows[i].Label.text;
@@ -79,10 +81,11 @@ namespace Hidden.Game
             PlaceBalanceBill();
         }
 
-        // A null reward reads as an empty one.
-        public void Show(LevelReward reward)
+        // A null reward reads as an empty one; the extra line is for something that is not money, or null.
+        public void Show(LevelReward reward, string alsoWords = null)
         {
             shown = reward;
+            alsoShown = alsoWords;
             gameObject.SetActive(true);
             Relayout();
         }
@@ -127,6 +130,8 @@ namespace Hidden.Game
             totalBill = ShopUi.Picture(content, "TotalBill", art.ui_bill, Color.white);
             nothing = Words(content, "Nothing", view.shop.muted, TextAnchor.MiddleLeft, Strings.Get(Strings.Key.RewardNothing));
             ShopUi.ShrinkToFit(nothing);
+            also = Words(content, "Also", view.text, TextAnchor.MiddleLeft);
+            ShopUi.ShrinkToFit(also);
 
             BackButton = BuildButton("Back", view.button, view.buttonText, Strings.Get(Strings.Key.BackToPrison), () => BackRequested?.Invoke(), EscapedLayout.BackFont);
         }
@@ -235,6 +240,13 @@ namespace Hidden.Game
                 PlaceBill(totalBill, billScale, centreX, amount.Y + amount.H / 2f);
             }
             nothing.gameObject.SetActive(!any);
+            bool extra = !string.IsNullOrEmpty(alsoShown);
+            also.gameObject.SetActive(extra);
+            if (extra)
+            {
+                also.text = alsoShown;
+                ShopUi.Place(also, layout.Also(rowCount), EscapedLayout.RowFont * unit);
+            }
             PlaceBalanceBill();
         }
 

@@ -36,6 +36,10 @@ namespace Hidden.Tests.Game
             AssertWired<HomeScreen>();
             AssertWired<JobsScreen>();
             AssertWired<LaundryScreen>();
+            AssertWired<GiftScreen>();
+            AssertWired<HelpScreen>();
+            AssertWired<LoanScreen>();
+            AssertWired<OutcomeScreen>();
         }
 
         [Test]
@@ -175,6 +179,30 @@ namespace Hidden.Tests.Game
             Assert.AreEqual(canvas.transform, gift.transform.parent, "outside the safe area, so its header reaches the cutout");
             Assert.AreEqual(AssertWired<LaundryScreen>().transform.GetSiblingIndex() + 1, gift.transform.GetSiblingIndex());
             Assert.Less(gift.transform.GetSiblingIndex(), AssertWired<KitScreen>().transform.GetSiblingIndex());
+        }
+
+        [Test]
+        public void GameScene_TheHelpLoanAndOutcomeScreens_AreWiredToTheHome_StartClosed_AfterTheGift()
+        {
+            var home = AssertWired<HomeController>();
+            var gift = AssertWired<GiftScreen>();
+            var help = AssertWired<HelpScreen>();
+            var loan = AssertWired<LoanScreen>();
+            var outcome = AssertWired<OutcomeScreen>();
+            var canvas = Object.FindAnyObjectByType<Canvas>();
+
+            Assert.AreSame(help, home.Help);
+            Assert.AreSame(loan, home.Loan);
+            Assert.AreSame(outcome, home.Outcome);
+            foreach (MonoBehaviour screen in new MonoBehaviour[] { help, loan, outcome })
+            {
+                Assert.IsFalse(screen.gameObject.activeSelf, screen.name);
+                Assert.AreEqual(canvas.transform, screen.transform.parent, screen.name + " sits outside the safe area, so its header reaches the cutout");
+            }
+            Assert.AreEqual(gift.transform.GetSiblingIndex() + 1, help.transform.GetSiblingIndex());
+            Assert.AreEqual(help.transform.GetSiblingIndex() + 1, loan.transform.GetSiblingIndex());
+            Assert.AreEqual(loan.transform.GetSiblingIndex() + 1, outcome.transform.GetSiblingIndex());
+            Assert.Less(outcome.transform.GetSiblingIndex(), AssertWired<KitScreen>().transform.GetSiblingIndex());
         }
 
         [Test]
